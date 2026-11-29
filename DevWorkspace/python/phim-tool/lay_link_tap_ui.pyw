@@ -111,9 +111,12 @@ class App(tk.Tk):
         # --- Hàng tải video ---
         dl = ttk.Frame(single, padding=(10, 0, 10, 10))
         dl.pack(fill="x")
-        self.dl_btn = ttk.Button(dl, text="⬇ Tải video về máy",
+        self.dl_all_btn = ttk.Button(dl, text="⬇ Tải tất cả",
+                                     command=lambda: self.download(all_eps=True))
+        self.dl_all_btn.pack(side="left")
+        self.dl_btn = ttk.Button(dl, text="⬇ Tải tập đã chọn",
                                  command=self.download)
-        self.dl_btn.pack(side="left")
+        self.dl_btn.pack(side="left", padx=(6, 0))
         self.stop_btn = ttk.Button(dl, text="Dừng tải", state="disabled",
                                    command=self.stop_download)
         self.stop_btn.pack(side="left", padx=6)
@@ -236,9 +239,10 @@ class App(tk.Tk):
         self._copy(urls)
 
     # ---------- Tải video ----------
-    def download(self):
-        """Tải các tập đang chọn (hoặc tất cả) về một thư mục."""
-        sel = self.tree.selection()
+    def download(self, all_eps=False):
+        """Tải tất cả các tập, hoặc các tập đang chọn (không chọn dòng nào = tất cả).
+        Tập đã có file đầy đủ thì bỏ qua ("đã có ✓"), nên bấm lại chỉ tải phần còn thiếu."""
+        sel = () if all_eps else self.tree.selection()
         idx = [int(i) for i in sel] if sel else list(range(len(self.episodes)))
         if not idx:
             self.status.set("Chưa có tập nào. Bấm “Lấy link” trước.")
@@ -253,6 +257,7 @@ class App(tk.Tk):
         self.status.set(f"Lưu vào: {folder}")
         self.stop_event.clear()
         self.dl_btn.config(state="disabled")
+        self.dl_all_btn.config(state="disabled")
         self.stop_btn.config(state="normal")
         for i in idx:
             self.tree.set(str(i), "tai", "chờ...")
@@ -310,6 +315,7 @@ class App(tk.Tk):
 
     def _download_done(self, results, folder):
         self.dl_btn.config(state="normal")
+        self.dl_all_btn.config(state="normal")
         self.stop_btn.config(state="disabled")
         ok, loi = results.count("ok"), results.count("loi")
         msg = f"Tải xong {ok}/{len(results)} tập vào {folder}."
