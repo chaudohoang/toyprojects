@@ -86,6 +86,15 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   - Fake-data comparison vs v2.2: mean ATK ~3301 → ~3311, hands >= 3000 67-69% → 72%, 2.2 cards per play.
   - Harness checks the utility too: the Fusion_Step walk scores every play with the same formula under random
     X/bonus/penalty/cap (a failed step only adds a card, so it never wins) — 0 utility and 0 ATK mismatches / 30000.
+  - First real run of v2.3 on the v2.0-built deck: score 3183 → 3229, ATK 3050 → 3073, ≥3000 51% → 52%, 13 cards
+    swapped. Explained to the user: the baseline is already optimised, and ~1% is run-to-run noise (stochastic search,
+    sampled hands); offered a "keep current deck unless worth it" option — declined, kept as is.
+- **best-deck v2.4: everything in English, release package.** For sharing on the YFM Re-Decomp Discord: all overlay
+  text, settings labels, `last-change.txt` and the mod README are English now (the parent folder's Vietnamese
+  modding guide stays — personal notes, not shipped). `dist/best-deck-v2.4.zip` (164 KB): `best-deck/` ready to drop
+  into `mods` + `source/` (best_deck.c, build.ps1, test/harness.c) since a code mod is native code and people trust
+  it more with source. `dist/discord-post.md` is the announcement text; the user posts it themselves.
+  - Not yet checked on the latest upstream release (only on the BOTG V4 build, commit 663626b1d).
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).

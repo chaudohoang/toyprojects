@@ -5,7 +5,7 @@ Mod cho bản PC [YFM Re-Decomp](https://github.com/krystalgamer/Yu-Gi-Oh-Forbid
 
 | Mod | Làm gì |
 |---|---|
-| [`best-deck`](best-deck) | Trong màn Build Deck bấm **L2+R2**: dựng bộ 40 lá mạnh nhất từ bài đang có (tay 5 lá: chuỗi fusion + equip; ưu tiên ATK cao, dễ đạt mốc X, ghép ít lá) |
+| [`best-deck`](best-deck) (gói phát hành: [`dist/best-deck-v2.4.zip`](dist), bài đăng Discord: [`dist/discord-post.md`](dist/discord-post.md)) | Trong màn Build Deck bấm **L2+R2**: dựng bộ 40 lá mạnh nhất từ bài đang có (tay 5 lá: chuỗi fusion + equip; ưu tiên ATK cao, dễ đạt mốc X, ghép ít lá) |
 
 ---
 

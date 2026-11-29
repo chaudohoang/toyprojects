@@ -357,7 +357,7 @@ static void fail(const char *a, const char *b)
     say(0xf0c060, "BEST DECK");
     say(0xe8867c, "%s", a);
     if (b) say(0xc4ccd2, "%s", b);
-    say(0x8090a0, "(X hoac O de dong)");
+    say(0x8090a0, "(X or O to close)");
     show();
 }
 
@@ -444,7 +444,7 @@ static int apply_ws(BuildDeckTransitionState *w, const unsigned short *nd, char 
         if (w->chest_card_quantities[id] + delta < 0 || w->chest_card_quantities[id] + delta > CHEST_MAX) {
             char name[64];
             card_name(id, name, sizeof name);
-            snprintf(err, size, w->chest_card_quantities[id] + delta < 0 ? "Thieu la %s trong ruong" : "Ruong day: %s", name);
+            snprintf(err, size, w->chest_card_quantities[id] + delta < 0 ? "Not enough %s in the chest" : "Chest full: %s", name);
             return 0;
         }
     }
@@ -545,7 +545,7 @@ static void start_job(BuildDeckTransitionState *w)
     in_deck = calloc((size_t)n + 1, 1);
     if (!pool_id || !pool_of || !avail || !cnt || !p_mon || !p_equip || !hkeys || !hvals || !in_deck) {
         free(in_deck);
-        fail("Het bo nho", NULL);
+        fail("Out of memory", NULL);
         return;
     }
     for (id = 0; id <= n; id++) pool_of[id] = -1;
@@ -569,7 +569,7 @@ static void start_job(BuildDeckTransitionState *w)
     }
     free(in_deck);
     if (owned_total < DECK) {
-        fail("Khong du 40 la de xep bo bai", "Hay co them bai trong ruong roi thu lai.");
+        fail("Not enough cards for a 40-card deck", "Get more cards into the chest and try again.");
         return;
     }
     if ((size_t)P * (size_t)P <= 2500000u) {
@@ -705,11 +705,11 @@ static void change_text(char *out, size_t size, const Change *c, const char *sig
     char name[40];
     card_name(c->id, name, 28);
     if (is_monster(c->id)) snprintf(out, size, "%s%dx %s  %d", sign, c->n, name, attack_of(c->id));
-    else snprintf(out, size, "%s%dx %s  (phep/bay)", sign, c->n, name);
+    else snprintf(out, size, "%s%dx %s  (spell/trap)", sign, c->n, name);
 }
 
-#define FOOTER_1 "X: ap dung    O: huy    /\\ (tam giac): xem la thay doi"
-#define FOOTER_2 "/\\ (tam giac): ve trang ket qua    X: ap dung    O: huy"
+#define FOOTER_1 "X: apply    O: cancel    /\\ (Triangle): see what changes"
+#define FOOTER_2 "/\\ (Triangle): back to the result    X: apply    O: cancel"
 
 /* Page 2: snapshot -> proposal. */
 static void build_diff(void)
@@ -718,16 +718,16 @@ static void build_diff(void)
     int nr, na, cr, ca, i, rows, room = DIFF_ROWS - 3;
     deck_changes(snapshot, proposal, rem, &nr, &cr, add, &na, &ca);
     n_diff = 0;
-    snprintf(diff_a[n_diff], sizeof diff_a[0], "Thay doi so voi bo hien tai: bo ra %d la, them vao %d la", cr, ca);
+    snprintf(diff_a[n_diff], sizeof diff_a[0], "Changes from your current deck: %d cards out, %d cards in", cr, ca);
     diff_b[n_diff][0] = 0; diff_ca[n_diff] = 0xf0c060; diff_cb[n_diff++] = 0;
-    snprintf(diff_a[n_diff], sizeof diff_a[0], "BO RA (%d)", cr);
-    snprintf(diff_b[n_diff], sizeof diff_b[0], "THEM VAO (%d)", ca);
+    snprintf(diff_a[n_diff], sizeof diff_a[0], "OUT (%d)", cr);
+    snprintf(diff_b[n_diff], sizeof diff_b[0], "IN (%d)", ca);
     diff_ca[n_diff] = 0xe8867c; diff_cb[n_diff++] = 0x8fd6a0;
     rows = nr > na ? nr : na;
     for (i = 0; i < rows && i < room; i++) {
         diff_a[n_diff][0] = diff_b[n_diff][0] = 0;
         if (i == room - 1 && rows > room) {
-            snprintf(diff_a[n_diff], sizeof diff_a[0], "... va %d loai nua (xem last-change.txt)", rows - i);
+            snprintf(diff_a[n_diff], sizeof diff_a[0], "... and %d more (see last-change.txt)", rows - i);
         } else {
             if (i < nr) change_text(diff_a[n_diff], sizeof diff_a[0], &rem[i], "- ");
             if (i < na) change_text(diff_b[n_diff], sizeof diff_b[0], &add[i], "+ ");
@@ -759,13 +759,13 @@ static void write_change_log(const unsigned short *from, const unsigned short *t
     FILE *f = host->open_data(host, "last-change.txt", "w");
     if (!f) return;
     deck_changes(from, to, rem, &nr, &cr, add, &na, &ca);
-    put(f, "BEST DECK - lan ap dung gan nhat\n\nBo ra %d la:\n", cr);
+    put(f, "BEST DECK - last applied change\n\nOut, %d cards:\n", cr);
     for (i = 0; i < nr; i++) { change_text(text, sizeof text, &rem[i], "  - "); put(f, "%s\n", text); }
-    put(f, "\nThem vao %d la:\n", ca);
+    put(f, "\nIn, %d cards:\n", ca);
     for (i = 0; i < na; i++) { change_text(text, sizeof text, &add[i], "  + "); put(f, "%s\n", text); }
     for (side = 0; side < 2; side++) {
         deck_changes(none, side ? to : from, rem, &nr, &cr, add, &na, &ca);
-        put(f, "\n%s (%d la):\n", side ? "Bo moi" : "Bo cu", ca);
+        put(f, "\n%s (%d cards):\n", side ? "New deck" : "Old deck", ca);
         for (i = 0; i < na; i++) { change_text(text, sizeof text, &add[i], "  "); put(f, "%s\n", text); }
     }
     fclose(f);
@@ -818,25 +818,25 @@ static void finish(void)
     say_clear();
     if (!proposal_better) {
         say(0xf0c060, "BEST DECK");
-        say(0x8fd6a0, "Bo bai hien tai da la tot nhat roi!");
-        say(0xf2f6f8, "ATK TB %d, dat >= %d: %d%%, ghep TB %d.%d la", (int)(atk_old / FINAL_HANDS), mark,
+        say(0x8fd6a0, "Your current deck is already the best one found!");
+        say(0xf2f6f8, "Avg ATK %d, hands >= %d: %d%%, avg %d.%d cards per combo", (int)(atk_old / FINAL_HANDS), mark,
             good_old * 100 / FINAL_HANDS, (int)(cards_old * 10 / FINAL_HANDS) / 10, (int)(cards_old * 10 / FINAL_HANDS) % 10);
         say(0x8090a0, "(X hoac O de dong)");
         free_job();
         show();
         return;
     }
-    say(0xf0c060, "BEST DECK - da tim xong bo bai moi");
-    say(0xf2f6f8, "Diem tong hop (ATK + thuong dat muc - phat so la):  %d  ->  %d",
+    say(0xf0c060, "BEST DECK - new deck found");
+    say(0xf2f6f8, "Score (ATK + target bonus - card penalty):  %d  ->  %d",
         (int)(sum_old / FINAL_HANDS), (int)(sum_new / FINAL_HANDS));
-    say(0xc4ccd2, "  ATK manh nhat TB moi tay 5 la:  %d  ->  %d", (int)(atk_old / FINAL_HANDS), (int)(atk_new / FINAL_HANDS));
-    say(0xc4ccd2, "  Tay dat >= %d ATK:  %d%%  ->  %d%%", mark,
+    say(0xc4ccd2, "  Avg best ATK per 5-card hand:  %d  ->  %d", (int)(atk_old / FINAL_HANDS), (int)(atk_new / FINAL_HANDS));
+    say(0xc4ccd2, "  Hands reaching >= %d ATK:  %d%%  ->  %d%%", mark,
         good_old * 100 / FINAL_HANDS, good_new * 100 / FINAL_HANDS);
-    say(0xc4ccd2, "  So la ghep TB moi tay:  %d.%d  ->  %d.%d",
+    say(0xc4ccd2, "  Avg cards per combo:  %d.%d  ->  %d.%d",
         (int)(cards_old * 10 / FINAL_HANDS) / 10, (int)(cards_old * 10 / FINAL_HANDS) % 10,
         (int)(cards_new * 10 / FINAL_HANDS) / 10, (int)(cards_new * 10 / FINAL_HANDS) % 10);
     qsort(tally, (size_t)n_tally, sizeof *tally, by_count);
-    say(0xf0c060, "Quai hay ra nhat (ATK goc -> ATK dat TB, kem equip):");
+    say(0xf0c060, "Top monsters (base ATK -> avg ATK reached, equips incl.):");
     for (k = 0; k < n_tally && k < 5; k++) {
         char name[40];
         card_name(tally[k].id, name, 30);
@@ -847,7 +847,7 @@ static void finish(void)
         Change rem[DECK], add[DECK];
         int nr, na, cr, ca;
         deck_changes(snapshot, proposal, rem, &nr, &cr, add, &na, &ca);
-        say(0xf2f6f8, "Thay doi: bo ra %d la, them vao %d la", cr, ca);
+        say(0xf2f6f8, "Changes: %d cards out, %d cards in", cr, ca);
     }
     say(0x8fd6a0, FOOTER_1);
     build_diff();
@@ -864,11 +864,11 @@ static void confirm(BuildDeckTransitionState *w)
     if (!proposal_better) { close_panel(); return; }
     ws_deck(w, now);
     if (w != job_ws || !same_cards(now, snapshot)) {
-        fail("Bo bai vua bi doi trong luc tinh.", "Bam L2+R2 lan nua.");
+        fail("The deck changed while computing.", "Press L2+R2 again.");
         return;
     }
     if (!apply_ws(w, proposal, err, sizeof err)) {
-        fail("Khong ap dung duoc bo bai moi:", err);
+        fail("Could not apply the new deck:", err);
         return;
     }
     write_change_log(snapshot, proposal);
@@ -884,7 +884,7 @@ static void undo(BuildDeckTransitionState *w)
     unsigned short now[DECK];
     ws_deck(w, now);
     if (!same_cards(now, undo_applied)) { undo_ok = 0; return; }
-    if (!apply_ws(w, undo_deck, err, sizeof err)) { fail("Khong quay lai duoc:", err); return; }
+    if (!apply_ws(w, undo_deck, err, sizeof err)) { fail("Could not undo:", err); return; }
     undo_ok = 0;
 }
 
@@ -944,12 +944,12 @@ static void frame(void)
         } while (now < stop && now < t_end);
         progress = (double)(now - t_start) / (double)(t_end - t_start);
         say_clear();
-        say(0xf0c060, "BEST DECK - dang tinh bo bai tot nhat...");
-        say(0xf2f6f8, "%3d%%   (%ld lan thu, %d loai bai)", (int)(progress * 100 > 100 ? 100 : progress * 100),
+        say(0xf0c060, "BEST DECK - building the best deck...");
+        say(0xf2f6f8, "%3d%%   (%ld tries, %d different cards)", (int)(progress * 100 > 100 ? 100 : progress * 100),
             iterations, P);
-        say(0xc4ccd2, "Diem hien tai: %d", (int)(total / N_HANDS));
-        say(0x8090a0, "Muc %d ATK (+%d), -%d moi la ghep them, toi da %d la%s", opt_target, opt_bonus,
-            opt_penalty, opt_cards, opt_equips ? " (tinh ca equip)" : "");
+        say(0xc4ccd2, "Current score: %d", (int)(total / N_HANDS));
+        say(0x8090a0, "Target %d ATK (+%d), -%d per extra card, max %d cards%s", opt_target, opt_bonus,
+            opt_penalty, opt_cards, opt_equips ? " (equips count)" : "");
     }
 }
 
@@ -1017,7 +1017,7 @@ static void overlay(void)
         int vx = 0, vy = 0, vw = 0, vh = 0, w, x, y, pad = 4 * scale;
         FusionHelper_GetViewport(&vx, &vy, &vw, &vh);
         if (vw <= 0 || vh <= 0) { vx = 0; vy = 0; vw = width; vh = height; }
-        snprintf(hint, sizeof hint, undo_ok ? "L2+R2: BEST DECK    L1+R1: hoan tac" : "L2+R2: BEST DECK");
+        snprintf(hint, sizeof hint, undo_ok ? "L2+R2: BEST DECK    L1+R1: undo" : "L2+R2: BEST DECK");
         w = host->text_width(host, hint, scale) + 2 * pad;
         x = vx + vw - w - 8 * scale;
         y = vy + vh - 18 * scale;

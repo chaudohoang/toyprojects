@@ -288,10 +288,10 @@ int main(void)
         char line[128], want[64];
         FILE *f = fopen("last-change.txt", "r");
         deck_changes(before, after, rem, &nr, &cr, add, &na, &ca);
-        snprintf(want, sizeof want, "Them vao %d la:", ca);
+        snprintf(want, sizeof want, "In, %d cards:", ca);
         while (f && fgets(line, sizeof line, f)) found |= strstr(line, want) != NULL;
         if (f) fclose(f);
-        printf("[last-change.txt] %s (bo ra %d, them %d)\n", found ? "OK" : "FAIL", cr, ca);
+        printf("[last-change.txt] %s (%d out, %d in)\n", found ? "OK" : "FAIL", cr, ca);
         ok &= found && cr == ca && cr > 0;
     }
 

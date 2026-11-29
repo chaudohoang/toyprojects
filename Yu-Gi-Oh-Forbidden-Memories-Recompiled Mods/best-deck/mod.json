@@ -1,9 +1,9 @@
 {
     "id": "best-deck",
-    "name": "Best Deck (bo bai fusion manh nhat)",
-    "version": "2.3",
+    "name": "Best Deck",
+    "version": "2.4",
     "author": "Chau",
-    "description": "In the Build Deck screen, press L2+R2 together: builds the 40-card deck, from the cards you own (chest + current deck), whose 5-card hands score best on three priorities: high ATK, reaching a target ATK in as many hands as possible, and few cards per combo (fusion chain plus equip spells, up to the card limit you set), using the game's own fusion and equip rules (mods included). Shows the result and what changes (Triangle); Cross applies it in the screen, Circle cancels. L1+R1 afterwards puts the old deck back.",
+    "description": "In the Build Deck screen, press L2+R2 together: builds the best 40-card deck from the cards you own (chest + current deck). Every 5-card hand is scored with the game's own fusion and equip rules (the Fusion helper's, so card/table mods count) on three priorities: high ATK, reaching a target ATK in as many hands as possible, and few cards per combo. Shows the result and what changes (Triangle); Cross applies it in the screen, Circle cancels, L1+R1 afterwards puts the old deck back. Save the game afterwards to keep it.",
     "min_api": 4,
     "game": "slus_01411",
     "library": "best-deck",
@@ -12,7 +12,7 @@
     "settings": [
         {
             "key": "seconds",
-            "label": "Thoi gian tinh (giay)",
+            "label": "Search time (seconds)",
             "type": "int",
             "default": 10,
             "min": 2,
@@ -22,7 +22,7 @@
         },
         {
             "key": "max_cards",
-            "label": "So la toi da trong 1 lan ghep",
+            "label": "Max cards per combo",
             "type": "int",
             "default": 5,
             "min": 2,
@@ -32,44 +32,44 @@
         },
         {
             "key": "target_atk",
-            "label": "Muc ATK can dat (X)",
+            "label": "Target ATK",
             "type": "int",
             "default": 3000,
             "min": 0,
             "max": 9000,
             "step": 100,
-            "description": "Priority 2, easy to reach: a hand whose play reaches this ATK scores the bonus below, so the deck reaches it in as many hands as it can. 0 turns it off."
+            "description": "Priority 2, easy to reach: a hand whose best play reaches this ATK scores the bonus below, so the deck reaches it in as many hands as it can. 0 turns it off."
         },
         {
             "key": "target_bonus",
-            "label": "Thuong khi dat muc X",
+            "label": "Bonus for reaching the target",
             "type": "int",
             "default": 1000,
             "min": 0,
             "max": 5000,
             "step": 100,
-            "description": "How much reaching X is worth, in ATK points. Bigger: more hands reaching X matters more than raw ATK."
+            "description": "How much reaching the target ATK is worth, in ATK points. Bigger: more hands reaching it matters more than raw ATK."
         },
         {
             "key": "card_penalty",
-            "label": "Tru moi la ghep them",
+            "label": "Penalty per extra card",
             "type": "int",
             "default": 150,
             "min": 0,
             "max": 1000,
             "step": 50,
-            "description": "Priority 3, few cards: each card a play uses past the first costs this many ATK points, materials and equips alike. 150 means a 4-card combo must make 300 ATK more than a 2-card one to be preferred."
+            "description": "Priority 3, few cards: each card a play uses past the first costs this many ATK points, materials and equips alike. 150 means a 4-card combo must make 300 ATK more than a 2-card one to be preferred. Bonus and penalty both 0 = plain average ATK."
         },
         {
             "key": "equips",
-            "label": "Tinh ca phep ho tro (equip)",
+            "label": "Count equip spells",
             "type": "bool",
             "default": 1,
             "description": "Count the ATK that equip spells in the same hand add to the monster."
         },
         {
             "key": "keep_spells",
-            "label": "Giu phep/bay khong phai equip",
+            "label": "Keep non-equip spells/traps",
             "type": "int",
             "default": 0,
             "min": 0,
