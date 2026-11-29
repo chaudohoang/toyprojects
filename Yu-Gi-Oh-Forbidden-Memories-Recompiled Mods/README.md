@@ -3,6 +3,11 @@
 Mod cho bản PC [YFM Re-Decomp](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled)
 (game đang chơi: `F:\Games\yfm-redecomp3`, gói BOTG V4, buildid `ebe530a3` = commit `663626b1d`).
 
+> **VersionSwitcher:** khi mở game qua `F:\Games\VersionSwitcher`, thư mục bản đang chơi được đổi tên
+> thành `F:\Games\yfm-redecomp`, thoát game mới đổi lại `yfm-redecompN` — và sẽ báo lỗi nếu tên cũ đã bị
+> chiếm. Vì vậy **chỉ cài mod khi đã tắt game**, và đừng tạo thư mục `yfm-redecompN` mới bằng tay/script.
+> `best-deck\build.ps1 -Install` tự kiểm tra cả hai điều này.
+
 | Mod | Làm gì |
 |---|---|
 | [`best-deck`](best-deck) (gói phát hành: [`dist/best-deck-v2.4.zip`](dist), bài đăng Discord: [`dist/discord-post.md`](dist/discord-post.md)) | Trong màn Build Deck bấm **L2+R2**: dựng bộ 40 lá mạnh nhất từ bài đang có (tay 5 lá: chuỗi fusion + equip; ưu tiên ATK cao, dễ đạt mốc X, ghép ít lá) |

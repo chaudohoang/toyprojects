@@ -95,6 +95,13 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   into `mods` + `source/` (best_deck.c, build.ps1, test/harness.c) since a code mod is native code and people trust
   it more with source. `dist/discord-post.md` is the announcement text; the user posts it themselves.
   - Not yet checked on the latest upstream release (only on the BOTG V4 build, commit 663626b1d).
+  - **Trap: the v2.4 install never reached the game.** `F:\Games\VersionSwitcher` (its `VersionSwitcher.cs`) renames
+    the played version `yfm-redecompN` → `F:\Games\yfm-redecomp` while the game runs and back on exit, throwing
+    "Can't rename back: already exists" if `yfm-redecompN` is taken. `build.ps1 -Install` ran while the game was open,
+    so `New-Item -Force` created a stray `yfm-redecomp3\mods\best-deck`; the real folder (then `yfm-redecomp`) kept
+    v2.3 (the user's screenshot: Mods window "2.3", path `F:/Games/yfm-redecomp/mods/best-deck`, Vietnamese text).
+    The stray folder was gone by 16:56 when the rename back succeeded. Fix: `-Install` now refuses a GameDir without
+    the game exe and refuses while the game runs; v2.4 reinstalled into the real `yfm-redecomp3`.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).

@@ -30,6 +30,15 @@ if ($Test) {
 }
 
 if ($Install) {
+    # VersionSwitcher renames the version being played to F:\Games\yfm-redecomp while the game runs and
+    # renames it back on exit, refusing if the old name is taken. So never create the game folder (a stray
+    # yfm-redecompN with only mods\ in it blocks that rename), and do not install while the game runs.
+    if (-not (Test-Path (Join-Path $GameDir "YUGIOHBATTLEOFTHEGODS.exe")) -and -not (Test-Path (Join-Path $GameDir "memories-pc.exe"))) {
+        throw "$GameDir has no game executable (renamed by VersionSwitcher while the game runs?). Close the game, or pass -GameDir."
+    }
+    if (Get-Process -Name "YUGIOHBATTLEOFTHEGODS", "memories-pc" -ErrorAction SilentlyContinue) {
+        throw "The game is running: close it first (VersionSwitcher has the folder renamed until it exits)."
+    }
     $dst = Join-Path $GameDir "mods\best-deck"
     New-Item -ItemType Directory -Force $dst | Out-Null
     Copy-Item (Join-Path $here "mod.json"), (Join-Path $here "best-deck*.o") $dst -Force
