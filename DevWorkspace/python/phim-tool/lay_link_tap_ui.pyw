@@ -1,13 +1,26 @@
 """Giao diện lấy link / tải tất cả các tập phim (phimvn2, tvhay/tvphim, motchill).
 
-Mở bằng cách nhấp đúp file này, hoặc:  pythonw lay_link_tap_ui.pyw
+Mở bằng PhimTool.exe (cạnh file này), nhấp đúp file này, hoặc:  pythonw lay_link_tap_ui.pyw
 """
+import os
+import sys
+
+TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
+if sys.stderr is None or os.environ.get("PHIMTOOL_LOG"):
+    # pythonw không có console → ghi lỗi ra file, để PhimTool.exe (đặt PHIMTOOL_LOG) hiện được
+    # khi tool thoát ngay (thiếu httpx...). Quá 1 MB thì ghi lại từ đầu.
+    try:
+        _log = os.path.join(TOOL_DIR, "phim-tool-loi.log")
+        _big = os.path.exists(_log) and os.path.getsize(_log) > 1_000_000
+        sys.stderr = open(_log, "w" if _big else "a", encoding="utf-8", buffering=1)
+    except OSError:
+        pass
+
 import threading
 import tkinter as tk
 import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
-import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -30,6 +43,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Lấy link tập phim")
+        self._set_icon()
         self.geometry("1100x600")
         self.minsize(640, 380)
         self.episodes = []
@@ -349,6 +363,21 @@ class App(tk.Tk):
             messagebox.showwarning("Chưa hỗ trợ", "Trang này chưa được hỗ trợ.")
             return
         self.tabs.select(self.queue)
+
+    def _set_icon(self):
+        """Icon phim.ico cho cửa sổ; AppUserModelID riêng để taskbar hiện icon này, không gộp
+        chung với các cửa sổ Python khác."""
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PhimTool")
+        except Exception:
+            pass
+        ico = os.path.join(TOOL_DIR, "phim.ico")
+        if os.path.exists(ico):
+            try:
+                self.iconbitmap(default=ico)
+            except tk.TclError:
+                pass
 
     def on_close(self):
         busy = self.queue.running or str(self.dl_btn["state"]) == "disabled"

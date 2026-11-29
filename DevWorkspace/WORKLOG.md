@@ -1,5 +1,25 @@
 # Work log
 
+## 2026-11-29
+
+- **phim-tool: `PhimTool.exe` launcher, so QuickLauncher finds the tool.** `launcher\PhimTool.cs`, built by
+  `launcher\build.bat` with the csc of .NET Framework 4 (no SDK needed). It only runs
+  `pythonw lay_link_tap_ui.pyw` from its own folder, so `.py` edits still need no rebuild. PyInstaller was skipped
+  for that reason. Python is found on PATH (real installs before `WindowsApps` aliases), then `pyw.exe`, then the default install folders.
+  - QuickLauncher's `Scanner` drops exes under 20 KB and exes whose name contains `downloader`, `ffmpeg`, `update`,
+    `helper`... `PhimTool.exe` is 29.7 KB with the icon. `ffmpeg\ffmpeg.exe` is filtered out by name, so the
+    launcher is the only candidate in the folder.
+  - pythonw has no console, so a missing module made the tool vanish silently. The launcher sets `PHIMTOOL_LOG=1`,
+    the `.pyw` then sends stderr to `phim-tool-loi.log` (append, reset over 1 MB). If the child exits non-zero within 6 s, the
+    launcher shows the log tail in a message box. Trap found while testing: a launcher started from a shell
+    inherits that console, so pythonw HAS a valid `sys.stderr` and a plain `sys.stderr is None` check never
+    fires. That is why the env var exists.
+  - `phim.ico` (16-256 px) is drawn by `launcher\make_icon.py` in pure Python, because Pillow is not installed here. The `.pyw`
+    sets it as the window icon plus AppUserModelID `PhimTool`, so the taskbar shows it instead of the Python icon.
+  - The exe built in this tree carries the Low label like everything here; the D: copy doesn't (checked
+    with icacls). Use the D: copy. Tested from D: with `UseShellExecute=false`: window opens, launcher exits 0, and a fake
+    `.pyw` importing a missing module showed the traceback in the box.
+
 ## 2026-11-28
 
 - **thuyet-minh-phim: moved into `python\thuyet-minh-phim` and deployed to `D:\PortableApps\ThuyetMinhPhim`.**
