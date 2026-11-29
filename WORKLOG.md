@@ -65,6 +65,27 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   writes `mod-data\best-deck\last-change.txt` (change + both full decks). The top list showed base ATK, so a
   1600 Dragon Zombie at 3% looked wrong; it now shows base → mean ATK reached on the field (equips included).
   Trap: the mod SDK's stdio has `fwrite` but no `fprintf` (implicit-declaration compile error) — small `put()` wrapper.
+- **best-deck v2.2: one hand only, with a card limit per play.** User dropped the field monster / turn-2 model
+  ("nobody waits for turn 2"), so a sample is just the opening 5. New setting `max_cards` (2-5, default 5)
+  caps EVERY card of one play — fusion materials and equips alike (user counts "3 monsters + 2 equips" as 5);
+  equips are taken biggest bonus first while room is left; a monster put down alone is always allowed. Old
+  settings `materials` / `field` are gone (stale `mod.best-deck.*` keys in settings.txt are just ignored).
+  - Speed: ~4.8x more tries per second than the 2-turn v2.0 (169k vs 35k in 4 s natively), so the default
+    search time went 20 → 10 s.
+  - Harness reference is now a brute-force walk of every pick order through the game's `Fusion_Step` with the
+    same cap (a play with a failed step is dominated by the one skipping that card, so the cap semantics
+    match); at cap 5 the walk is also checked against `Fusion_Plan`. 0 mismatches / 30000 hands.
+  - Lesson: long Python heredocs in this bash tool can break (`unexpected EOF`) — write patch scripts with the
+    Write tool into the scratchpad and run them instead.
+- **best-deck v2.3: three priorities instead of mean ATK.** User asked: high ATK, easy to get (often), fewest cards.
+  A play is now scored `ATK + (ATK >= X ? bonus : 0) - penalty*(cards-1)` — settings `target_atk` 3000,
+  `target_bonus` 1000, `card_penalty` 150 (bonus=penalty=0 is v2.2). Mean ATK alone happily trades a reliable
+  2800 deck for a swingy 60%-3500 one; the X bonus makes the search push the hit rate instead. The per-hand choice
+  uses the same utility, so equips are only added when worth their card (or when they reach X); `consider()` tries
+  every equip count with the biggest bonuses first. Panel shows score, mean ATK, % >= X and mean cards used.
+  - Fake-data comparison vs v2.2: mean ATK ~3301 → ~3311, hands >= 3000 67-69% → 72%, 2.2 cards per play.
+  - Harness checks the utility too: the Fusion_Step walk scores every play with the same formula under random
+    X/bonus/penalty/cap (a failed step only adds a card, so it never wins) — 0 utility and 0 ATK mismatches / 30000.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).

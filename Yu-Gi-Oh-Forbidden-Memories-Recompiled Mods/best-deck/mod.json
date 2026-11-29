@@ -1,9 +1,9 @@
 {
     "id": "best-deck",
     "name": "Best Deck (bo bai fusion manh nhat)",
-    "version": "2.1",
+    "version": "2.3",
     "author": "Chau",
-    "description": "In the Build Deck screen, press L2+R2 together: builds the 40-card deck, from the cards you own (chest + current deck), that puts the strongest monster on the field over two simulated turns -- fusion chains of up to 5 hand cards, onto the monster already on the field (6 cards at most, as the game allows), plus equip spells -- using the game's own fusion and equip rules (mods included). Shows the result; Cross applies it in the screen, Circle cancels. L1+R1 afterwards puts the old deck back.",
+    "description": "In the Build Deck screen, press L2+R2 together: builds the 40-card deck, from the cards you own (chest + current deck), whose 5-card hands score best on three priorities: high ATK, reaching a target ATK in as many hands as possible, and few cards per combo (fusion chain plus equip spells, up to the card limit you set), using the game's own fusion and equip rules (mods included). Shows the result and what changes (Triangle); Cross applies it in the screen, Circle cancels. L1+R1 afterwards puts the old deck back.",
     "min_api": 4,
     "game": "slus_01411",
     "library": "best-deck",
@@ -14,26 +14,51 @@
             "key": "seconds",
             "label": "Thoi gian tinh (giay)",
             "type": "int",
-            "default": 20,
+            "default": 10,
             "min": 2,
             "max": 120,
             "step": 1,
             "description": "How long BEST DECK searches. Longer usually finds a slightly better deck."
         },
         {
-            "key": "materials",
-            "label": "So la tren tay toi da trong 1 chuoi",
-            "type": "choice",
-            "default": 3,
-            "choices": ["2 la", "3 la", "4 la", "5 la"],
-            "description": "How many hand cards one fusion chain may use, 2 to 5: each fused onto what the ones before made. Onto the field monster, a chain is up to 6 cards, as the game allows."
+            "key": "max_cards",
+            "label": "So la toi da trong 1 lan ghep",
+            "type": "int",
+            "default": 5,
+            "min": 2,
+            "max": 5,
+            "step": 1,
+            "description": "The most cards one play may use, 2 to 5 (a hand holds 5): fusion materials and equip spells alike, e.g. 4 allows 3 fused monsters + 1 equip. A monster put down alone is always allowed."
         },
         {
-            "key": "field",
-            "label": "Gia lap 2 luot (luot 2 danh len quai tren san)",
-            "type": "bool",
-            "default": 1,
-            "description": "Score two turns: turn 1 puts down its best monster; turn 2 keeps the unused cards, draws back up to 5 and may play them onto that monster (the first material) or put down a new one. Off: turn 1 only, twice as fast."
+            "key": "target_atk",
+            "label": "Muc ATK can dat (X)",
+            "type": "int",
+            "default": 3000,
+            "min": 0,
+            "max": 9000,
+            "step": 100,
+            "description": "Priority 2, easy to reach: a hand whose play reaches this ATK scores the bonus below, so the deck reaches it in as many hands as it can. 0 turns it off."
+        },
+        {
+            "key": "target_bonus",
+            "label": "Thuong khi dat muc X",
+            "type": "int",
+            "default": 1000,
+            "min": 0,
+            "max": 5000,
+            "step": 100,
+            "description": "How much reaching X is worth, in ATK points. Bigger: more hands reaching X matters more than raw ATK."
+        },
+        {
+            "key": "card_penalty",
+            "label": "Tru moi la ghep them",
+            "type": "int",
+            "default": 150,
+            "min": 0,
+            "max": 1000,
+            "step": 50,
+            "description": "Priority 3, few cards: each card a play uses past the first costs this many ATK points, materials and equips alike. 150 means a 4-card combo must make 300 ATK more than a 2-card one to be preferred."
         },
         {
             "key": "equips",

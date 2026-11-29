@@ -1,18 +1,15 @@
 /* Best Deck: inside the Build Deck screen, L2+R2 builds the 40-card deck,
- * from the cards the player owns, that puts the strongest monster on the
- * field over two turns, using the game's own CardRules_Fusion,
+ * from the cards the player owns, whose 5-card hands put down the strongest
+ * monster on average, using the game's own CardRules_Fusion,
  * CardRules_Equip and Tables_EquipBoost (the Fusion helper's rules, so
  * card/table mods count).
  *
- * A sample is 10 deck slots in draw order. Turn 1: the first 5 are the hand;
- * the best play is a monster alone, or a fusion chain of up to 5 hand cards,
- * plus the equips left in the hand (ties: the play using fewer cards). Turn
- * 2: the cards turn 1 did not use, topped up to 5 from the next slots; the
- * monster turn 1 put down stays on the field with its equips, and the hand
- * may be played onto it -- the game takes the field monster as the first
- * material, 6 cards at most -- or a new monster put down. A turn's score is
- * the strongest monster on the field after it; the sample's is the mean of
- * the two turns (turn 1 only, when the "field" setting is off).
+ * A sample is one opening hand of 5. Its score is the best play: a monster
+ * alone, or a fusion chain of hand cards, plus equips left in the hand --
+ * at most "max_cards" (2-5) cards in all, materials and equips alike (ties:
+ * the play using fewer cards). Playing onto a monster already on the field
+ * (v2.0's second turn) is not modelled: nobody waits for it, and leaving it
+ * out halves the work.
  *
  * The search: simulated annealing over deck slots on 1500 samples, resampled
  * every 1.5 s so it cannot overfit one sample, ~12 ms a frame; the result is
@@ -45,8 +42,7 @@ void FusionHelper_GetViewport(int *x, int *y, int *w, int *h);
 
 #define DECK 40
 #define HAND 5
-#define SAMPLE (2 * HAND)   /* turn 1's hand, then up to 5 draws for turn 2 */
-#define CHAIN_MAX 6         /* the game takes at most 6 cards in one placement */
+#define SAMPLE HAND        /* a sample is one opening hand of 5 */
 #define N_HANDS 1500
 #define FINAL_HANDS 20000
 #define TYPE_EQUIP 23
@@ -67,7 +63,11 @@ void FusionHelper_GetViewport(int *x, int *y, int *w, int *h);
 static const MemoriesModHost *host;
 
 /* ---- settings, read when a job starts ---- */
-static int opt_materials = 5, opt_field = 1, opt_equips = 1, opt_seconds = 20, opt_keep = 0;
+static int opt_cards = 5, opt_equips = 1, opt_seconds = 10, opt_keep = 0;
+/* The three priorities of a hand's play: its ATK; reaching opt_target ATK
+ * (worth opt_bonus more, so the deck reaches it in as many hands as it can);
+ * and few cards (opt_penalty off for each card past the first). */
+static int opt_target = 3000, opt_bonus = 1000, opt_penalty = 150;
 static int atk_cap = 9999;
 
 /* ---- tiny RNG (the game's own rand stays untouched) ---- */
@@ -137,41 +137,64 @@ static int fuse_pool(int i, int j)
     return *c;
 }
 
-/* ---- one turn: the best play of a hand, onto a field monster or not ---- */
-typedef struct { int value, id, used, mod, cards; } Play;
+/* ---- the best play of one hand ---- */
+typedef struct { int value, id, used, cards, util; } Play;
 static int e_pi[HAND], e_id[HAND], e_emask;
 static Play e_best;
 
-/* Monster `m` made from the hand cards in `used` (carrying `mod` already, a
- * field monster's equips), with every equip left in the hand that takes it.
- * `need_equip`: only counts when at least one goes on (a field monster
- * standing there is no play). */
-static void consider(int m, int used, int mod, int need_equip)
+static int bits(int m) { int n = 0; while (m) { n += m & 1; m >>= 1; } return n; }
+
+/* What a play of `cards` cards reaching `atk` is worth: the three priorities. */
+static int utility(int atk, int cards)
 {
-    int free_ = e_emask & ~used, bonus = 0, eq = 0, v, k, cards = 0, all;
-    if (!is_monster(m)) return;
-    if (free_)
+    int u = atk - opt_penalty * (cards - 1);
+    if (opt_target > 0 && atk >= opt_target) u += opt_bonus;
+    return u;
+}
+
+/* Monster `m` made from the hand cards in `used`, with some of the equips
+ * left in the hand that take it: biggest bonuses first, as many as are worth
+ * their card (each one costs opt_penalty) and as the card limit allows.
+ * Every card of the play counts towards opt_cards: materials and equips. */
+static void consider(int m, int used)
+{
+    int free_ = e_emask & ~used, base = bits(used), room = opt_cards - base, bonus[HAND], slot[HAND], n = 0;
+    int k, j, add = 0, eq = 0, v, u, best_u, best_v, best_eq, best_cards;
+    if (!is_monster(m) || room < 0) return;
+    if (free_ && room > 0)
         for (k = 0; k < HAND; k++)
             if (free_ >> k & 1) {
                 int b = equip_bonus(e_id[k], m);
-                if (b) { bonus += b; eq |= 1 << k; }
+                if (b > 0) { bonus[n] = b; slot[n++] = k; }
             }
-    if (need_equip && !eq) return;
-    v = attack_of(m) + mod + bonus;
+    for (j = 0; j < n; j++) {           /* biggest bonus first */
+        int top = j;
+        for (k = j + 1; k < n; k++) if (bonus[k] > bonus[top]) top = k;
+        k = bonus[j]; bonus[j] = bonus[top]; bonus[top] = k;
+        k = slot[j]; slot[j] = slot[top]; slot[top] = k;
+    }
+    v = attack_of(m);
     if (v > atk_cap) v = atk_cap;
-    if (v < 0) v = 0;
-    all = used | eq;
-    for (k = 0; k < HAND; k++) cards += all >> k & 1;
-    if (!e_best.id || v > e_best.value || (v == e_best.value && cards < e_best.cards)) {
-        e_best.value = v; e_best.id = m; e_best.used = all; e_best.mod = mod + bonus; e_best.cards = cards;
+    best_v = v; best_eq = 0; best_cards = base; best_u = utility(v, base);
+    for (j = 0; j < n && j < room; j++) {  /* the best number of equips */
+        add += bonus[j];
+        eq |= 1 << slot[j];
+        v = attack_of(m) + add;
+        if (v > atk_cap) v = atk_cap;
+        u = utility(v, base + j + 1);
+        if (u > best_u || (u == best_u && v > best_v)) { best_u = u; best_v = v; best_eq = eq; best_cards = base + j + 1; }
+    }
+    if (!e_best.id || best_u > e_best.util || (best_u == e_best.util && best_v > e_best.value) ||
+        (best_u == e_best.util && best_v == e_best.value && best_cards < e_best.cards)) {
+        e_best.util = best_u; e_best.value = best_v; e_best.id = m;
+        e_best.used = used | best_eq; e_best.cards = best_cards;
     }
 }
 
-/* `made` is what the first `depth` materials fused into (the hand cards in
- * `used`, and the field monster when one started the chain). A chain whose
- * step fails is the same as one starting after it, so only clean chains are
- * walked; a fusion is a new monster and loses the equips it had. */
-static void chain(int made, int used, int depth, int limit)
+/* `made` is what the hand cards in `used` (`depth` of them) fused into. A
+ * chain whose step fails is the same as one starting after it, so only clean
+ * chains are walked; a fusion is a new monster, so equips go on last. */
+static void chain(int made, int used, int depth)
 {
     int t;
     for (t = 0; t < HAND; t++) {
@@ -179,8 +202,8 @@ static void chain(int made, int used, int depth, int limit)
         if ((used >> t & 1) || e_pi[t] < 0) continue;
         r = fuse_ids(made, e_id[t]);
         if (!r) continue;
-        consider(r, used | 1 << t, 0, 0);
-        if (depth + 1 < limit) chain(r, used | 1 << t, depth + 1, limit);
+        consider(r, used | 1 << t);
+        if (depth + 1 < opt_cards) chain(r, used | 1 << t, depth + 1);
     }
 }
 
@@ -195,13 +218,14 @@ static void set_hand(const short *hand)
     }
 }
 
-/* The hand set by set_hand, with `field` (0: none) carrying `field_mod`. */
-static Play best_play(int field, int field_mod)
+/* The hand set by set_hand: a monster alone, or a fusion chain of up to
+ * opt_cards hand cards, then equips. */
+static Play best_play(void)
 {
     int i, j;
     memset(&e_best, 0, sizeof e_best);
     for (i = 0; i < HAND; i++)
-        if (e_pi[i] >= 0 && p_mon[e_pi[i]]) consider(e_id[i], 1 << i, 0, 0);
+        if (e_pi[i] >= 0 && p_mon[e_pi[i]]) consider(e_id[i], 1 << i);
     for (i = 0; i < HAND; i++) {
         if (e_pi[i] < 0) continue;
         for (j = 0; j < HAND; j++) {
@@ -209,15 +233,9 @@ static Play best_play(int field, int field_mod)
             if (j == i || e_pi[j] < 0) continue;
             r = fuse_pool(e_pi[i], e_pi[j]); /* the first step, from the dense table */
             if (!r) continue;
-            consider(r, 1 << i | 1 << j, 0, 0);
-            if (opt_materials > 2) chain(r, 1 << i | 1 << j, 2, opt_materials);
+            consider(r, 1 << i | 1 << j);
+            if (opt_cards > 2) chain(r, 1 << i | 1 << j, 2);
         }
-    }
-    if (field && is_monster(field)) {
-        int limit = opt_materials + 1;
-        if (limit > CHAIN_MAX) limit = CHAIN_MAX;
-        consider(field, 0, field_mod, 1);   /* equips put on it */
-        chain(field, 0, 1, limit);          /* the hand fused onto it */
     }
     return e_best;
 }
@@ -232,36 +250,22 @@ static int slot_n[DECK];
 static int hv[N_HANDS], tmpv[N_HANDS];
 static long long total;
 
-typedef struct { int score, t1, t2, id1, id2; } Turns;
+typedef struct { int score, id, atk, cards; } Turns;
 
-/* Both turns of one sample (slots in draw order) with the deck as it is. */
+/* One opening hand (5 deck slots) with the deck as it is. */
 static Turns eval_sample(const unsigned char *s)
 {
-    short hand[HAND], next_hand[HAND];
+    short hand[HAND];
     Turns out;
-    Play first, second;
-    int k, n = 0, draw = HAND, kept;
+    Play p;
+    int k;
     for (k = 0; k < HAND; k++) hand[k] = deck[s[k]];
     set_hand(hand);
-    first = best_play(0, 0);
-    out.t1 = first.value;
-    out.id1 = first.id;
-    if (!opt_field) {
-        out.score = out.t1;
-        out.t2 = 0;
-        out.id2 = 0;
-        return out;
-    }
-    for (k = 0; k < HAND; k++)
-        if (!(first.used >> k & 1)) next_hand[n++] = hand[k];
-    while (n < HAND && draw < SAMPLE) next_hand[n++] = deck[s[draw++]];
-    while (n < HAND) next_hand[n++] = -1;
-    set_hand(next_hand);
-    second = best_play(first.id, first.mod);
-    kept = first.id ? first.value : 0;   /* turn 1's monster is still there */
-    out.t2 = second.value > kept ? second.value : kept;
-    out.id2 = second.value > kept ? second.id : first.id;
-    out.score = (out.t1 + out.t2 + 1) / 2;
+    p = best_play();
+    out.score = p.util;
+    out.id = p.id;
+    out.atk = p.value;
+    out.cards = p.cards;
     return out;
 }
 
@@ -508,15 +512,20 @@ static void start_job(BuildDeckTransitionState *w)
 
     free_job();
     say_clear();
-    opt_seconds = host->setting(host, "seconds", 20);
+    opt_seconds = host->setting(host, "seconds", 10);
     if (opt_seconds < 2) opt_seconds = 2;
     if (opt_seconds > 120) opt_seconds = 120;
-    /* choices "2 la" .. "5 la"; v1.0 had 0 = 2, 1 = 3, which still reads right */
-    opt_materials = host->setting(host, "materials", 3) + 2;
-    if (opt_materials < 2) opt_materials = 2;
-    if (opt_materials > HAND) opt_materials = HAND;
+    /* every card of one play, materials and equips: 2 to 5 (a hand is 5) */
+    opt_cards = host->setting(host, "max_cards", 5);
+    if (opt_cards < 2) opt_cards = 2;
+    if (opt_cards > HAND) opt_cards = HAND;
     opt_equips = host->setting(host, "equips", 1) != 0;
-    opt_field = host->setting(host, "field", 1) != 0;
+    opt_target = host->setting(host, "target_atk", 3000);
+    opt_bonus = host->setting(host, "target_bonus", 1000);
+    opt_penalty = host->setting(host, "card_penalty", 150);
+    if (opt_target < 0) opt_target = 0;
+    if (opt_bonus < 0) opt_bonus = 0;
+    if (opt_penalty < 0) opt_penalty = 0;
     opt_keep = host->setting(host, "keep_spells", 0);
     if (host->api >= 8) {
         long l = host->limit(host, "attack");
@@ -778,8 +787,8 @@ static void finish(void)
 {
     static unsigned char smp[SAMPLE];
     short best[DECK];
-    long long sum_new = 0, sum_old = 0, t1_new = 0, t1_old = 0, t2_new = 0, t2_old = 0;
-    int good_new = 0, good_old = 0, i, k, n_tally = 0, plays = 0, s;
+    long long sum_new = 0, sum_old = 0, atk_new = 0, atk_old = 0, cards_new = 0, cards_old = 0;
+    int good_new = 0, good_old = 0, i, k, n_tally = 0, plays = 0, s, mark = opt_target > 0 ? opt_target : GOOD_ATK;
     Tally tally[64];
 
     memcpy(best, deck, sizeof best);
@@ -788,20 +797,20 @@ static void finish(void)
         random_sample(smp);
         memcpy(deck, best, sizeof deck);
         t = eval_sample(smp);
-        sum_new += t.score; t1_new += t.t1; t2_new += t.t2;
-        good_new += t.t1 >= GOOD_ATK;
-        tally_add(tally, &n_tally, t.id1, t.t1);
+        sum_new += t.score; atk_new += t.atk; cards_new += t.cards;
+        good_new += t.atk >= mark;
+        tally_add(tally, &n_tally, t.id, t.atk);
         plays++;
-        if (opt_field) { tally_add(tally, &n_tally, t.id2, t.t2); plays++; }
         memcpy(deck, deck_old, sizeof deck);
         t = eval_sample(smp);
-        sum_old += t.score; t1_old += t.t1; t2_old += t.t2;
-        good_old += t.t1 >= GOOD_ATK;
+        sum_old += t.score; atk_old += t.atk; cards_old += t.cards;
+        good_old += t.atk >= mark;
     }
     memcpy(deck, best, sizeof deck);
     if (host->log_enabled(host))
-        host->log(host, "best-deck: %ld tries, %ld kept; avg %.1f -> %.1f",
-                  iterations, accepted, (double)sum_old / FINAL_HANDS, (double)sum_new / FINAL_HANDS);
+        host->log(host, "best-deck: %ld tries, %ld kept; score %.1f -> %.1f, atk %.1f -> %.1f",
+                  iterations, accepted, (double)sum_old / FINAL_HANDS, (double)sum_new / FINAL_HANDS,
+                  (double)atk_old / FINAL_HANDS, (double)atk_new / FINAL_HANDS);
 
     for (s = 0; s < DECK; s++) proposal[s] = (unsigned short)(deck[s] >= 0 ? pool_id[deck[s]] : 0);
     qsort(proposal, DECK, sizeof *proposal, by_strength);
@@ -810,23 +819,24 @@ static void finish(void)
     if (!proposal_better) {
         say(0xf0c060, "BEST DECK");
         say(0x8fd6a0, "Bo bai hien tai da la tot nhat roi!");
-        say(0xf2f6f8, "Diem: %d (ATK manh nhat tren san, TB 2 luot)", (int)(sum_old / FINAL_HANDS));
+        say(0xf2f6f8, "ATK TB %d, dat >= %d: %d%%, ghep TB %d.%d la", (int)(atk_old / FINAL_HANDS), mark,
+            good_old * 100 / FINAL_HANDS, (int)(cards_old * 10 / FINAL_HANDS) / 10, (int)(cards_old * 10 / FINAL_HANDS) % 10);
         say(0x8090a0, "(X hoac O de dong)");
         free_job();
         show();
         return;
     }
     say(0xf0c060, "BEST DECK - da tim xong bo bai moi");
-    say(0xf2f6f8, "Diem (ATK manh nhat tren san):  %d  ->  %d",
+    say(0xf2f6f8, "Diem tong hop (ATK + thuong dat muc - phat so la):  %d  ->  %d",
         (int)(sum_old / FINAL_HANDS), (int)(sum_new / FINAL_HANDS));
-    if (opt_field) {
-        say(0xc4ccd2, "  Luot 1 (tay 5 la):              %d  ->  %d", (int)(t1_old / FINAL_HANDS), (int)(t1_new / FINAL_HANDS));
-        say(0xc4ccd2, "  Luot 2 (rut bu, danh len san):  %d  ->  %d", (int)(t2_old / FINAL_HANDS), (int)(t2_new / FINAL_HANDS));
-    }
-    say(0xc4ccd2, "  Luot 1 dat >= %d ATK:  %d%%  ->  %d%%", GOOD_ATK,
+    say(0xc4ccd2, "  ATK manh nhat TB moi tay 5 la:  %d  ->  %d", (int)(atk_old / FINAL_HANDS), (int)(atk_new / FINAL_HANDS));
+    say(0xc4ccd2, "  Tay dat >= %d ATK:  %d%%  ->  %d%%", mark,
         good_old * 100 / FINAL_HANDS, good_new * 100 / FINAL_HANDS);
+    say(0xc4ccd2, "  So la ghep TB moi tay:  %d.%d  ->  %d.%d",
+        (int)(cards_old * 10 / FINAL_HANDS) / 10, (int)(cards_old * 10 / FINAL_HANDS) % 10,
+        (int)(cards_new * 10 / FINAL_HANDS) / 10, (int)(cards_new * 10 / FINAL_HANDS) % 10);
     qsort(tally, (size_t)n_tally, sizeof *tally, by_count);
-    say(0xf0c060, "Quai hay dung tren san nhat (ATK goc -> ATK dat TB, kem equip):");
+    say(0xf0c060, "Quai hay ra nhat (ATK goc -> ATK dat TB, kem equip):");
     for (k = 0; k < n_tally && k < 5; k++) {
         char name[40];
         card_name(tally[k].id, name, 30);
@@ -938,8 +948,8 @@ static void frame(void)
         say(0xf2f6f8, "%3d%%   (%ld lan thu, %d loai bai)", (int)(progress * 100 > 100 ? 100 : progress * 100),
             iterations, P);
         say(0xc4ccd2, "Diem hien tai: %d", (int)(total / N_HANDS));
-        say(0x8090a0, "Toi da %d la/chuoi%s%s", opt_materials,
-            opt_field ? ", 2 luot (luot 2 danh len quai tren san)" : "", opt_equips ? ", tinh equip" : "");
+        say(0x8090a0, "Muc %d ATK (+%d), -%d moi la ghep them, toi da %d la%s", opt_target, opt_bonus,
+            opt_penalty, opt_cards, opt_equips ? " (tinh ca equip)" : "");
     }
 }
 

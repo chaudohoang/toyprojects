@@ -87,63 +87,81 @@ static FusionCard ref_card(int id)
 static void ref_bonuses(int e, int m, int mod, int dmod, int *a, int *d) { (void)mod; (void)dmod; Tables_EquipBoost(e, m, a, d); }
 static const FusionRules rules = {ref_card, CardRules_Fusion, CardRules_Equip, NULL, ref_bonuses};
 
-/* Cards played onto a field monster as placement does them: the field card
- * first, then hand cards through Fusion_Step (failed steps, equips and all),
- * up to 6 cards. */
-static void ref_field(const FusionCard *hand, FusionCard line, int count, unsigned used, int *best)
+/* Every pick order of hand cards, as placement plays them through the
+ * game's Fusion_Step (failed steps, equips and all), at most `cap` cards.
+ * Tracks the best ATK of a play of 2+ cards whose last step worked, and the
+ * best utility (the mod's three priorities) of such a play. A failed step
+ * spends a card for nothing, so it never wins the utility either. */
+static void ref_seq(const FusionCard *hand, FusionCard line, int count, unsigned used, int cap, int *best, int *best_u)
 {
     int slot;
-    if (count == 6) return;
+    if (count == cap) return;
     for (slot = 0; slot < FUSION_HAND; slot++) {
         FusionCard next;
         int fused;
         if ((used >> slot & 1) || !hand[slot].id) continue;
         fused = Fusion_Step(&rules, line, hand[slot], &next);
-        if (fused && next.type < 20 && Fusion_Attack(next) > *best) *best = Fusion_Attack(next);
-        ref_field(hand, next, count + 1, used | 1u << slot, best);
+        if (fused && next.type < 20) {
+            int atk = Fusion_Attack(next), u = utility(atk, count + 1);
+            if (atk > *best) *best = atk;
+            if (u > *best_u) *best_u = u;
+        }
+        ref_seq(hand, next, count + 1, used | 1u << slot, cap, best, best_u);
     }
 }
 
 static int cross_check(int n)
 {
-    int i, k, bad = 0, long_lines = 0, field_wins = 0;
+    static const int targets[] = {0, 2000, 2500, 3000, 3500}, bonuses[] = {0, 500, 1000, 3000},
+                     penalties[] = {0, 100, 150, 500};
+    int i, k, bad = 0, bad_u = 0, long_lines = 0, plan_bad = 0;
     for (i = 0; i < n; i++) {
         short hand[HAND];
-        FusionCard fh[FUSION_HAND], f = {0};
+        FusionCard fh[FUSION_HAND];
         FusionLine sel, best;
-        int ref = 0, fref = 0, field = 0, mod = 0;
+        int ref = 0, ref_u = -1000000, single = 0, cap = 2 + (int)(rnd() % 4), plan;
         Play mine;
+        opt_target = targets[rnd() % 5];
+        opt_bonus = bonuses[rnd() % 4];
+        opt_penalty = penalties[rnd() % 4];
         for (k = 0; k < HAND; k++) {
-            hand[k] = deck[rnd() % DECK];
+            hand[k] = deck[rnd() % DECK];   /* one slot twice stands for two copies */
             fh[k] = ref_card(hand[k] >= 0 ? pool_id[hand[k]] : 0);
-            if (fh[k].type < 20 && fh[k].attack > ref) ref = fh[k].attack; /* a monster alone */
+            if (fh[k].type < 20) {          /* a monster alone */
+                if (fh[k].attack > single) single = fh[k].attack;
+                if (utility(fh[k].attack, 1) > ref_u) ref_u = utility(fh[k].attack, 1);
+            }
         }
-        /* duplicates of one slot are fine: they stand for copies */
-        if (rnd() % 2) {
-            field = pool_id[deck[rnd() % DECK]];
-            mod = (int)(rnd() % 3) * 500;  /* equips it already carries */
-            f = ref_card(field);
-            f.modifier = mod;
+        ref = single;
+        for (k = 0; k < HAND; k++)
+            if (fh[k].id) ref_seq(fh, fh[k], 1, 1u << k, cap, &ref, &ref_u);
+        if (ref_u == -1000000) ref_u = 0;   /* no monster at all */
+        if (cap == HAND) {                  /* with no cap the walk must agree with Fusion_Plan itself */
+            Fusion_Plan(&rules, fh, NULL, 0, 0, &sel, &best);
+            plan = best.count && Fusion_Attack(best.card) > single ? Fusion_Attack(best.card) : single;
+            if (plan != ref) plan_bad++;
+            if (best.count >= 4) long_lines++;
         }
-        Fusion_Plan(&rules, fh, NULL, 0, 0, &sel, &best);
-        if (best.count && Fusion_Attack(best.card) > ref) ref = Fusion_Attack(best.card);
-        if (best.count >= 4) long_lines++;
-        if (field && f.type < 20) {
-            ref_field(fh, f, 1, 0, &fref);
-            if (fref > ref) { ref = fref; field_wins++; }
-        }
+        opt_cards = cap;
         set_hand(hand);
-        mine = best_play(field, mod);
-        if (mine.value != ref && bad++ < 3) {
-            printf("  mismatch: mine %d, planner %d (field %d type %d atk %d +%d; hand-only planner %d)\n", mine.value, ref,
-                   field, field ? type_raw(field) : -1, field ? attack_of(field) : 0, mod,
-                   best.count ? Fusion_Attack(best.card) : 0);
+        mine = best_play();
+        if (mine.util != ref_u && bad_u++ < 3) {
+            printf("  utility mismatch: cap %d X %d +%d -%d: mine %d (atk %d, %d cards), reference %d\n",
+                   cap, opt_target, opt_bonus, opt_penalty, mine.util, mine.value, mine.cards, ref_u);
             for (k = 0; k < HAND; k++) printf("     hand %d: id %d type %d atk %d\n", k, fh[k].id, fh[k].type, fh[k].attack);
         }
+        /* the plain best ATK, with the priorities off */
+        opt_target = opt_bonus = opt_penalty = 0;
+        set_hand(hand);
+        mine = best_play();
+        if (mine.value != ref && bad++ < 3) printf("  ATK mismatch: cap %d, mine %d, planner %d\n", cap, mine.value, ref);
     }
-    printf("[cross-check vs game planner] %d turns, %d mismatches, %d best lines of 4-5 hand cards, %d won on the field\n",
-           n, bad, long_lines, field_wins);
-    return bad == 0;
+    opt_cards = HAND;
+    opt_target = 3000; opt_bonus = 1000; opt_penalty = 150;
+    printf("[cross-check vs game planner] %d hands (caps 2-5, random X/bonus/penalty): %d ATK mismatches, "
+           "%d utility mismatches, walk vs Fusion_Plan %d, %d best lines of 4-5 cards\n",
+           n, bad, bad_u, plan_bad, long_lines);
+    return bad == 0 && bad_u == 0 && plan_bad == 0;
 }
 
 /* ---- fake host ---- */
@@ -163,8 +181,7 @@ static int h_setting(const MemoriesModHost *h, const char *k, int fb)
 {
     (void)h;
     if (!strcmp(k, "seconds")) return 4;
-    if (variant && !strcmp(k, "materials")) return 0;
-    if (variant && !strcmp(k, "field")) return 0;
+    if (variant && !strcmp(k, "max_cards")) return 3;
     if (variant && !strcmp(k, "equips")) return 0;
     if (variant && !strcmp(k, "keep_spells")) return 3;
     return fb;
@@ -283,7 +300,7 @@ int main(void)
     ws_deck(&ws, after);
     if (!same_cards(before, after)) { puts("  undo did not restore the deck"); ok = 0; }
 
-    variant = 1;                 /* turn 1 only, 2-card chains, no equips, keep 3 spells */
+    variant = 1;                 /* 3 cards a play, no equips, keep 3 spells */
     run_job();
     press(0, PAD_SQUARE, 0);
     ok &= check("variant");
