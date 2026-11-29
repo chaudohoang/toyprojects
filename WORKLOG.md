@@ -118,6 +118,12 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
     the 770 `cardshop-v1.4.2` ones. On unpack, a failed copy means the buildid is never recorded (unpack again at every
     start) and v1.4.2 is never unpacked. The tool now rebuilds files.txt from what is under `assets/build/files/`
     (old order kept): 5798 lines = 5798 entries.
+- **best-deck 2.4 deployed to all 9 PCs** (none had it before; all 8 LAN PCs were online). Every PC has the same
+  three versions: `yfm-redecomp1/2` = buildid 3220d16d (another build, skipped) and `yfm-redecomp3` = ebe530a3
+  (BOTG V4, deployed). Paths: `E:\Games\` on i3-9100f, i5-2500, i5-3470, i5-3570, i5-4670; `D:\Games\` on tp550ld,
+  vpcca15fg; `E:\GGG\` on victus16; `F:\Games\` here. No `yfm-redecomp` (switcher-active) folder anywhere at the
+  time. New `tools/deploy_all_pcs.ps1` does discovery + copy + hash check in parallel thread jobs (~1 min); added
+  as a deploy row in CLAUDE.md.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).

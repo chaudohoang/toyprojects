@@ -3,6 +3,10 @@
 Mod cho bản PC [YFM Re-Decomp](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled)
 (game đang chơi: `F:\Games\yfm-redecomp3`, gói BOTG V4, buildid `ebe530a3` = commit `663626b1d`).
 
+> **Triển khai lên mọi máy:** `tools\deploy_all_pcs.ps1` (thêm `-WhatIf` để xem trước) tự tìm các thư mục game
+> `buildid ebe530a3` trên máy này và 8 máy trong LAN (qua `\\<máy>\C..G`), chép mod vào `mods\best-deck`, kiểm tra
+> hash. Không tạo thư mục game mới. Đã chạy 2026-11-29: 9/9 máy OK.
+>
 > **Android (APK):** `tools\add_mod_to_apk.py <in.apk> <out.apk> <thư mục mod> --buildid <hex mới>` thêm mod
 > vào `assets/build/files/mods/<id>/`, sửa `assets/build/files.txt` cho khớp đúng các file có trong APK, và đổi
 > `buildid` (kèm bảng symbol chép từ bản cũ) để app giải nén lại mods khi cài đè. Rồi ký lại:
