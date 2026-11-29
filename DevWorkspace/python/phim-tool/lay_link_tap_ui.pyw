@@ -36,9 +36,6 @@ def video_text(vid):
     return f"[{vid['ban']}] {url}" if vid.get("ban") else url
 
 
-DEFAULT_URL = "https://phimvn2.pro/phim/thanh-tra-vo-hinh-shadow-detective-2971"
-
-
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -61,7 +58,7 @@ class App(tk.Tk):
         top = ttk.Frame(single, padding=(10, 10, 10, 4))
         top.pack(fill="x")
         ttk.Label(top, text="URL trang phim:").pack(side="left")
-        self.url_var = tk.StringVar(value=DEFAULT_URL)
+        self.url_var = tk.StringVar()
         self.url_entry = ttk.Entry(top, textvariable=self.url_var)
         self.url_entry.pack(side="left", fill="x", expand=True, padx=6)
         self.url_entry.bind("<Return>", lambda e: self.fetch())
