@@ -1,0 +1,55 @@
+{
+    "id": "best-deck",
+    "name": "Best Deck (bo bai fusion manh nhat)",
+    "version": "1.0",
+    "author": "Chau",
+    "description": "Adds BEST DECK and UNDO BEST DECK to the second title menu. BEST DECK builds the 40-card deck, from the cards you own (chest + current deck), whose random 5-card hands reach the highest ATK on average by fusing 2 or 3 monsters, plus equip spells, using the game's own fusion and equip rules (mods included). It shows the result and applies it; SAVE afterwards to keep it. UNDO BEST DECK puts back the deck you had before.",
+    "min_api": 9,
+    "game": "slus_01411",
+    "library": "best-deck",
+    "enabled": true,
+    "restart": false,
+    "menu": {
+        "buttons": [
+            {"id": "best", "menu": "second", "label": "BEST DECK", "action": "event", "value": 1},
+            {"id": "undo", "menu": "second", "label": "UNDO BEST DECK", "action": "event", "value": 2}
+        ]
+    },
+    "settings": [
+        {
+            "key": "seconds",
+            "label": "Thoi gian tinh (giay)",
+            "type": "int",
+            "default": 8,
+            "min": 2,
+            "max": 60,
+            "step": 1,
+            "description": "How long BEST DECK searches. Longer usually finds a slightly better deck."
+        },
+        {
+            "key": "materials",
+            "label": "So quai fusion toi da",
+            "type": "choice",
+            "default": 1,
+            "choices": ["2 quai", "3 quai"],
+            "description": "The longest fusion chain the score counts: 2 monsters, or 3 (a fusion fused again)."
+        },
+        {
+            "key": "equips",
+            "label": "Tinh ca phep ho tro (equip)",
+            "type": "bool",
+            "default": 1,
+            "description": "Count the ATK that equip spells in the same hand add to the monster."
+        },
+        {
+            "key": "keep_spells",
+            "label": "Giu phep/bay khong phai equip",
+            "type": "int",
+            "default": 0,
+            "min": 0,
+            "max": 20,
+            "step": 1,
+            "description": "How many non-equip spells/traps/rituals of your current deck to keep untouched (the ones with the most copies first), e.g. Raigeki or Swords of Revealing Light. They take deck slots but add no ATK to the score."
+        }
+    ]
+}

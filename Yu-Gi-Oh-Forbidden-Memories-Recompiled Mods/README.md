@@ -1,0 +1,71 @@
+# Yu-Gi-Oh! Forbidden Memories Recompiled — mod của Chau
+
+Mod cho bản PC [YFM Re-Decomp](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled)
+(game đang chơi: `F:\Games\yfm-redecomp3`, gói BOTG V4, buildid `ebe530a3` = commit `663626b1d`).
+
+| Mod | Làm gì |
+|---|---|
+| [`best-deck`](best-deck) | Nút **BEST DECK** ở menu: dựng bộ 40 lá mạnh nhất từ bài đang có (fusion 2–3 quái + equip) |
+
+---
+
+## Hướng dẫn: mod của game này hoạt động thế nào
+
+Một mod là **một thư mục** có `mod.json`. Bỏ thư mục vào `mods\` (cạnh exe, hoặc
+`YFM Re-Decomp 3\mods\` — thư mục người dùng dạng portable), khởi động lại game, bật ở
+**Game > Mods**. Tài liệu gốc: `notes/modding.md`, `notes/mod-api-3.md` trong source game.
+
+Có 2 loại:
+
+1. **Mod dữ liệu (không cần lập trình)** — chỉ `mod.json`. Đổi bảng fusion, equip, drop,
+   deck đối thủ, thêm bài mới, thay nhạc, ảnh, dịch chữ, thêm nút menu... Ví dụ:
+   ```json
+   { "id": "fusion-thu", "name": "Fusion thu",
+     "fusions": [ {"with": ["Kuriboh", "Mystical Elf"], "result": "Celtic Guardian"} ] }
+   ```
+   Công cụ **FM Editor** (`python tools/pc/fm_editor`) sửa bảng bằng giao diện rồi tự viết `mod.json`.
+
+2. **Mod code (C)** — một file `.o` biên dịch từ C, game tự nạp. Mod export đúng một hàm:
+   ```c
+   #include "pc/mods/modapi.h"
+   static const MemoriesModHost *host;
+   static void frame(void) { /* chạy mỗi khung hình */ }
+   int MemoriesModInit(const MemoriesModHost *from, MemoriesMod *mod)
+   {
+       host = from;
+       mod->api = MEMORIES_MOD_API;
+       mod->frame = frame;
+       return 1;
+   }
+   ```
+   Mod gọi **thẳng mọi hàm/biến của game** bằng tên (ví dụ `CardRules_Fusion`,
+   `gDuel_awPlayerDeck`). Tên lấy trong source game (`src/game`, `src/pc`). Ngoài ra `host`
+   cho: `setting` (tuỳ chọn hiện trong Game > Mods), `open_data` (file riêng của mod),
+   `hook` (thay/bọc một hàm game), `subscribe` (sự kiện: fusion, sát thương, chọn menu,
+   phím bấm...), `overlay` + `draw_text`/`fill` (vẽ chữ đè lên hình).
+
+### Cài đặt công cụ (đã làm trên máy này)
+
+- Source game đúng commit của bản đang chơi, dạng git worktree ngoài repo:
+  `git -C E:\Github\Yu-Gi-Oh-Forbidden-Memories-Recompiled worktree add --detach E:\Github\yfm-src-663626b 663626b1d`
+- Trình biên dịch llvm-mingw (bản repo game dùng, `tools/pc/fetch_tools.py`):
+  `llvm-mingw-20260922-ucrt-x86_64.zip` từ GitHub mstorsjo/llvm-mingw, giải nén thành
+  `E:\Github\yfm-src-663626b\tmp\pc\llvm-mingw` (~600 MB, nên để ngoài repo này).
+- Python (có sẵn).
+
+Build một mod code: `python E:\Github\yfm-src-663626b\tools\pc\build_mod.py <thư mục mod>`.
+Ra 3 file: `<tên>.o` (Windows/Linux 32-bit — exe game ở đây là 32-bit, dùng file này),
+`.x86_64-windows.o`, `.aarch64.o` (Android).
+
+### Mẹo thử mod
+
+- `MEMORIES_TRACE=mods` in log mod nạp được không (`best-deck: loaded best-deck.o`).
+- `MEMORIES_MOD_<ID>=0/1` bật/tắt một mod cho một lần chạy.
+- Mod crash sẽ báo tên hàm trong mod (`best-deck:frame+0x40`).
+- Viết logic thuần (không đụng màn hình) sao cho test được ngoài game, như `best-deck/test/harness.c`.
+
+### Học thêm
+
+- Mod mẫu trong source: `mods/` (3d-monsters, hand-camera, ai-hard-mode, yamyi-mods),
+  `examples/mods/` (gameplay-rules, card-pack, audio-replace...).
+- Discord tác giả: https://discord.gg/7DbsjUtsEQ

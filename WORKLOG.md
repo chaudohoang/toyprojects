@@ -6,7 +6,29 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
-## 2026-11-28
+## 2026-11-29
+
+- **New `Yu-Gi-Oh-Forbidden-Memories-Recompiled Mods\best-deck`: a code mod for YFM Re-Decomp that adds
+  BEST DECK / UNDO BEST DECK to the title's second menu.** Builds the 40-card deck from owned cards
+  (chest + deck, ≤3 copies, Exodia 1) maximising the mean best ATK of random 5-card hands: a monster
+  alone, a 2- or 3-monster fusion chain, plus equips left in hand. Rules come from the game's own
+  `CardRules_Fusion` / `CardRules_Equip` / `Tables_EquipBoost` (same as the Fusion helper), so card/table
+  mods count. Simulated annealing on 1500 sampled hands, resampled every 1.5 s (stops it overfitting
+  one sample), final score on 20000 fresh hands vs the old deck; applied only if better.
+  - Installed game is BOTG V4, buildid `ebe530a3` = upstream commit `663626b1d`, both exes **32-bit**
+    (so `best-deck.o`, not the x86_64 object). The local upstream clone was older (PR #159); headers come
+    from a detached worktree `<root>\yfm-src-663626b` at that commit. llvm-mingw 20260922 lives in its
+    `tmp\pc\llvm-mingw` (190 MB zip, ~600 MB unpacked) — deliberately outside toyprojects.
+  - Deck = `gDuel_awPlayerDeck[40]`; chest via `Cards_ChestSlot(gDuel_awPlayerDeck, id)` (counts exclude deck
+    cards; handles ids > 722). Writing them from the title menu is safe; writing while Build Deck is open
+    is not — its exit (`func_800339D0`) writes its own workspace copy back. So the mod swallows input
+    (INPUT event) while computing/showing results.
+  - User dir is portable: `F:\Games\yfm-redecomp3\YFM Re-Decomp 3`. Headless runs need `MEMORIES_USER_DIR`
+    as a backslash path (forward slashes → "cannot create"); with the 26 BOTG mods a headless boot takes
+    >30 s (music decode), so only "loaded best-deck.o" was verified there. Menu flow itself not yet
+    clicked through in the real game.
+  - `test\harness.c` runs the mod against fake cards/rules on the desktop (`build.ps1 -Test`): score
+    1987 → 3318, per-card totals preserved, UNDO exact.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).
