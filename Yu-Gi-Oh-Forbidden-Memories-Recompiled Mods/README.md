@@ -3,6 +3,13 @@
 Mod cho bản PC [YFM Re-Decomp](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled)
 (game đang chơi: `F:\Games\yfm-redecomp3`, gói BOTG V4, buildid `ebe530a3` = commit `663626b1d`).
 
+> **Android (APK):** `tools\add_mod_to_apk.py <in.apk> <out.apk> <thư mục mod> --buildid <hex mới>` thêm mod
+> vào `assets/build/files/mods/<id>/`, sửa `assets/build/files.txt` cho khớp đúng các file có trong APK, và đổi
+> `buildid` (kèm bảng symbol chép từ bản cũ) để app giải nén lại mods khi cài đè. Rồi ký lại:
+> `"C:\Program Files\PXPlay\jre\bin\java.exe" -jar F:\apk-sign\uber-apk-signer.jar -a <out.apk> --allowResign -o <thư mục>`
+> (debug cert `1e08a903…` trùng bản cũ → cài đè, không mất save). Bản đã làm:
+> `F:\apk-sign\YuGiOh-BOTG-V4-NOGATE-cardshop1.4.2-bestdeck2.4-debugSigned.apk` (buildid `9b30bd24`).
+>
 > **VersionSwitcher:** khi mở game qua `F:\Games\VersionSwitcher`, thư mục bản đang chơi được đổi tên
 > thành `F:\Games\yfm-redecomp`, thoát game mới đổi lại `yfm-redecompN` — và sẽ báo lỗi nếu tên cũ đã bị
 > chiếm. Vì vậy **chỉ cài mod khi đã tắt game**, và đừng tạo thư mục `yfm-redecompN` mới bằng tay/script.

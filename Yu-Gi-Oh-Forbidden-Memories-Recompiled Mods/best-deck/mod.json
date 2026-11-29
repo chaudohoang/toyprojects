@@ -2,7 +2,7 @@
     "id": "best-deck",
     "name": "Best Deck",
     "version": "2.4",
-    "author": "Chau",
+    "author": "DoHoangChau",
     "description": "In the Build Deck screen, press L2+R2 together: builds the best 40-card deck from the cards you own (chest + current deck). Every 5-card hand is scored with the game's own fusion and equip rules (the Fusion helper's, so card/table mods count) on three priorities: high ATK, reaching a target ATK in as many hands as possible, and few cards per combo. Shows the result and what changes (Triangle); Cross applies it in the screen, Circle cancels, L1+R1 afterwards puts the old deck back. Save the game afterwards to keep it.",
     "min_api": 4,
     "game": "slus_01411",

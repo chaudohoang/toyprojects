@@ -102,6 +102,22 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
     v2.3 (the user's screenshot: Mods window "2.3", path `F:/Games/yfm-redecomp/mods/best-deck`, Vietnamese text).
     The stray folder was gone by 16:56 when the rename back succeeded. Fix: `-Install` now refuses a GameDir without
     the game exe and refuses while the game runs; v2.4 reinstalled into the real `yfm-redecomp3`.
+- **best-deck in the Android APK; author DoHoangChau.** New `tools/add_mod_to_apk.py` (raw-copies all 5800 entries,
+  ~30 s; adds `assets/build/files/mods/best-deck/{mod.json,best-deck.aarch64.o}`; drops old META-INF sigs) +
+  uber-apk-signer → `F:\apk-sign\YuGiOh-BOTG-V4-NOGATE-cardshop1.4.2-bestdeck2.4-debugSigned.apk`, cert SHA256
+  `1e08a903…` (same as before: installs over the old app). Not run on a phone (no adb here).
+  - The Android build is the same commit `663626b1d` (buildid 9b3030f4); all 31 names the aarch64 object binds are in
+    `libgame.so`, ELF64/AArch64 with the same relocation kinds as `yamyi-mods.aarch64.o`.
+  - **Trap 1: the app only unpacks `build/files` (mods, languages) when `assets/build/buildid` differs from
+    `<internal>/program/buildid`** (`android.c` `unpack_program`). Installing over the same buildid keeps the old mods
+    (so the earlier NOGATE APKs, same buildid, may never have unpacked either — unverified). Set buildid `9b30bd24` and
+    added `assets/build/symbols/9b30bd24.txt` = copy of 9b3030f4.txt: same libgame.so, so save states of 9b3030f4
+    relocate by name with nothing moved (`state.c relocate`). Save states also check the mod set (`Mods_Signature`), so
+    quick-saves made without best-deck refuse while it is enabled; memory-card saves are unaffected.
+  - **Trap 2: the cardshop APK's `files.txt` was stale** — still listing 755 `cardshop-v1.2.0` files (absent) and none of
+    the 770 `cardshop-v1.4.2` ones. On unpack, a failed copy means the buildid is never recorded (unpack again at every
+    start) and v1.4.2 is never unpacked. The tool now rebuilds files.txt from what is under `assets/build/files/`
+    (old order kept): 5798 lines = 5798 entries.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).
