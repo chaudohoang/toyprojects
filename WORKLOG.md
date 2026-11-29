@@ -136,6 +136,14 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   vpcca15fg; `E:\GGG\` on victus16; `F:\Games\` here. No `yfm-redecomp` (switcher-active) folder anywhere at the
   time. New `tools/deploy_all_pcs.ps1` does discovery + copy + hash check in parallel thread jobs (~1 min); added
   as a deploy row in CLAUDE.md.
+- **best-deck 2.4 into `F:\apk-sign\YuGiOh-BOTG-V4-unlocked-nologo.apk`** → `...-unlocked-nologo-bestdeck2.4-debugSigned.apk`
+  (+ `.idsig`), buildid 9b3030f4 → `102301df`. By then the cardshop APKs were gone from `F:\apk-sign`; this base is
+  another build of the pack (26 mods, `cardshop-v1.2.0` not 1.4.2, `files.txt` already matched: 5781 = 5781). Its
+  libgame.so says 0.3.0, and tag `v0.3.0` is exactly commit 663626b1d, so the headers the mod uses match. All 31 imports
+  are in libgame's mod export table (`Mods_Lookup` → `Memories_ModExports`, names not in dynsym: `gInput_*` are
+  absolute PSX addresses). The base is signed with the same debug cert `1e08a903…`, so it installs over. Result
+  checked: CRC OK, zipalign + v2/v3 verified, 5783 files.txt lines = entries, mod files hash-match the repo. Not run on a
+  phone.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).

@@ -12,7 +12,9 @@ Mod cho bản PC [YFM Re-Decomp](https://github.com/krystalgamer/Yu-Gi-Oh-Forbid
 > `buildid` (kèm bảng symbol chép từ bản cũ) để app giải nén lại mods khi cài đè. Rồi ký lại:
 > `"C:\Program Files\PXPlay\jre\bin\java.exe" -jar F:\apk-sign\uber-apk-signer.jar -a <out.apk> --allowResign -o <thư mục>`
 > (debug cert `1e08a903…` trùng bản cũ → cài đè, không mất save). Bản đã làm:
-> `F:\apk-sign\YuGiOh-BOTG-V4-NOGATE-cardshop1.4.2-bestdeck2.4-debugSigned.apk` (buildid `9b30bd24`).
+> `F:\apk-sign\YuGiOh-BOTG-V4-unlocked-nologo-bestdeck2.4-debugSigned.apk` (buildid `102301df`, gốc là
+> `YuGiOh-BOTG-V4-unlocked-nologo.apk`). Trước khi nhúng nên kiểm tra libgame của APK gốc là bản 0.3.0
+> (= commit `663626b1d`) và đủ tên hàm mod cần.
 >
 > **VersionSwitcher:** khi mở game qua `F:\Games\VersionSwitcher`, thư mục bản đang chơi được đổi tên
 > thành `F:\Games\yfm-redecomp`, thoát game mới đổi lại `yfm-redecompN` — và sẽ báo lỗi nếu tên cũ đã bị
