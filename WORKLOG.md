@@ -8,6 +8,18 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ## 2026-11-29
 
+- **CameraViewer: the window stays reachable when cameras.ini is copied to another PC.** Reported: on another PC the
+  app showed only as a taskbar button. The cause was `WindowBounds=-1404,10,…` in the copied ini. This PC has 3
+  monitors and the third sits LEFT of the primary at X=-1920. On a one-monitor PC those bounds are off every screen.
+  `MainForm.VisibleBounds` keeps the saved bounds only if ≥120×16 px of the title bar lands in some screen's working
+  area; otherwise it centres the window on the primary screen, shrunk to fit. Tested from a scratch copy: -5000 →
+  centred (260,91); -1404 on this PC → kept. Redeployed to D:\PortableApps\CameraViewer, keeping its cameras.ini.
+  - Deployed to all 8 PCs (`\\<pc>\D\PortableApps\CameraViewer`). Each already had a hand-copied folder with
+    cameras.ini, which was kept. On 6 of them CameraViewer was running (robocopy ERROR 32, probably the invisible
+    off-screen windows). Renaming the running exe to `CameraViewer.old.exe` over SMB worked on all 6, then the new
+    exe was copied in. The exe hash matches on all 8. The running instances there still use the old code until
+    they're closed and reopened. `.old.exe` is left on those 6 (deploy steps in CLAUDE.md).
+
 - **New `Yu-Gi-Oh-Forbidden-Memories-Recompiled Mods\best-deck`: a code mod for YFM Re-Decomp that adds
   BEST DECK / UNDO BEST DECK to the title's second menu.** Builds the 40-card deck from owned cards
   (chest + deck, ≤3 copies, Exodia 1) maximising the mean best ATK of random 5-card hands: a monster

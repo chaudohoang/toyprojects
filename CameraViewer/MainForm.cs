@@ -37,7 +37,7 @@ namespace CameraViewer
             BackColor = Bg;
             KeyPreview = true;
             StartPosition = FormStartPosition.Manual;
-            Bounds = _cfg.WindowBounds;
+            Bounds = VisibleBounds(_cfg.WindowBounds);
             MinimumSize = new Size(640, 400);
             if (_cfg.Maximized) WindowState = FormWindowState.Maximized;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -136,6 +136,25 @@ namespace CameraViewer
         }
 
         // ---------------------------------------------------------------- log
+
+        /// <summary>
+        /// The saved window position comes from cameras.ini, which gets copied between PCs. On
+        /// the main PC it can sit on a left-hand monitor (X = -1404); on a one-monitor PC that is
+        /// off every screen and the app shows only as a taskbar button. Keep the saved bounds if
+        /// a usable piece of the title bar is on some screen; otherwise centre on the primary one.
+        /// </summary>
+        static Rectangle VisibleBounds(Rectangle saved)
+        {
+            var titleBar = new Rectangle(saved.X, saved.Y, saved.Width, 32);
+            foreach (var s in Screen.AllScreens)
+            {
+                var hit = Rectangle.Intersect(s.WorkingArea, titleBar);
+                if (hit.Width >= 120 && hit.Height >= 16) return saved;
+            }
+            var wa = Screen.PrimaryScreen.WorkingArea;
+            int w = Math.Min(saved.Width, wa.Width), h = Math.Min(saved.Height, wa.Height);
+            return new Rectangle(wa.X + (wa.Width - w) / 2, wa.Y + (wa.Height - h) / 2, w, h);
+        }
 
         readonly object _logGate = new object();
         string _logPath;

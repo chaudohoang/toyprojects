@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CameraViewer")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6477a85c9c6c6ea1ae21dcb87af8937ae48455ca")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dbe0485d8ad6faca15a560542fa9ab9c66e75ae7")]
 [assembly: System.Reflection.AssemblyProductAttribute("CameraViewer")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Camera Viewer")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
