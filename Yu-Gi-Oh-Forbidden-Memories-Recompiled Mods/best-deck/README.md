@@ -1,40 +1,55 @@
-# Best Deck — dựng bộ bài fusion mạnh nhất
+# Best Deck — dựng bộ bài fusion mạnh nhất (v2.0)
 
-Thêm 2 nút vào **menu thứ hai** (menu có CAMPAIGN / BUILD DECK / SAVE, hiện sau khi load game):
+Dùng ngay **trong màn Build Deck**, không thêm nút nào ra menu ngoài:
 
-- **BEST DECK** — tính trong ~8 giây (có thanh %), rồi hiện bảng kết quả và **áp dụng** bộ bài mới:
-  - ATK mạnh nhất trung bình mỗi tay 5 lá: cũ → mới
-  - % tay đạt ≥ 3000 ATK: cũ → mới
-  - 5 lá "chủ lực" hay ra nhất (thường là kết quả fusion)
-  - Bấm phím bất kỳ để đóng. **Nhớ vào SAVE để lưu.** Vào BUILD DECK để xem 40 lá.
-  - Nếu bộ đang dùng đã tốt nhất thì không đổi gì.
-- **UNDO BEST DECK** — trả lại bộ bài trước lần BEST DECK gần nhất (nếu chưa sửa tay sau đó).
+1. Vào **BUILD DECK**. Góc dưới bên phải có dòng gợi ý `L2+R2: BEST DECK`.
+2. Bấm **L2 và R2 cùng lúc**. Mod tính (mặc định 20 giây, có hiện %).
+3. Bảng kết quả hiện ra:
+   - Điểm (ATK mạnh nhất trên sân): cũ → mới, tách riêng **lượt 1** và **lượt 2**
+   - % lượt 1 đạt ≥ 3000 ATK: cũ → mới
+   - 5 lá "chủ lực" hay ra nhất (thường là kết quả fusion)
+   - **✕ = áp dụng** (bài đổi ngay trong màn), **○ = huỷ**
+4. Sau khi áp dụng, **L1+R1 = hoàn tác** về bộ cũ (khi bạn chưa sửa tay bộ bài).
+5. Thoát Build Deck như bình thường, rồi **SAVE** để lưu.
 
-## Cách tính điểm
+Nếu bộ đang dùng đã tốt nhất thì mod chỉ báo vậy, không đổi gì.
+
+## Cách tính điểm: giả lập 2 lượt
 
 Bài được dùng: mọi lá bạn **có** (trong rương + trong bộ bài hiện tại), tối đa 3 bản/lá
 (Exodia 1 bản; theo `deck_copies` nếu mod khác đổi).
 
-Điểm của một tay 5 lá = ATK cao nhất đặt được xuống sân lượt đó, xét:
-- 1 quái đứng một mình,
-- fusion 2 quái, hoặc fusion kết quả đó với quái thứ 3 (tuỳ chọn "So quai fusion toi da"),
-- cộng ATK của các lá **equip** còn lại trong tay mà quái đó nhận được (tuỳ chọn "Tinh ca phep ho tro").
+Mỗi mẫu = 10 lá rút liên tiếp từ bộ bài đã xáo:
+
+- **Lượt 1** — tay 5 lá đầu. Thử mọi cách: 1 quái đứng riêng, hoặc chuỗi fusion 2–5 lá
+  (mỗi lá fusion tiếp vào thứ các lá trước tạo ra), rồi gắn mọi lá **equip** còn lại nhận
+  được. Không bắt buộc toàn quái: 3 quái fusion + 2 equip, 5 quái liền, 2 quái + 1 equip...
+  Chọn cách ra ATK cao nhất; bằng nhau thì cách dùng ít lá hơn (giữ bài cho lượt sau).
+- **Lượt 2** — giữ các lá lượt 1 chưa dùng, rút bù đủ 5. Quái lượt 1 vẫn đứng trên sân
+  (kèm equip đã gắn). Thử: đặt quái mới từ tay, hoặc **đánh lên quái trên sân** — game lấy
+  quái trên sân làm nguyên liệu đầu, các lá trên tay nối theo, tối đa 6 lá
+  (`duel_scene_card_placement.c`, `D_8009B1B9 < 6`); fusion thì mất equip cũ, gắn equip thì
+  cộng thêm. Điểm lượt 2 = quái mạnh nhất trên sân sau lượt đó.
+- Điểm mẫu = trung bình 2 lượt. Tắt "Gia lap 2 luot" thì chỉ tính lượt 1 (nhanh gấp đôi).
 
 Luật fusion/equip lấy **đúng hàm của game** (`CardRules_Fusion`, `CardRules_Equip`,
 `Tables_EquipBoost` — cùng nguồn với Fusion helper), nên bài/bảng fusion từ mod khác
-(more-cards...) đều được tính. Không tính địa hình, guardian star, hiệu ứng phép/bẫy khác.
+(more-cards...) đều được tính. Bài test đối chiếu điểm từng lượt với bộ lập kế hoạch của
+chính game (`Fusion_Plan` cho tay, `Fusion_Step` cho chuỗi lên quái trên sân có sẵn equip,
+gồm cả bước fusion thất bại): **0 sai lệch / 30000 lượt**. Không tính địa hình, guardian star,
+hiệu ứng phép/bẫy khác, và đối thủ phá quái giữa 2 lượt.
 
-Điểm bộ bài = trung bình điểm trên các tay 5 lá ngẫu nhiên. Tìm kiếm bằng *simulated
-annealing* (đổi từng lá, giữ thay đổi tốt, lúc đầu chấp nhận cả thay đổi hơi xấu để thoát
-cực trị địa phương) trên 1500 tay mẫu, lấy mẫu lại mỗi 1,5 giây để không "học tủ"; kết quả
-cuối được chấm lại trên 20000 tay mới, so với bộ cũ.
+Tìm kiếm: *simulated annealing* (đổi từng lá; lúc đầu chấp nhận cả thay đổi hơi xấu để thoát
+cực trị địa phương, cuối chỉ nhận thay đổi tốt) trên 1500 mẫu, lấy mẫu lại mỗi 1,5 giây để không
+"học tủ"; kết quả chấm lại trên 20000 mẫu mới, so với bộ cũ.
 
 ## Tuỳ chọn (Game > Mods > Best Deck)
 
 | Tuỳ chọn | Mặc định | |
 |---|---|---|
-| Thoi gian tinh (giay) | 8 | Lâu hơn → thường tốt hơn chút |
-| So quai fusion toi da | 3 quai | 2 hoặc 3 |
+| Thoi gian tinh (giay) | 20 | 2–120; lâu hơn → thường tốt hơn chút |
+| So la tren tay toi da trong 1 chuoi | 5 la | 2–5 (đánh lên quái trên sân thì chuỗi tới 6) |
+| Gia lap 2 luot (luot 2 danh len quai tren san) | bật | tắt = chỉ lượt 1 |
 | Tinh ca phep ho tro (equip) | bật | |
 | Giu phep/bay khong phai equip | 0 | Giữ lại N lá phép/bẫy hiện có trong bộ (Raigeki, Swords...), xếp theo số bản nhiều nhất |
 
@@ -44,16 +59,23 @@ cuối được chấm lại trên 20000 tay mới, so với bộ cũ.
 .\build.ps1 -Test -Install
 ```
 
-`-Test` chạy `test\harness.c`: bài và luật fusion giả, kiểm tra điểm tăng, tổng số lá mỗi loại
-(rương + bộ) không đổi, ≤3 bản, UNDO trả đúng bộ cũ. `-Install` chép vào
+`-Test` chạy `test\harness.c` (biên dịch 32-bit như game): bài và luật fusion giả, màn Build
+Deck giả mà các hàm thêm/bớt bài làm như game. Kiểm tra: điểm từng lượt khớp bộ lập kế hoạch
+của game; L2+R2 → tính → ○ không đổi gì; ✕ áp dụng, tổng số lá mỗi loại (rương + bộ) không đổi,
+40 lá, ≤3 bản; L1+R1 trả đúng bộ cũ; các biến thể tuỳ chọn. `-Install` chép vào
 `F:\Games\yfm-redecomp3\mods\best-deck`.
 
 ## Ghi chú kỹ thuật
 
-- Bộ bài sống ở `gDuel_awPlayerDeck[40]` (đầu khối save), rương ở `Cards_ChestSlot(gDuel_awPlayerDeck, id)`
-  (lá > 722 của mod nằm ngoài save, hàm này lo). Số trong rương **không** tính lá đang ở bộ bài.
-  Áp dụng = trả lá cũ về rương, lấy lá mới ra, như lúc thoát Build Deck (`func_800339D0`).
-- Trong lúc tính và lúc bảng kết quả đang hiện, mod nuốt phím (sự kiện INPUT), để không ai mở
-  Build Deck giữa chừng — thoát Build Deck sẽ ghi đè bộ bài bằng bản nó giữ.
-- Bản sao bộ cũ cho UNDO: `YFM Re-Decomp 3\mod-data\best-deck\backup.bin`.
-- Menu chứa tối đa 16 nút mod tổng cộng; nếu mod khác chiếm hết, nút sẽ không hiện (xem cảnh báo ở Game > Mods).
+- Mod hook `BuildDeck_UpdateChestPaneInput` và `BuildDeck_UpdateDeckPaneInput` (xử lý phím của 2
+  khung trong màn). Khi đang tính hoặc đang hiện bảng, mod giữ phím của màn (không gọi hàm gốc),
+  nên không ai thoát màn giữa chừng.
+- Mọi nút của màn đều đã có việc (L1/R1 nhảy trang, L2/R2 lật trang, SELECT/START đổi ORDER...),
+  nên dùng tổ hợp bấm cùng lúc. Nếu bấm L2 trước R2 một chút, danh sách có thể lật 1 trang — vô hại.
+- Áp dụng = lần lượt bỏ từng lá khỏi bộ về rương, rồi thêm từng lá mới, bằng đúng chuỗi hàm game
+  dùng khi bạn tự thêm/bớt (`BuildDeck_ReturnCardToChest`, `BuildDeck_AddCard`,
+  `BuildDeck_TakeCardFromChest`, sắp xếp `func_80032C48`, đếm `func_8003201C`). Thoát màn thì game
+  tự ghi vào save (`func_800339D0`).
+- Số trong rương **không** tính lá đang ở bộ bài; bài sở hữu = rương + bộ bài.
+- Dòng gợi ý vẽ trong khung hình game (`FusionHelper_GetViewport`), chữ ASCII (tên bài tiếng Việt
+  được bỏ dấu).

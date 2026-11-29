@@ -1,21 +1,30 @@
-/* Best Deck: builds the 40-card deck, from the cards the player owns, whose
- * random 5-card hands reach the highest ATK on average -- the best monster
- * the hand can put down, alone, fused from 2 or 3 monsters, plus the equip
- * spells left in the hand -- using the game's own CardRules_Fusion,
- * CardRules_Equip and Tables_EquipBoost (so card/table mods count).
+/* Best Deck: inside the Build Deck screen, L2+R2 builds the 40-card deck,
+ * from the cards the player owns, that puts the strongest monster on the
+ * field over two turns, using the game's own CardRules_Fusion,
+ * CardRules_Equip and Tables_EquipBoost (the Fusion helper's rules, so
+ * card/table mods count).
  *
- * Flow: BEST DECK (a button of the title's second menu, mod.json) starts a
- * job; frame() spends ~12 ms a frame on a simulated-annealing search over
- * deck slots, scored on a sample of 5-card hands (resampled every so often
- * so the search cannot overfit one sample); the result is scored on 20000
- * fresh hands against the old deck and, if it is better, written into the
- * live save state (deck + chest) exactly as Build Deck's exit does. The old
- * deck goes to mod-data/best-deck/backup.bin for UNDO BEST DECK.
+ * A sample is 10 deck slots in draw order. Turn 1: the first 5 are the hand;
+ * the best play is a monster alone, or a fusion chain of up to 5 hand cards,
+ * plus the equips left in the hand (ties: the play using fewer cards). Turn
+ * 2: the cards turn 1 did not use, topped up to 5 from the next slots; the
+ * monster turn 1 put down stays on the field with its equips, and the hand
+ * may be played onto it -- the game takes the field monster as the first
+ * material, 6 cards at most -- or a new monster put down. A turn's score is
+ * the strongest monster on the field after it; the sample's is the mean of
+ * the two turns (turn 1 only, when the "field" setting is off).
  *
- * Input is swallowed while the job runs and while the result is up, so the
- * menu cannot open Build Deck (whose exit would write its own copy back)
- * under it. */
+ * The search: simulated annealing over deck slots on 1500 samples, resampled
+ * every 1.5 s so it cannot overfit one sample, ~12 ms a frame; the result is
+ * scored on 20000 fresh samples against the old deck. The player confirms
+ * with Cross (Circle cancels), and the deck is changed inside the screen with
+ * the game's own add/remove calls, so the lists, counts and the save on exit
+ * all follow. L1+R1 then puts the old deck back while the deck is untouched. */
 #include "pc/mods/modapi.h"
+#include "game/build_deck_transition_state.h"
+#include "game/build_deck_card_counts.h"
+#include "game/card_list_sort.h"
+#include "game/build_deck_pane_input.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,28 +34,39 @@
 /* ---- game / port names, bound by the loader ---- */
 extern int gCard_nCount;                 /* cards this run, disc + mods */
 extern int gDuel_adwCardStats[];         /* packed stats, [id - 1] */
-extern unsigned short gDuel_awPlayerDeck[]; /* the save's 40-card deck, head of the save state */
-unsigned char *Cards_ChestSlot(void *state, int id);
+extern volatile unsigned short gInput_wPad1Held, gInput_wPad1Pressed;
 int Cards_Valid(int id);
 int Cards_ExodiaPiece(int id);
 int Cards_NameUtf8(int id, char *out, size_t size);
 int CardRules_Fusion(int a, int b);
 int CardRules_Equip(int equipment, int monster);
 void Tables_EquipBoost(int equip, int monster, int *attack, int *defense);
+void FusionHelper_GetViewport(int *x, int *y, int *w, int *h);
 
 #define DECK 40
 #define HAND 5
+#define SAMPLE (2 * HAND)   /* turn 1's hand, then up to 5 draws for turn 2 */
+#define CHAIN_MAX 6         /* the game takes at most 6 cards in one placement */
 #define N_HANDS 1500
 #define FINAL_HANDS 20000
 #define TYPE_EQUIP 23
 #define FRAME_BUDGET_US 12000
 #define RESAMPLE_US 1500000
 #define GOOD_ATK 3000
+#define CHEST_MAX 250       /* CARD_CHEST_QUANTITY_MAX: Build Deck's return does nothing past it */
+
+#define PAD_L2 0x1
+#define PAD_R2 0x2
+#define PAD_L1 0x4
+#define PAD_R1 0x8
+#define PAD_CIRCLE 0x20
+#define PAD_CROSS 0x40
+#define PAD_SQUARE 0x80
 
 static const MemoriesModHost *host;
 
 /* ---- settings, read when a job starts ---- */
-static int opt_materials = 3, opt_equips = 1, opt_seconds = 8, opt_keep = 0;
+static int opt_materials = 5, opt_field = 1, opt_equips = 1, opt_seconds = 20, opt_keep = 0;
 static int atk_cap = 9999;
 
 /* ---- tiny RNG (the game's own rand stays untouched) ---- */
@@ -116,72 +136,146 @@ static int fuse_pool(int i, int j)
     return *c;
 }
 
-/* ---- the deck being searched (pool indices, -1 empty) and the hand sample ---- */
+/* ---- one turn: the best play of a hand, onto a field monster or not ---- */
+typedef struct { int value, id, used, mod, cards; } Play;
+static int e_pi[HAND], e_id[HAND], e_emask;
+static Play e_best;
+
+/* Monster `m` made from the hand cards in `used` (carrying `mod` already, a
+ * field monster's equips), with every equip left in the hand that takes it.
+ * `need_equip`: only counts when at least one goes on (a field monster
+ * standing there is no play). */
+static void consider(int m, int used, int mod, int need_equip)
+{
+    int free_ = e_emask & ~used, bonus = 0, eq = 0, v, k, cards = 0, all;
+    if (!is_monster(m)) return;
+    if (free_)
+        for (k = 0; k < HAND; k++)
+            if (free_ >> k & 1) {
+                int b = equip_bonus(e_id[k], m);
+                if (b) { bonus += b; eq |= 1 << k; }
+            }
+    if (need_equip && !eq) return;
+    v = attack_of(m) + mod + bonus;
+    if (v > atk_cap) v = atk_cap;
+    if (v < 0) v = 0;
+    all = used | eq;
+    for (k = 0; k < HAND; k++) cards += all >> k & 1;
+    if (!e_best.id || v > e_best.value || (v == e_best.value && cards < e_best.cards)) {
+        e_best.value = v; e_best.id = m; e_best.used = all; e_best.mod = mod + bonus; e_best.cards = cards;
+    }
+}
+
+/* `made` is what the first `depth` materials fused into (the hand cards in
+ * `used`, and the field monster when one started the chain). A chain whose
+ * step fails is the same as one starting after it, so only clean chains are
+ * walked; a fusion is a new monster and loses the equips it had. */
+static void chain(int made, int used, int depth, int limit)
+{
+    int t;
+    for (t = 0; t < HAND; t++) {
+        int r;
+        if ((used >> t & 1) || e_pi[t] < 0) continue;
+        r = fuse_ids(made, e_id[t]);
+        if (!r) continue;
+        consider(r, used | 1 << t, 0, 0);
+        if (depth + 1 < limit) chain(r, used | 1 << t, depth + 1, limit);
+    }
+}
+
+static void set_hand(const short *hand)
+{
+    int k;
+    e_emask = 0;
+    for (k = 0; k < HAND; k++) {
+        e_pi[k] = hand[k];
+        e_id[k] = hand[k] >= 0 ? pool_id[hand[k]] : 0;
+        if (hand[k] >= 0 && opt_equips && p_equip[hand[k]]) e_emask |= 1 << k;
+    }
+}
+
+/* The hand set by set_hand, with `field` (0: none) carrying `field_mod`. */
+static Play best_play(int field, int field_mod)
+{
+    int i, j;
+    memset(&e_best, 0, sizeof e_best);
+    for (i = 0; i < HAND; i++)
+        if (e_pi[i] >= 0 && p_mon[e_pi[i]]) consider(e_id[i], 1 << i, 0, 0);
+    for (i = 0; i < HAND; i++) {
+        if (e_pi[i] < 0) continue;
+        for (j = 0; j < HAND; j++) {
+            int r;
+            if (j == i || e_pi[j] < 0) continue;
+            r = fuse_pool(e_pi[i], e_pi[j]); /* the first step, from the dense table */
+            if (!r) continue;
+            consider(r, 1 << i | 1 << j, 0, 0);
+            if (opt_materials > 2) chain(r, 1 << i | 1 << j, 2, opt_materials);
+        }
+    }
+    if (field && is_monster(field)) {
+        int limit = opt_materials + 1;
+        if (limit > CHAIN_MAX) limit = CHAIN_MAX;
+        consider(field, 0, field_mod, 1);   /* equips put on it */
+        chain(field, 0, 1, limit);          /* the hand fused onto it */
+    }
+    return e_best;
+}
+
+/* ---- the deck being searched (pool indices, -1 empty) and the samples ---- */
 static short deck[DECK], deck_old[DECK];
 static unsigned char locked[DECK];
 static int movable[DECK], n_movable;
-static unsigned char hands[N_HANDS][HAND];
+static unsigned char hands[N_HANDS][SAMPLE];
 static short slot_list[DECK][N_HANDS];
 static int slot_n[DECK];
 static int hv[N_HANDS], tmpv[N_HANDS];
 static long long total;
 
-/* The best ATK one hand reaches: a monster alone, a fusion of two, or that
- * fused again with a third (opt_materials), then every equip left in the
- * hand that takes it. A fusion is a new monster, so equips go on last, as
- * the planner (Fusion_Step) has it. */
-static int eval_slots(const unsigned char *h, int *best_id)
+typedef struct { int score, t1, t2, id1, id2; } Turns;
+
+/* Both turns of one sample (slots in draw order) with the deck as it is. */
+static Turns eval_sample(const unsigned char *s)
 {
-    int pi[HAND], id[HAND], i, j, k, emask = 0, best = 0, bid = 0;
-    for (k = 0; k < HAND; k++) {
-        pi[k] = deck[h[k]];
-        id[k] = pi[k] >= 0 ? pool_id[pi[k]] : 0;
-        if (pi[k] >= 0 && opt_equips && p_equip[pi[k]]) emask |= 1 << k;
+    short hand[HAND], next_hand[HAND];
+    Turns out;
+    Play first, second;
+    int k, n = 0, draw = HAND, kept;
+    for (k = 0; k < HAND; k++) hand[k] = deck[s[k]];
+    set_hand(hand);
+    first = best_play(0, 0);
+    out.t1 = first.value;
+    out.id1 = first.id;
+    if (!opt_field) {
+        out.score = out.t1;
+        out.t2 = 0;
+        out.id2 = 0;
+        return out;
     }
-#define TRY(m, used) do {                                                   \
-        int m_ = (m), free_ = emask & ~(used), v_;                          \
-        if (is_monster(m_)) {                                               \
-            v_ = attack_of(m_);                                             \
-            if (free_) for (k = 0; k < HAND; k++)                           \
-                if (free_ >> k & 1) v_ += equip_bonus(id[k], m_);           \
-            if (v_ > atk_cap) v_ = atk_cap;                                 \
-            if (v_ > best || !bid) { best = v_; bid = m_; }                 \
-        }                                                                   \
-    } while (0)
-    for (i = 0; i < HAND; i++)
-        if (pi[i] >= 0 && p_mon[pi[i]]) TRY(id[i], 1 << i);
-    for (i = 0; i < HAND; i++) {
-        if (pi[i] < 0) continue;
-        for (j = 0; j < HAND; j++) {
-            int r, t;
-            if (j == i || pi[j] < 0) continue;
-            r = fuse_pool(pi[i], pi[j]);
-            if (!r) continue;
-            TRY(r, 1 << i | 1 << j);
-            if (opt_materials < 3) continue;
-            for (t = 0; t < HAND; t++) {
-                int r2;
-                if (t == i || t == j || pi[t] < 0) continue;
-                r2 = fuse_ids(r, id[t]);
-                if (r2) TRY(r2, 1 << i | 1 << j | 1 << t);
-            }
-        }
-    }
-#undef TRY
-    if (best_id) *best_id = bid;
-    return best;
+    for (k = 0; k < HAND; k++)
+        if (!(first.used >> k & 1)) next_hand[n++] = hand[k];
+    while (n < HAND && draw < SAMPLE) next_hand[n++] = deck[s[draw++]];
+    while (n < HAND) next_hand[n++] = -1;
+    set_hand(next_hand);
+    second = best_play(first.id, first.mod);
+    kept = first.id ? first.value : 0;   /* turn 1's monster is still there */
+    out.t2 = second.value > kept ? second.value : kept;
+    out.id2 = second.value > kept ? second.id : first.id;
+    out.score = (out.t1 + out.t2 + 1) / 2;
+    return out;
 }
 
-static void random_hand(unsigned char *h)
+static int eval_slots(const unsigned char *s) { return eval_sample(s).score; }
+
+static void random_sample(unsigned char *s)
 {
     int k, m;
-    for (k = 0; k < HAND; k++) {
-        unsigned char s;
+    for (k = 0; k < SAMPLE; k++) {
+        unsigned char v;
         do {
-            s = (unsigned char)(rnd() % DECK);
-            for (m = 0; m < k && h[m] != s; m++) {}
+            v = (unsigned char)(rnd() % DECK);
+            for (m = 0; m < k && s[m] != v; m++) {}
         } while (m < k);
-        h[k] = s;
+        s[k] = v;
     }
 }
 
@@ -191,9 +285,9 @@ static void resample(void)
     memset(slot_n, 0, sizeof slot_n);
     total = 0;
     for (h = 0; h < N_HANDS; h++) {
-        random_hand(hands[h]);
-        for (k = 0; k < HAND; k++) slot_list[hands[h][k]][slot_n[hands[h][k]]++] = (short)h;
-        hv[h] = eval_slots(hands[h], NULL);
+        random_sample(hands[h]);
+        for (k = 0; k < SAMPLE; k++) slot_list[hands[h][k]][slot_n[hands[h][k]]++] = (short)h;
+        hv[h] = eval_slots(hands[h]);
         total += hv[h];
     }
 }
@@ -201,14 +295,17 @@ static void resample(void)
 /* ---- the job ---- */
 enum { ST_IDLE, ST_RUN, ST_SHOW };
 static int state;
-static volatile int swallow;            /* read from the input hook (VBlank) */
-static volatile unsigned pad_seen;
-static uint64_t t_start, t_end, t_resample, t_shown;
+static uint64_t t_start, t_end, t_resample, t_shown, seen_us;
 static long iterations, accepted;
-static int released;
 static double temp0 = 15.0, temp1 = 0.2;
+static BuildDeckTransitionState *job_ws;      /* the Build Deck pane the job is for */
+static unsigned short snapshot[DECK];         /* its deck when the job started */
+static unsigned short proposal[DECK];         /* the deck found, waiting for Cross */
+static int proposal_better;
+static unsigned short undo_deck[DECK], undo_applied[DECK];
+static int undo_ok;
 
-#define LINES 14
+#define LINES 16
 static char lines[LINES][112];
 static unsigned colors[LINES];
 static int n_lines;
@@ -230,8 +327,6 @@ static void show(void)
 {
     state = ST_SHOW;
     t_shown = host->now_us(host);
-    released = 0;
-    swallow = 1;
 }
 
 static void free_job(void)
@@ -245,11 +340,12 @@ static void free_job(void)
 static void fail(const char *a, const char *b)
 {
     free_job();
+    proposal_better = 0;
     say_clear();
     say(0xf0c060, "BEST DECK");
     say(0xe8867c, "%s", a);
     if (b) say(0xc4ccd2, "%s", b);
-    say(0x8090a0, "(bam phim bat ky de dong)");
+    say(0x8090a0, "(X hoac O de dong)");
     show();
 }
 
@@ -292,42 +388,77 @@ static void card_name(int id, char *out, int size)
     out[n] = 0;
 }
 
-/* Puts `nd` in the save as Build Deck's exit would: the cards that leave the
- * deck go back to the chest, the ones that join come out of it. Refuses,
- * changing nothing, when the chest has not got them or cannot hold them. */
-static int apply_deck(const unsigned short *nd, char *err, size_t size)
+/* ---- the Build Deck workspace ---- */
+static int ws_deck(const BuildDeckTransitionState *w, unsigned short *out)
 {
-    int n = gCard_nCount, i, cap = 250;
-    short *delta = calloc((size_t)n + 1, sizeof *delta);
-    if (!delta) { snprintf(err, size, "Het bo nho"); return 0; }
-    if (host->api >= 8) {
-        long l = host->limit(host, "chest");
-        if (l > 0 && l <= 255) cap = (int)l;
+    int k, n = 0;
+    for (k = 0; k < DECK; k++) {
+        const CardEntry *e = &w->lists[1].entries[k];
+        out[k] = e->flags ? e->id : 0;
+        n += out[k] != 0;
     }
+    return n;
+}
+
+static int same_cards(const unsigned short *a, const unsigned short *b)
+{
+    unsigned short x[DECK], y[DECK];
+    int i, j;
+    memcpy(x, a, sizeof x);
+    memcpy(y, b, sizeof y);
     for (i = 0; i < DECK; i++) {
-        if (gDuel_awPlayerDeck[i] && gDuel_awPlayerDeck[i] <= n) delta[gDuel_awPlayerDeck[i]]++;
-        if (nd[i] && nd[i] <= n) delta[nd[i]]--;
+        if (!x[i]) continue;
+        for (j = 0; j < DECK && y[j] != x[i]; j++) {}
+        if (j == DECK) return 0;
+        y[j] = 0;
     }
-    for (i = 1; i <= n; i++) {
-        int v;
-        if (!delta[i]) continue;
-        v = *Cards_ChestSlot(gDuel_awPlayerDeck, i) + delta[i];
-        if (v < 0 || v > cap) {
-            char name[64];
-            card_name(i, name, sizeof name);
-            snprintf(err, size, v < 0 ? "Thieu la %s trong ruong" : "Ruong day: %s", name);
-            free(delta);
-            return 0;
-        }
-    }
-    for (i = 1; i <= n; i++)
-        if (delta[i]) *Cards_ChestSlot(gDuel_awPlayerDeck, i) = (unsigned char)(*Cards_ChestSlot(gDuel_awPlayerDeck, i) + delta[i]);
-    for (i = 0; i < DECK; i++) gDuel_awPlayerDeck[i] = nd[i];
-    free(delta);
+    for (j = 0; j < DECK; j++) if (y[j]) return 0;
     return 1;
 }
 
-static unsigned short snapshot[DECK];
+/* Swaps the pane's deck for `nd` as the player would by hand: every card out
+ * of the deck back to the chest, then each new one in (Build Deck's own
+ * remove and add sequences), so the lists, counts and the save on exit
+ * follow. Refuses, changing nothing, when the chest lacks or cannot hold. */
+static int apply_ws(BuildDeckTransitionState *w, const unsigned short *nd, char *err, size_t size)
+{
+    unsigned short cur[DECK];
+    int i, j, guard, n = gCard_nCount;
+    ws_deck(w, cur);
+    for (i = 0; i < DECK; i++) {
+        int id = cur[i] ? cur[i] : nd[i], delta = 0;
+        if (!id || id > n) continue;
+        for (j = 0; j < DECK; j++) delta += (cur[j] == id) - (nd[j] == id);
+        if (w->chest_card_quantities[id] + delta < 0 || w->chest_card_quantities[id] + delta > CHEST_MAX) {
+            char name[64];
+            card_name(id, name, sizeof name);
+            snprintf(err, size, w->chest_card_quantities[id] + delta < 0 ? "Thieu la %s trong ruong" : "Ruong day: %s", name);
+            return 0;
+        }
+    }
+    for (guard = 0; guard < DECK; guard++) {
+        int id = 0;
+        for (j = 0; j < DECK; j++)
+            if (w->lists[1].entries[j].flags && w->lists[1].entries[j].id) {
+                id = w->lists[1].entries[j].id;
+                w->lists[1].entries[j].flags = 0;
+                break;
+            }
+        if (!id) break;
+        func_80032C48(&w->lists[1]);
+        func_8003201C(w);
+        BuildDeck_ReturnCardToChest(w, id);
+    }
+    for (i = 0; i < DECK; i++) {
+        if (!nd[i]) continue;
+        BuildDeck_AddCard((s32)(intptr_t)w, nd[i]);
+        BuildDeck_TakeCardFromChest(w, nd[i]);
+    }
+    func_8003201C(w);
+    func_80032C48(&w->lists[0]);
+    BuildDeck_RefreshCountDisplay(w);
+    return 1;
+}
 
 static int by_strength(const void *a, const void *b)
 {
@@ -360,19 +491,24 @@ static int keep_order(const void *a, const void *b)
     return (int)(*(const unsigned *)b >> 8) - (int)(*(const unsigned *)a >> 8);
 }
 
-static void start_job(void)
+static void start_job(BuildDeckTransitionState *w)
 {
     int n = gCard_nCount, id, i, s, owned_total = 0, copies = 3;
     long sum_old, sum_greedy;
     short greedy[DECK];
-    unsigned char *use;
+    unsigned char *use, *in_deck;
 
     free_job();
-    opt_seconds = host->setting(host, "seconds", 8);
+    say_clear();
+    opt_seconds = host->setting(host, "seconds", 20);
     if (opt_seconds < 2) opt_seconds = 2;
-    if (opt_seconds > 60) opt_seconds = 60;
-    opt_materials = host->setting(host, "materials", 1) ? 3 : 2;
+    if (opt_seconds > 120) opt_seconds = 120;
+    /* choices "2 la" .. "5 la"; v1.0 had 0 = 2, 1 = 3, which still reads right */
+    opt_materials = host->setting(host, "materials", 3) + 2;
+    if (opt_materials < 2) opt_materials = 2;
+    if (opt_materials > HAND) opt_materials = HAND;
     opt_equips = host->setting(host, "equips", 1) != 0;
+    opt_field = host->setting(host, "field", 1) != 0;
     opt_keep = host->setting(host, "keep_spells", 0);
     if (host->api >= 8) {
         long l = host->limit(host, "attack");
@@ -381,41 +517,40 @@ static void start_job(void)
         if (l > 0 && l < 100) copies = (int)l;
     }
     rng ^= (unsigned)host->now_us(host) | 1u;
+    job_ws = w;
+    ws_deck(w, snapshot);
 
     pool_id = malloc(sizeof *pool_id * (size_t)(n + 1));
     pool_of = malloc(sizeof *pool_of * (size_t)(n + 1));
     avail = calloc((size_t)n + 1, 1); cnt = calloc((size_t)n + 1, 1);
     p_mon = calloc((size_t)n + 1, 1); p_equip = calloc((size_t)n + 1, 1);
     hkeys = calloc(HSIZE, sizeof *hkeys); hvals = malloc(HSIZE * sizeof *hvals);
-    if (!pool_id || !pool_of || !avail || !cnt || !p_mon || !p_equip || !hkeys || !hvals) {
+    in_deck = calloc((size_t)n + 1, 1);
+    if (!pool_id || !pool_of || !avail || !cnt || !p_mon || !p_equip || !hkeys || !hvals || !in_deck) {
+        free(in_deck);
         fail("Het bo nho", NULL);
         return;
     }
-    memcpy(snapshot, gDuel_awPlayerDeck, sizeof snapshot);
     for (id = 0; id <= n; id++) pool_of[id] = -1;
-    {
-        unsigned char *in_deck = calloc((size_t)n + 1, 1);
-        if (!in_deck) { fail("Het bo nho", NULL); return; }
-        for (i = 0; i < DECK; i++) if (snapshot[i] && snapshot[i] <= n) in_deck[snapshot[i]]++;
-        P = 0;
-        for (id = 1; id <= n; id++) {
-            int owned, lim;
-            if (!Cards_Valid(id)) continue;
-            owned = *Cards_ChestSlot(gDuel_awPlayerDeck, id) + in_deck[id];
-            if (!owned) continue;
-            lim = Cards_ExodiaPiece(id) ? 1 : copies;
-            if (owned < lim) lim = owned;
-            if (in_deck[id] > lim) lim = in_deck[id]; /* never less than the deck already holds */
-            pool_of[id] = (short)P;
-            pool_id[P] = id;
-            avail[P] = (unsigned char)lim;
-            p_mon[P] = (unsigned char)is_monster(id);
-            p_equip[P] = (unsigned char)(type_of(id) == TYPE_EQUIP);
-            owned_total += lim;
-            P++;
-        }
-        free(in_deck);
+    for (i = 0; i < DECK; i++) if (snapshot[i] && snapshot[i] <= n) in_deck[snapshot[i]]++;
+    P = 0;
+    for (id = 1; id <= n; id++) {
+        int owned, lim;
+        if (!Cards_Valid(id)) continue;
+        owned = w->chest_card_quantities[id] + in_deck[id];
+        if (!owned) continue;
+        lim = Cards_ExodiaPiece(id) ? 1 : copies;
+        if (owned < lim) lim = owned;
+        if (in_deck[id] > lim) lim = in_deck[id]; /* never less than the deck already holds */
+        pool_of[id] = (short)P;
+        pool_id[P] = id;
+        avail[P] = (unsigned char)lim;
+        p_mon[P] = (unsigned char)is_monster(id);
+        p_equip[P] = (unsigned char)(type_of(id) == TYPE_EQUIP);
+        owned_total += lim;
+        P++;
     }
+    free(in_deck);
     if (owned_total < DECK) {
         fail("Khong du 40 la de xep bo bai", "Hay co them bai trong ruong roi thu lai.");
         return;
@@ -425,7 +560,6 @@ static void start_job(void)
         if (fpp) memset(fpp, 0xFF, sizeof *fpp * (size_t)P * (size_t)P);
     }
 
-    /* The deck as it is, and the old deck kept for the comparison. */
     for (s = 0; s < DECK; s++) {
         deck_old[s] = snapshot[s] && snapshot[s] <= n ? pool_of[snapshot[s]] : -1;
         deck[s] = deck_old[s];
@@ -478,8 +612,6 @@ static void start_job(void)
     t_end = t_start + (uint64_t)opt_seconds * 1000000u;
     t_resample = t_start + RESAMPLE_US;
     state = ST_RUN;
-    swallow = 1;
-    pad_seen = 0;
     if (host->log_enabled(host))
         host->log(host, "best-deck: %d cards owned (%d distinct), %d movable slots, start %.0f",
                   owned_total, P, n_movable, (double)total / N_HANDS);
@@ -500,7 +632,7 @@ static void step(double temperature)
     deck[s] = (short)c;
     for (q = 0; q < slot_n[s]; q++) {
         int h = slot_list[s][q];
-        tmpv[q] = eval_slots(hands[h], NULL);
+        tmpv[q] = eval_slots(hands[h]);
         sum += tmpv[q] - hv[h];
     }
     iterations++;
@@ -521,114 +653,151 @@ static void step(double temperature)
 typedef struct { int id, count; } Tally;
 static int by_count(const void *a, const void *b) { return ((const Tally *)b)->count - ((const Tally *)a)->count; }
 
+static void tally_add(Tally *tally, int *n_tally, int id)
+{
+    int k;
+    if (!id) return;
+    for (k = 0; k < *n_tally && tally[k].id != id; k++) {}
+    if (k < *n_tally) tally[k].count++;
+    else if (*n_tally < 64) { tally[*n_tally].id = id; tally[(*n_tally)++].count = 1; }
+}
+
 static void finish(void)
 {
-    static unsigned char h[HAND];
+    static unsigned char smp[SAMPLE];
     short best[DECK];
-    unsigned short nd[DECK];
-    long long sum_new = 0, sum_old = 0;
-    int good_new = 0, good_old = 0, i, k, n_tally = 0, s;
+    long long sum_new = 0, sum_old = 0, t1_new = 0, t1_old = 0, t2_new = 0, t2_old = 0;
+    int good_new = 0, good_old = 0, i, k, n_tally = 0, plays = 0, s;
     Tally tally[64];
-    char err[128];
-    FILE *f;
 
     memcpy(best, deck, sizeof best);
     for (i = 0; i < FINAL_HANDS; i++) {
-        int v, bid;
-        random_hand(h);
+        Turns t;
+        random_sample(smp);
         memcpy(deck, best, sizeof deck);
-        v = eval_slots(h, &bid);
-        sum_new += v;
-        good_new += v >= GOOD_ATK;
-        for (k = 0; k < n_tally && tally[k].id != bid; k++) {}
-        if (k < n_tally) tally[k].count++;
-        else if (n_tally < 64) { tally[n_tally].id = bid; tally[n_tally++].count = 1; }
+        t = eval_sample(smp);
+        sum_new += t.score; t1_new += t.t1; t2_new += t.t2;
+        good_new += t.t1 >= GOOD_ATK;
+        tally_add(tally, &n_tally, t.id1);
+        plays++;
+        if (opt_field) { tally_add(tally, &n_tally, t.id2); plays++; }
         memcpy(deck, deck_old, sizeof deck);
-        v = eval_slots(h, NULL);
-        sum_old += v;
-        good_old += v >= GOOD_ATK;
+        t = eval_sample(smp);
+        sum_old += t.score; t1_old += t.t1; t2_old += t.t2;
+        good_old += t.t1 >= GOOD_ATK;
     }
     memcpy(deck, best, sizeof deck);
     if (host->log_enabled(host))
         host->log(host, "best-deck: %ld tries, %ld kept; avg %.1f -> %.1f",
                   iterations, accepted, (double)sum_old / FINAL_HANDS, (double)sum_new / FINAL_HANDS);
 
-    if (memcmp(snapshot, gDuel_awPlayerDeck, sizeof snapshot)) {
-        fail("Bo bai vua bi doi trong luc tinh.", "Bam BEST DECK lan nua.");
-        return;
-    }
+    for (s = 0; s < DECK; s++) proposal[s] = (unsigned short)(deck[s] >= 0 ? pool_id[deck[s]] : 0);
+    qsort(proposal, DECK, sizeof *proposal, by_strength);
+    proposal_better = sum_new > sum_old;
     say_clear();
-    say(0xf0c060, "BEST DECK - bo bai fusion manh nhat");
-    if (sum_new <= sum_old) {
+    if (!proposal_better) {
+        say(0xf0c060, "BEST DECK");
         say(0x8fd6a0, "Bo bai hien tai da la tot nhat roi!");
-        say(0xf2f6f8, "ATK manh nhat trung binh moi tay 5 la: %d",
-            (int)(sum_old / FINAL_HANDS));
-        say(0x8090a0, "(bam phim bat ky de dong)");
+        say(0xf2f6f8, "Diem: %d (ATK manh nhat tren san, TB 2 luot)", (int)(sum_old / FINAL_HANDS));
+        say(0x8090a0, "(X hoac O de dong)");
         free_job();
-        state = ST_SHOW;
-        t_shown = host->now_us(host);
+        show();
         return;
     }
-    for (s = 0; s < DECK; s++) nd[s] = (unsigned short)(deck[s] >= 0 ? pool_id[deck[s]] : 0);
-    qsort(nd, DECK, sizeof *nd, by_strength);
-    if (!apply_deck(nd, err, sizeof err)) {
-        fail("Khong ap dung duoc bo bai moi:", err);
-        return;
-    }
-    f = host->open_data(host, "backup.bin", "wb");
-    if (f) {
-        fwrite(snapshot, sizeof snapshot, 1, f);
-        fwrite(nd, sizeof nd, 1, f);
-        fclose(f);
-    }
-    say(0x8fd6a0, "Da ap dung bo bai moi!");
-    say(0xf2f6f8, "ATK manh nhat trung binh / tay 5 la:  %d  ->  %d",
+    say(0xf0c060, "BEST DECK - da tim xong bo bai moi");
+    say(0xf2f6f8, "Diem (ATK manh nhat tren san):  %d  ->  %d",
         (int)(sum_old / FINAL_HANDS), (int)(sum_new / FINAL_HANDS));
-    say(0xf2f6f8, "Tay dat >= %d ATK:  %d%%  ->  %d%%", GOOD_ATK,
+    if (opt_field) {
+        say(0xc4ccd2, "  Luot 1 (tay 5 la):              %d  ->  %d", (int)(t1_old / FINAL_HANDS), (int)(t1_new / FINAL_HANDS));
+        say(0xc4ccd2, "  Luot 2 (rut bu, danh len san):  %d  ->  %d", (int)(t2_old / FINAL_HANDS), (int)(t2_new / FINAL_HANDS));
+    }
+    say(0xc4ccd2, "  Luot 1 dat >= %d ATK:  %d%%  ->  %d%%", GOOD_ATK,
         good_old * 100 / FINAL_HANDS, good_new * 100 / FINAL_HANDS);
     qsort(tally, (size_t)n_tally, sizeof *tally, by_count);
     say(0xf0c060, "Chu luc hay ra nhat:");
     for (k = 0; k < n_tally && k < 5; k++) {
         char name[40];
-        if (!tally[k].id) continue;
         card_name(tally[k].id, name, 30);
-        say(0xc4ccd2, "  %-30s %4d ATK  %2d%%", name, attack_of(tally[k].id),
-            tally[k].count * 100 / FINAL_HANDS);
+        say(0xc4ccd2, "  %-30s %4d ATK  %2d%%", name, attack_of(tally[k].id), tally[k].count * 100 / plays);
     }
-    say(0xf0c060, "Nho vao SAVE de luu. UNDO BEST DECK = quay lai bo cu.");
-    say(0x8090a0, "(bam phim bat ky de dong)");
+    say(0x8fd6a0, "X: ap dung bo bai nay      O: huy");
     free_job();
     show();
 }
 
-static void undo(void)
+static void close_panel(void) { state = ST_IDLE; say_clear(); }
+
+static void confirm(BuildDeckTransitionState *w)
 {
-    unsigned short old[DECK], applied[DECK];
     char err[128];
-    FILE *f = host->open_data(host, "backup.bin", "rb");
-    int ok = f && fread(old, sizeof old, 1, f) == 1 && fread(applied, sizeof applied, 1, f) == 1;
-    if (f) fclose(f);
-    pad_seen = 0;
-    if (!ok) { fail("Chua co bo bai cu de quay lai.", "Hay dung BEST DECK truoc."); return; }
-    if (memcmp(applied, gDuel_awPlayerDeck, sizeof applied)) {
-        fail("Bo bai da bi sua sau BEST DECK,", "nen khong quay lai tu dong duoc.");
+    unsigned short now[DECK];
+    if (!proposal_better) { close_panel(); return; }
+    ws_deck(w, now);
+    if (w != job_ws || !same_cards(now, snapshot)) {
+        fail("Bo bai vua bi doi trong luc tinh.", "Bam L2+R2 lan nua.");
         return;
     }
-    if (!apply_deck(old, err, sizeof err)) { fail("Khong quay lai duoc:", err); return; }
-    f = host->open_data(host, "backup.bin", "wb");
-    if (f) fclose(f); /* the backup is used up */
-    say_clear();
-    say(0xf0c060, "BEST DECK");
-    say(0x8fd6a0, "Da quay lai bo bai cu.");
-    say(0xf0c060, "Nho vao SAVE de luu.");
-    say(0x8090a0, "(bam phim bat ky de dong)");
-    show();
+    if (!apply_ws(w, proposal, err, sizeof err)) {
+        fail("Khong ap dung duoc bo bai moi:", err);
+        return;
+    }
+    memcpy(undo_deck, snapshot, sizeof undo_deck);
+    ws_deck(w, undo_applied);
+    undo_ok = 1;
+    close_panel();
+}
+
+static void undo(BuildDeckTransitionState *w)
+{
+    char err[128];
+    unsigned short now[DECK];
+    ws_deck(w, now);
+    if (!same_cards(now, undo_applied)) { undo_ok = 0; return; }
+    if (!apply_ws(w, undo_deck, err, sizeof err)) { fail("Khong quay lai duoc:", err); return; }
+    undo_ok = 0;
+}
+
+/* Called in place of the screen's two pane input handlers. Returns nonzero
+ * when it took this frame's input. */
+static int pane_input(BuildDeckTransitionState *w)
+{
+    unsigned held = gInput_wPad1Held, pressed = gInput_wPad1Pressed;
+    uint64_t now = host->now_us(host);
+    seen_us = now;
+    if (state == ST_RUN) return 1;
+    if (state == ST_SHOW) {
+        if (now - t_shown > 300000) {
+            if (pressed & (PAD_CROSS | PAD_SQUARE)) confirm(w);
+            else if (pressed & PAD_CIRCLE) close_panel();
+        }
+        return 1;
+    }
+    if ((held & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2) && (pressed & (PAD_L2 | PAD_R2))) {
+        start_job(w);
+        return 1;
+    }
+    if (undo_ok && (held & (PAD_L1 | PAD_R1)) == (PAD_L1 | PAD_R1) && (pressed & (PAD_L1 | PAD_R1))) {
+        undo(w);
+        return 1;
+    }
+    return 0;
+}
+
+static void *orig_chest, *orig_deck;
+static void chest_input(BuildDeckTransitionState *w)
+{
+    if (!pane_input(w)) ((void (*)(BuildDeckTransitionState *))orig_chest)(w);
+}
+static void deck_input(BuildDeckTransitionState *w)
+{
+    if (!pane_input(w)) ((void (*)(BuildDeckTransitionState *))orig_deck)(w);
 }
 
 static void frame(void)
 {
     uint64_t now = host->now_us(host);
-    if (state == ST_RUN) {
+    if (state != ST_RUN) return;
+    {
         uint64_t stop = now + FRAME_BUDGET_US;
         double progress;
         if (now >= t_end) { finish(); return; }
@@ -638,69 +807,25 @@ static void frame(void)
             double temperature = p < 0.8 ? temp0 * pow(temp1 / temp0, p / 0.8) : 0;
             int k;
             if (now >= t_resample) { resample(); t_resample = now + RESAMPLE_US; }
-            for (k = 0; k < 8; k++) step(temperature);
+            for (k = 0; k < 4; k++) step(temperature);
             now = host->now_us(host);
         } while (now < stop && now < t_end);
         progress = (double)(now - t_start) / (double)(t_end - t_start);
-        if ((iterations & 15) == 0 || n_lines == 0) {
-            say_clear();
-            say(0xf0c060, "BEST DECK - dang tinh bo bai tot nhat...");
-            say(0xf2f6f8, "%3d%%   (%ld lan thu, %d loai bai)", (int)(progress * 100 > 100 ? 100 : progress * 100),
-                iterations, P);
-            say(0xc4ccd2, "ATK manh nhat trung binh / tay: %d", (int)(total / N_HANDS));
-            say(0x8090a0, "Fusion toi da %d quai%s", opt_materials, opt_equips ? " + equip" : "");
-        }
-    } else if (state == ST_SHOW) {
-        unsigned bits = pad_seen;
-        pad_seen = 0;
-        if (!bits) released = 1; /* the press that chose the button is over */
-        else if (released && now - t_shown > 300000) { state = ST_IDLE; say_clear(); }
-        if (state == ST_SHOW && now - t_shown > 30000000u) { state = ST_IDLE; say_clear(); }
-    } else if (swallow) {
-        /* closed: keep the closing press (and its release) away from the menu */
-        unsigned bits = pad_seen;
-        pad_seen = 0;
-        if (!bits) swallow = 0;
-    }
-}
-
-/* VBlank context: flags only. */
-static void on_input(MemoriesModEvent *e)
-{
-    if (e->phase != MEMORIES_BEFORE || !swallow) return;
-    if (e->a == 0) pad_seen |= (unsigned)e->b;
-    e->b = 0;
-}
-
-static void on_menu(MemoriesModEvent *e)
-{
-    char best_name[80], undo_name[80];
-    const char *name;
-    if (e->phase != MEMORIES_BEFORE || state != ST_IDLE) return;
-    name = host->menu_item(host, e->a);
-    if (!name) return;
-    snprintf(best_name, sizeof best_name, "%s:best", host->id);
-    snprintf(undo_name, sizeof undo_name, "%s:undo", host->id);
-    if (!strcmp(name, best_name)) {
-        e->handled = 1;
-        e->result = -1;
         say_clear();
-        say(0xf0c060, "BEST DECK - dang chuan bi...");
-        start_job();
-    } else if (!strcmp(name, undo_name)) {
-        e->handled = 1;
-        e->result = -1;
-        undo();
+        say(0xf0c060, "BEST DECK - dang tinh bo bai tot nhat...");
+        say(0xf2f6f8, "%3d%%   (%ld lan thu, %d loai bai)", (int)(progress * 100 > 100 ? 100 : progress * 100),
+            iterations, P);
+        say(0xc4ccd2, "Diem hien tai: %d", (int)(total / N_HANDS));
+        say(0x8090a0, "Toi da %d la/chuoi%s%s", opt_materials,
+            opt_field ? ", 2 luot (luot 2 danh len quai tren san)" : "", opt_equips ? ", tinh equip" : "");
     }
 }
 
-static void overlay(void)
+static int in_build_deck(void) { return seen_us && host->now_us(host) - seen_us < 200000; }
+
+static void panel(int width, int height, int scale)
 {
-    int width, height, scale, i, pad, line, box_w = 0, box_h, x, y, rule;
-    if (!n_lines) return;
-    host->overlay_size(host, &width, &height, &scale);
-    if (scale < 1) scale = 1;
-    while (scale > 1 && width < 560 * scale) scale--;
+    int i, pad, line, box_w = 0, box_h, x, y, rule;
     for (i = 0; i < n_lines; i++) {
         int w = host->text_width(host, lines[i], scale);
         if (w > box_w) box_w = w;
@@ -715,7 +840,7 @@ static void overlay(void)
     y = (height - box_h) / 2;
     if (x < 0) x = 0;
     if (y < 0) y = 0;
-    host->fill(host, x, y, box_w, box_h, 0x0b0f18, 225);
+    host->fill(host, x, y, box_w, box_h, 0x0b0f18, 230);
     host->fill(host, x, y, box_w, rule, 0xc8a040, 255);
     host->fill(host, x, y + box_h - rule, box_w, rule, 0xc8a040, 255);
     host->fill(host, x, y, rule, box_h, 0xc8a040, 255);
@@ -724,34 +849,62 @@ static void overlay(void)
         host->draw_text(host, x + pad, y + pad + i * line + line / 2, lines[i], colors[i], scale);
 }
 
-static unsigned overlay_signature(void) { return n_lines ? view_version : 0; }
+static void overlay(void)
+{
+    int width, height, scale;
+    host->overlay_size(host, &width, &height, &scale);
+    if (scale < 1) scale = 1;
+    while (scale > 1 && width < 560 * scale) scale--;
+    if (n_lines) { panel(width, height, scale); return; }
+    if (in_build_deck()) {
+        /* the hint, in the brick strip under the lists, right-aligned */
+        char hint[80];
+        int vx = 0, vy = 0, vw = 0, vh = 0, w, x, y, pad = 4 * scale;
+        FusionHelper_GetViewport(&vx, &vy, &vw, &vh);
+        if (vw <= 0 || vh <= 0) { vx = 0; vy = 0; vw = width; vh = height; }
+        snprintf(hint, sizeof hint, undo_ok ? "L2+R2: BEST DECK    L1+R1: hoan tac" : "L2+R2: BEST DECK");
+        w = host->text_width(host, hint, scale) + 2 * pad;
+        x = vx + vw - w - 8 * scale;
+        y = vy + vh - 18 * scale;
+        host->fill(host, x, y - 9 * scale, w, 18 * scale, 0x0b0f18, 190);
+        host->draw_text(host, x + pad, y, hint, 0xf0c060, scale);
+    }
+}
+
+static unsigned overlay_signature(void)
+{
+    if (n_lines) return view_version;
+    if (in_build_deck()) return 0x80000000u | (unsigned)undo_ok;
+    return 0;
+}
 
 static void applied(int on)
 {
     if (!on) {
         free_job();
         state = ST_IDLE;
-        swallow = 0;
+        undo_ok = 0;
         say_clear();
     }
 }
 
 static void reset(void)
 {
-    /* a save state was loaded: the deck we were working on is gone */
+    /* a save state was loaded: the screen we were working on is gone */
     applied(0);
+    seen_us = 0;
 }
 
 int MemoriesModInit(const MemoriesModHost *from, MemoriesMod *mod)
 {
-    if (from->api < 9) return 0;
+    if (from->api < 4) return 0;
     host = from;
-    mod->api = 9;
+    mod->api = 4;
     mod->frame = frame;
     mod->applied = applied;
     mod->reset = reset;
     mod->overlay = overlay;
     mod->overlay_signature = overlay_signature;
-    return host->subscribe(host, MEMORIES_EVENT_MENU, 0, on_menu) &&
-           host->subscribe(host, MEMORIES_EVENT_INPUT, 100, on_input);
+    return host->hook(host, (void *)BuildDeck_UpdateChestPaneInput, (void *)chest_input, &orig_chest) &&
+           host->hook(host, (void *)BuildDeck_UpdateDeckPaneInput, (void *)deck_input, &orig_deck);
 }

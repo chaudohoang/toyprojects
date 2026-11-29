@@ -29,6 +29,36 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
     clicked through in the real game.
   - `test\harness.c` runs the mod against fake cards/rules on the desktop (`build.ps1 -Test`): score
     1987 → 3318, per-card totals preserved, UNDO exact.
+- **best-deck v1.2: chains of up to 5 hand cards + the monster already on the field (6 max).** Not
+  "always 5 monsters": every mix is tried (5 fused monsters, 3 fused + 2 equips, ...). Hand eval is now a
+  recursive chain walk. The game takes the field monster as the FIRST material and at most 6 cards per
+  placement (`duel_scene_card_placement.c`, `D_8009B1B9 < 6`). Deck building can't know the field, so
+  each sample draws a 6th deck card as the field monster; it only scores when a hand card fuses with it or
+  equips it (it standing there made nothing this turn). Setting `materials` is now a 0-3 choice = 2-5 cards
+  (old saved 1 still means 3); new bool `field`.
+  - The harness now links the game's own `src/pc/cards/fusion.c` and checks every sample against it:
+    `Fusion_Plan` for the hand, a `Fusion_Step` walk for field chains (failed steps included) — 0 mismatches
+    in 20000 samples either way; ~17% of turns are won by the field monster with fake rules. Search speed
+    roughly halves with the field on (86k vs 162k tries in 3 s natively).
+- **best-deck v2.0: lives inside the Build Deck screen (L2+R2), menu buttons gone; scores 2 turns.**
+  - Trigger: hooks `BuildDeck_UpdateChestPaneInput` / `BuildDeck_UpdateDeckPaneInput` and reads
+    `gInput_wPad1Held/Pressed`. Every button of that screen already does something (L1/R1 jump, L2/R2 page,
+    SELECT/START cycle the ORDER icons — 7 of them, `sort_choice` wraps at 7), hence a simultaneous combo;
+    while computing / showing the panel the hooks swallow input so the screen can't be left mid-job.
+    Cross applies, Circle cancels, L1+R1 undoes while the deck still equals what was applied.
+  - Applying edits the screen's workspace, not the save: the exit step `func_800339D0` copies the workspace
+    over the save, so writing the save while the screen is open would be lost. Same call sequence as a manual
+    remove (`flags=0`, sort, `func_8003201C`, `BuildDeck_ReturnCardToChest`) / add (`BuildDeck_AddCard`,
+    `BuildDeck_TakeCardFromChest`); `func_80032C48` re-sorts AND rebuilds the visible page (it ends in
+    `func_80031E04(list, 8)`), so no separate redraw is needed. Return at 250 copies is a silent no-op → checked first.
+  - Model: sample = 10 slots in draw order; turn 1 best play from 5 (ties → fewer cards); turn 2 = unused cards
+    + draws, field = turn-1 monster with its equip modifier; turn score = strongest monster on field after it;
+    sample = mean of both. Default search time raised to 20 s (user: deck building is pre-duel, slow is fine).
+  - Harness now builds 32-bit (`--target=i686-w64-mingw32`) so `BuildDeckTransitionState` from the game headers
+    has the game's layout, and fakes the workspace calls. Trap found: the fake fusion rule could produce an
+    EQUIP card, which `Fusion_Step` then equips onto the next monster (33/30000 mismatches) — real tables never
+    make spells, so the fake now only returns monsters → 0 mismatches incl. field monsters carrying +500/+1000.
+  - Headless boot: "best-deck loaded its code" (Init only succeeds if both hooks took).
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).

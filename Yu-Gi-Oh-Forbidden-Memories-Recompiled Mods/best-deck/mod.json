@@ -1,38 +1,39 @@
 {
     "id": "best-deck",
     "name": "Best Deck (bo bai fusion manh nhat)",
-    "version": "1.0",
+    "version": "2.0",
     "author": "Chau",
-    "description": "Adds BEST DECK and UNDO BEST DECK to the second title menu. BEST DECK builds the 40-card deck, from the cards you own (chest + current deck), whose random 5-card hands reach the highest ATK on average by fusing 2 or 3 monsters, plus equip spells, using the game's own fusion and equip rules (mods included). It shows the result and applies it; SAVE afterwards to keep it. UNDO BEST DECK puts back the deck you had before.",
-    "min_api": 9,
+    "description": "In the Build Deck screen, press L2+R2 together: builds the 40-card deck, from the cards you own (chest + current deck), that puts the strongest monster on the field over two simulated turns -- fusion chains of up to 5 hand cards, onto the monster already on the field (6 cards at most, as the game allows), plus equip spells -- using the game's own fusion and equip rules (mods included). Shows the result; Cross applies it in the screen, Circle cancels. L1+R1 afterwards puts the old deck back.",
+    "min_api": 4,
     "game": "slus_01411",
     "library": "best-deck",
     "enabled": true,
     "restart": false,
-    "menu": {
-        "buttons": [
-            {"id": "best", "menu": "second", "label": "BEST DECK", "action": "event", "value": 1},
-            {"id": "undo", "menu": "second", "label": "UNDO BEST DECK", "action": "event", "value": 2}
-        ]
-    },
     "settings": [
         {
             "key": "seconds",
             "label": "Thoi gian tinh (giay)",
             "type": "int",
-            "default": 8,
+            "default": 20,
             "min": 2,
-            "max": 60,
+            "max": 120,
             "step": 1,
             "description": "How long BEST DECK searches. Longer usually finds a slightly better deck."
         },
         {
             "key": "materials",
-            "label": "So quai fusion toi da",
+            "label": "So la tren tay toi da trong 1 chuoi",
             "type": "choice",
+            "default": 3,
+            "choices": ["2 la", "3 la", "4 la", "5 la"],
+            "description": "How many hand cards one fusion chain may use, 2 to 5: each fused onto what the ones before made. Onto the field monster, a chain is up to 6 cards, as the game allows."
+        },
+        {
+            "key": "field",
+            "label": "Gia lap 2 luot (luot 2 danh len quai tren san)",
+            "type": "bool",
             "default": 1,
-            "choices": ["2 quai", "3 quai"],
-            "description": "The longest fusion chain the score counts: 2 monsters, or 3 (a fusion fused again)."
+            "description": "Score two turns: turn 1 puts down its best monster; turn 2 keeps the unused cards, draws back up to 5 and may play them onto that monster (the first material) or put down a new one. Off: turn 1 only, twice as fast."
         },
         {
             "key": "equips",

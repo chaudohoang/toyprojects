@@ -1,56 +1,175 @@
-/* Desktop test for best_deck.c: fake cards, fake fusion/equip rules, a fake
- * host. Checks that BEST DECK improves the score, keeps every card (chest +
- * deck per id unchanged), respects 3 copies, and that UNDO restores.
- * Build: see build.ps1 (-Test). */
+/* Desktop test for best_deck.c (build 32-bit, as the game: build.ps1 -Test).
+ * Fake cards, fake fusion/equip rules, a fake Build Deck workspace whose
+ * add/remove calls behave as the game's, and a fake host. Checks:
+ *  - every turn's score against the game's own planner (src/pc/cards/fusion.c:
+ *    Fusion_Plan for the hand, a Fusion_Step walk for chains onto a field
+ *    monster that carries equips);
+ *  - L2+R2 -> search -> Cross applies inside the screen: per-card totals
+ *    (chest + deck) unchanged, 40 cards, <= 3 copies, score improves;
+ *  - L1+R1 puts the old deck back; Circle cancels; settings variants. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <windows.h>
 
 #define NCARDS 722
 int gCard_nCount = NCARDS;
 int gDuel_adwCardStats[NCARDS + 1];
-unsigned short gDuel_awPlayerDeck[40];
-static unsigned char chest[NCARDS + 1];
+volatile unsigned short gInput_wPad1Held, gInput_wPad1Pressed;
 
-unsigned char *Cards_ChestSlot(void *state, int id) { (void)state; return &chest[id]; }
 int Cards_Valid(int id) { return id >= 1 && id <= NCARDS; }
 int Cards_ExodiaPiece(int id) { return id >= 17 && id <= 21; }
 int Cards_NameUtf8(int id, char *out, size_t size) { snprintf(out, size, "Th\xe1\xba\xa7n R\xe1\xbb\x93ng #%d", id); return 1; }
 static int type_raw(int id) { return (int)((unsigned)gDuel_adwCardStats[id - 1] >> 26 & 31); }
+/* Results are always monsters, as on the disc: a fusion that made a spell
+ * would let the planner equip the result onto the next card, which no real
+ * table does (and the mod does not model). */
 int CardRules_Fusion(int a, int b)
 {
-    int lo = a < b ? a : b, hi = a < b ? b : a;
+    int lo = a < b ? a : b, hi = a < b ? b : a, r = 0;
     if (type_raw(a) >= 20 || type_raw(b) >= 20) return 0;
-    if ((lo * 31 + hi * 17) % 29 == 0) return 600 + (lo + hi) % 100; /* strong results 600-699 */
-    if (type_raw(a) == type_raw(b) && (lo + hi) % 7 == 0) return 500 + (lo * hi) % 100;
-    return 0;
+    if ((lo * 31 + hi * 17) % 29 == 0) r = 600 + (lo + hi) % 100; /* strong results 600-699 */
+    else if (type_raw(a) == type_raw(b) && (lo + hi) % 7 == 0) r = 500 + (lo * hi) % 100;
+    return r && type_raw(r) < 20 ? r : 0;
 }
 int CardRules_Equip(int e, int m) { return type_raw(e) == 23 && type_raw(m) < 20 && (e + m) % 3 == 0 ? m : 0; }
 void Tables_EquipBoost(int e, int m, int *a, int *d) { (void)m; *a = *d = e == 657 ? 1000 : 500; }
+void FusionHelper_GetViewport(int *x, int *y, int *w, int *h) { *x = *y = 0; *w = 640; *h = 480; }
 
 #include "../best_deck.c"
+#include "pc/cards/fusion.h"
+
+/* ---- the Build Deck calls, as the game does them (minus sorting/drawing) ---- */
+void BuildDeck_UpdateChestPaneInput(BuildDeckTransitionState *s) { (void)s; }
+void BuildDeck_UpdateDeckPaneInput(BuildDeckTransitionState *s) { (void)s; }
+void func_80032C48(CardList *list) { (void)list; }
+void func_8003201C(BuildDeckTransitionState *s)
+{
+    int k;
+    memset(s->deck_card_quantities, 0, sizeof s->deck_card_quantities);
+    s->deck_total = 0;
+    for (k = 0; k < DECK_SIZE; k++)
+        if (s->lists[1].entries[k].flags) { s->deck_card_quantities[s->lists[1].entries[k].id]++; s->deck_total++; }
+}
+void BuildDeck_ReturnCardToChest(BuildDeckTransitionState *s, s32 id)
+{
+    if (s->chest_card_quantities[id] != CARD_CHEST_QUANTITY_MAX) { s->chest_card_quantities[id]++; s->chest_total++; }
+}
+void BuildDeck_TakeCardFromChest(BuildDeckTransitionState *s, s32 id)
+{
+    if (s->chest_card_quantities[id]) { s->chest_card_quantities[id]--; s->chest_total--; }
+}
+void BuildDeck_AddCard(s32 base, s32 id)
+{
+    BuildDeckTransitionState *s = (BuildDeckTransitionState *)(intptr_t)base;
+    int k;
+    for (k = 0; k < DECK_SIZE; k++)
+        if (!s->lists[1].entries[k].flags) {
+            s->lists[1].entries[k].flags = 1;
+            s->lists[1].entries[k].id = (u16)id;
+            func_8003201C(s);
+            return;
+        }
+}
+void BuildDeck_RefreshCountDisplay(BuildDeckTransitionState *s) { (void)s; }
+
+static BuildDeckTransitionState ws;
+
+/* ---- the reference: the game's own planner on the same fake rules ---- */
+static FusionCard ref_card(int id)
+{
+    FusionCard c = {0};
+    if (!Cards_Valid(id)) return c;
+    c.id = id; c.type = type_raw(id); c.attack = attack_of(id);
+    c.defense = (int)((unsigned)gDuel_adwCardStats[id - 1] >> 9 & 0x1FF) * 10;
+    return c;
+}
+static void ref_bonuses(int e, int m, int mod, int dmod, int *a, int *d) { (void)mod; (void)dmod; Tables_EquipBoost(e, m, a, d); }
+static const FusionRules rules = {ref_card, CardRules_Fusion, CardRules_Equip, NULL, ref_bonuses};
+
+/* Cards played onto a field monster as placement does them: the field card
+ * first, then hand cards through Fusion_Step (failed steps, equips and all),
+ * up to 6 cards. */
+static void ref_field(const FusionCard *hand, FusionCard line, int count, unsigned used, int *best)
+{
+    int slot;
+    if (count == 6) return;
+    for (slot = 0; slot < FUSION_HAND; slot++) {
+        FusionCard next;
+        int fused;
+        if ((used >> slot & 1) || !hand[slot].id) continue;
+        fused = Fusion_Step(&rules, line, hand[slot], &next);
+        if (fused && next.type < 20 && Fusion_Attack(next) > *best) *best = Fusion_Attack(next);
+        ref_field(hand, next, count + 1, used | 1u << slot, best);
+    }
+}
+
+static int cross_check(int n)
+{
+    int i, k, bad = 0, long_lines = 0, field_wins = 0;
+    for (i = 0; i < n; i++) {
+        short hand[HAND];
+        FusionCard fh[FUSION_HAND], f = {0};
+        FusionLine sel, best;
+        int ref = 0, fref = 0, field = 0, mod = 0;
+        Play mine;
+        for (k = 0; k < HAND; k++) {
+            hand[k] = deck[rnd() % DECK];
+            fh[k] = ref_card(hand[k] >= 0 ? pool_id[hand[k]] : 0);
+            if (fh[k].type < 20 && fh[k].attack > ref) ref = fh[k].attack; /* a monster alone */
+        }
+        /* duplicates of one slot are fine: they stand for copies */
+        if (rnd() % 2) {
+            field = pool_id[deck[rnd() % DECK]];
+            mod = (int)(rnd() % 3) * 500;  /* equips it already carries */
+            f = ref_card(field);
+            f.modifier = mod;
+        }
+        Fusion_Plan(&rules, fh, NULL, 0, 0, &sel, &best);
+        if (best.count && Fusion_Attack(best.card) > ref) ref = Fusion_Attack(best.card);
+        if (best.count >= 4) long_lines++;
+        if (field && f.type < 20) {
+            ref_field(fh, f, 1, 0, &fref);
+            if (fref > ref) { ref = fref; field_wins++; }
+        }
+        set_hand(hand);
+        mine = best_play(field, mod);
+        if (mine.value != ref && bad++ < 3) {
+            printf("  mismatch: mine %d, planner %d (field %d type %d atk %d +%d; hand-only planner %d)\n", mine.value, ref,
+                   field, field ? type_raw(field) : -1, field ? attack_of(field) : 0, mod,
+                   best.count ? Fusion_Attack(best.card) : 0);
+            for (k = 0; k < HAND; k++) printf("     hand %d: id %d type %d atk %d\n", k, fh[k].id, fh[k].type, fh[k].attack);
+        }
+    }
+    printf("[cross-check vs game planner] %d turns, %d mismatches, %d best lines of 4-5 hand cards, %d won on the field\n",
+           n, bad, long_lines, field_wins);
+    return bad == 0;
+}
 
 /* ---- fake host ---- */
-static MemoriesModCallback cb_menu, cb_input;
-static int h_subscribe(const MemoriesModHost *h, unsigned ev, int pr, MemoriesModCallback cb)
-{ (void)h; (void)pr; if (ev == MEMORIES_EVENT_MENU) cb_menu = cb; if (ev == MEMORIES_EVENT_INPUT) cb_input = cb; return 1; }
+static void *repl_chest, *repl_deck;
+static int h_hook(const MemoriesModHost *h, void *fn, void *rep, void **orig)
+{
+    (void)h;
+    *orig = fn;
+    if (fn == (void *)BuildDeck_UpdateChestPaneInput) repl_chest = rep;
+    if (fn == (void *)BuildDeck_UpdateDeckPaneInput) repl_deck = rep;
+    return 1;
+}
 static uint64_t h_now(const MemoriesModHost *h)
 { LARGE_INTEGER f, c; (void)h; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c); return (uint64_t)(c.QuadPart * 1000000.0 / f.QuadPart); }
-static int opt_variant;
+static int variant;
 static int h_setting(const MemoriesModHost *h, const char *k, int fb)
 {
     (void)h;
-    if (!strcmp(k, "seconds")) return 3;
-    if (opt_variant && !strcmp(k, "materials")) return 0;
-    if (opt_variant && !strcmp(k, "equips")) return 0;
-    if (opt_variant && !strcmp(k, "keep_spells")) return 3;
+    if (!strcmp(k, "seconds")) return 4;
+    if (variant && !strcmp(k, "materials")) return 0;
+    if (variant && !strcmp(k, "field")) return 0;
+    if (variant && !strcmp(k, "equips")) return 0;
+    if (variant && !strcmp(k, "keep_spells")) return 3;
     return fb;
 }
-static long h_limit(const MemoriesModHost *h, const char *n) { (void)h; return !strcmp(n, "chest") ? 250 : -1; }
-static FILE *h_data(const MemoriesModHost *h, const char *rel, const char *mode) { (void)h; (void)rel; return fopen("harness-backup.bin", mode); }
-static const char *h_item(const MemoriesModHost *h, int i) { (void)h; return i == 11 ? "best-deck:best" : i == 12 ? "best-deck:undo" : NULL; }
+static long h_limit(const MemoriesModHost *h, const char *n) { (void)h; (void)n; return -1; }
 static void h_log(const MemoriesModHost *h, const char *f, ...) { va_list ap; (void)h; va_start(ap, f); vprintf(f, ap); va_end(ap); putchar('\n'); }
 static int h_log_on(const MemoriesModHost *h) { (void)h; return 1; }
 
@@ -58,74 +177,97 @@ static int totals[NCARDS + 1];
 static void count_all(int *out)
 {
     int i;
-    for (i = 1; i <= NCARDS; i++) out[i] = chest[i];
-    for (i = 0; i < 40; i++) if (gDuel_awPlayerDeck[i]) out[gDuel_awPlayerDeck[i]]++;
+    for (i = 1; i <= NCARDS; i++) out[i] = ws.chest_card_quantities[i];
+    for (i = 0; i < DECK_SIZE; i++) if (ws.lists[1].entries[i].flags) out[ws.lists[1].entries[i].id]++;
 }
 static int check(const char *when)
 {
     int now[NCARDS + 1], i, per[NCARDS + 1] = {0}, ok = 1, n = 0;
     count_all(now);
-    for (i = 1; i <= NCARDS; i++) if (now[i] != totals[i]) { printf("  [%s] card %d total %d != %d\n", when, i, now[i], totals[i]); ok = 0; }
-    for (i = 0; i < 40; i++) if (gDuel_awPlayerDeck[i]) { n++; if (++per[gDuel_awPlayerDeck[i]] > (Cards_ExodiaPiece(gDuel_awPlayerDeck[i]) ? 1 : 3)) ok = 0; }
+    for (i = 1; i <= NCARDS; i++) if (now[i] != totals[i]) { if (ok) printf("  card %d total %d != %d\n", i, now[i], totals[i]); ok = 0; }
+    for (i = 0; i < DECK_SIZE; i++)
+        if (ws.lists[1].entries[i].flags) {
+            int id = ws.lists[1].entries[i].id;
+            n++;
+            if (++per[id] > (Cards_ExodiaPiece(id) ? 1 : 3)) ok = 0;
+        }
     if (n != 40) ok = 0;
     printf("[%s] %s (deck %d cards)\n", when, ok ? "OK" : "FAIL", n);
     return ok;
 }
-static void run_until_idle(void)
+static void press(unsigned held, unsigned pressed, int deck_pane)
 {
-    int guard = 0;
-    while (state == ST_RUN && guard++ < 100000) frame();
-    for (int i = 0; i < n_lines; i++) printf("  | %s\n", lines[i]);
-    state = ST_IDLE; swallow = 0; say_clear();
+    gInput_wPad1Held = (unsigned short)held;
+    gInput_wPad1Pressed = (unsigned short)pressed;
+    ((void (*)(BuildDeckTransitionState *))(deck_pane ? repl_deck : repl_chest))(&ws);
+    gInput_wPad1Held = gInput_wPad1Pressed = 0;
+}
+static void run_job(void)
+{
+    int guard = 0, i;
+    press(PAD_L2 | PAD_R2, PAD_R2, 0);
+    while (state == ST_RUN && guard++ < 1000000) { frame(); press(0, 0, 0); }
+    for (i = 0; i < n_lines; i++) printf("  | %s\n", lines[i]);
+    Sleep(350); /* the panel ignores presses for its first 0.3 s */
 }
 
 int main(void)
 {
     static MemoriesModHost h;
     MemoriesMod m = {0};
-    MemoriesModEvent e;
-    unsigned short before[40];
-    int i, ok = 1;
+    unsigned short before[DECK], after[DECK];
+    int i, ok = 1, s = 0;
     srand(12345);
     for (i = 1; i <= NCARDS; i++) {
         int r = rand() % 100, type = r < 80 ? rand() % 20 : r < 86 ? 23 : 20 + rand() % 3;
         int atk = type < 20 ? (rand() % 250) : 0;   /* x10: 0-2490 */
         if (i >= 500 && i < 700 && type < 20) atk = 200 + rand() % 150; /* fusion results stronger */
         gDuel_adwCardStats[i - 1] = (int)((unsigned)type << 26 | (unsigned)(atk / 2) << 9 | (unsigned)atk);
-        chest[i] = (i < 500 && rand() % 3 == 0) ? (unsigned char)(1 + rand() % 3) : 0;
+        ws.chest_card_quantities[i] = (i < 500 && rand() % 3 == 0) ? (u8)(1 + rand() % 3) : 0;
     }
-    gDuel_adwCardStats[657 - 1] = 23 << 26; chest[657] = 2;
-    { int s = 0; for (i = 1; i <= NCARDS && s < 40; i++) { int c = 0; while (chest[i] && s < 40 && c < (Cards_ExodiaPiece(i) ? 1 : 3)) { gDuel_awPlayerDeck[s++] = (unsigned short)i; chest[i]--; c++; } } }
+    gDuel_adwCardStats[657 - 1] = 23 << 26; ws.chest_card_quantities[657] = 2;
+    for (i = 1; i <= NCARDS && s < 40; i++) {
+        int c = 0;
+        while (ws.chest_card_quantities[i] && s < 40 && c < (Cards_ExodiaPiece(i) ? 1 : 3)) {
+            ws.lists[1].entries[s].flags = 1; ws.lists[1].entries[s++].id = (u16)i;
+            ws.chest_card_quantities[i]--; c++;
+        }
+    }
+    func_8003201C(&ws);
     count_all(totals);
-    memcpy(before, gDuel_awPlayerDeck, sizeof before);
-    remove("harness-backup.bin");
+    ws_deck(&ws, before);
 
     h.api = 12; h.id = "best-deck";
-    h.subscribe = h_subscribe; h.now_us = h_now; h.setting = h_setting; h.limit = h_limit;
-    h.open_data = h_data; h.menu_item = h_item; h.log = h_log; h.log_enabled = h_log_on;
-    if (!MemoriesModInit(&h, &m) || !cb_menu || !cb_input) { puts("init FAIL"); return 1; }
+    h.hook = h_hook; h.now_us = h_now; h.setting = h_setting; h.limit = h_limit; h.log = h_log; h.log_enabled = h_log_on;
+    if (!MemoriesModInit(&h, &m) || !repl_chest || !repl_deck) { puts("init FAIL"); return 1; }
 
-    memset(&e, 0, sizeof e); e.type = MEMORIES_EVENT_MENU; e.a = 11; e.result = -1;
-    cb_menu(&e);
-    printf("menu handled=%d result=%d\n", e.handled, e.result);
-    run_until_idle();
-    ok &= check("after BEST DECK");
-    ok &= memcmp(before, gDuel_awPlayerDeck, sizeof before) != 0;
+    start_job(&ws);              /* sets up the pool and a deck; check the turn scoring before searching */
+    ok &= cross_check(30000);
+    applied(0);
 
-    memset(&e, 0, sizeof e); e.type = MEMORIES_EVENT_MENU; e.a = 12; e.result = -1;
-    cb_menu(&e);
-    for (i = 0; i < n_lines; i++) printf("  | %s\n", lines[i]);
-    state = ST_IDLE; say_clear();
-    ok &= check("after UNDO");
-    if (memcmp(before, gDuel_awPlayerDeck, sizeof before)) { puts("UNDO did not restore the exact deck"); ok = 0; }
+    run_job();
+    press(0, PAD_CIRCLE, 0);     /* cancel: nothing may change */
+    ws_deck(&ws, after);
+    if (!same_cards(before, after) || state != ST_IDLE) { puts("[Circle] FAIL: deck changed or panel open"); ok = 0; }
+    else puts("[Circle cancels] OK");
 
-    /* settings variant: 2 materials, no equips, keep 3 spells */
-    opt_variant = 1;
-    memset(&e, 0, sizeof e); e.type = MEMORIES_EVENT_MENU; e.a = 11; e.result = -1;
-    cb_menu(&e);
-    run_until_idle();
-    ok &= check("variant BEST DECK");
-    remove("harness-backup.bin");
+    run_job();
+    press(0, PAD_CROSS, 1);      /* apply, from the deck pane this time */
+    ok &= check("after Cross");
+    ws_deck(&ws, after);
+    if (same_cards(before, after)) { puts("  deck did not change"); ok = 0; }
+    if (!undo_ok) { puts("  undo not offered"); ok = 0; }
+
+    press(PAD_L1 | PAD_R1, PAD_R1, 0);
+    ok &= check("after L1+R1 undo");
+    ws_deck(&ws, after);
+    if (!same_cards(before, after)) { puts("  undo did not restore the deck"); ok = 0; }
+
+    variant = 1;                 /* turn 1 only, 2-card chains, no equips, keep 3 spells */
+    run_job();
+    press(0, PAD_SQUARE, 0);
+    ok &= check("variant");
+
     puts(ok ? "ALL OK" : "SOME FAILED");
     return ok ? 0 : 1;
 }
