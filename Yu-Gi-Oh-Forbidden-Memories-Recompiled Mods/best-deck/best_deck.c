@@ -59,6 +59,7 @@ void FusionHelper_GetViewport(int *x, int *y, int *w, int *h);
 #define PAD_R2 0x2
 #define PAD_L1 0x4
 #define PAD_R1 0x8
+#define PAD_TRIANGLE 0x10
 #define PAD_CIRCLE 0x20
 #define PAD_CROSS 0x40
 #define PAD_SQUARE 0x80
@@ -311,7 +312,14 @@ static unsigned colors[LINES];
 static int n_lines;
 static unsigned view_version;
 
-static void say_clear(void) { n_lines = 0; view_version++; }
+/* Page 2 of the result panel (Triangle): what leaves and what joins the
+ * deck, two columns; row 0 is the title, row 1 the column heads. */
+#define DIFF_ROWS 28
+static char diff_a[DIFF_ROWS][80], diff_b[DIFF_ROWS][80];
+static unsigned diff_ca[DIFF_ROWS], diff_cb[DIFF_ROWS];
+static int n_diff, page;
+
+static void say_clear(void) { n_lines = 0; n_diff = 0; page = 0; view_version++; }
 static void say(unsigned rgb, const char *fmt, ...)
 {
     va_list ap;
@@ -650,16 +658,120 @@ static void step(double temperature)
     deck[s] = (short)old;
 }
 
-typedef struct { int id, count; } Tally;
+/* ---- what changes between two decks ---- */
+typedef struct { int id, n; } Change;
+static int strength(int id) { return is_monster(id) ? attack_of(id) : -1 - type_of(id); }
+static int change_order(const void *a, const void *b)
+{
+    const Change *x = a, *y = b;
+    int sx = strength(x->id), sy = strength(y->id);
+    return sx != sy ? sy - sx : x->id - y->id;
+}
+
+/* Card by card, what `from` has more of (removed) and `to` has more of
+ * (added), strongest first; returns the cards each side moves. */
+static void deck_changes(const unsigned short *from, const unsigned short *to,
+                         Change *removed, int *n_removed, int *cards_removed,
+                         Change *added, int *n_added, int *cards_added)
+{
+    int i, j, seen_n = 0;
+    unsigned short seen[2 * DECK];
+    *n_removed = *n_added = *cards_removed = *cards_added = 0;
+    for (i = 0; i < 2 * DECK; i++) {
+        int id = i < DECK ? from[i] : to[i - DECK], a = 0, b = 0;
+        if (!id) continue;
+        for (j = 0; j < seen_n && seen[j] != id; j++) {}
+        if (j < seen_n) continue;
+        seen[seen_n++] = (unsigned short)id;
+        for (j = 0; j < DECK; j++) { a += from[j] == id; b += to[j] == id; }
+        if (a > b) { removed[*n_removed].id = id; removed[(*n_removed)++].n = a - b; *cards_removed += a - b; }
+        if (b > a) { added[*n_added].id = id; added[(*n_added)++].n = b - a; *cards_added += b - a; }
+    }
+    qsort(removed, (size_t)*n_removed, sizeof *removed, change_order);
+    qsort(added, (size_t)*n_added, sizeof *added, change_order);
+}
+
+static void change_text(char *out, size_t size, const Change *c, const char *sign)
+{
+    char name[40];
+    card_name(c->id, name, 28);
+    if (is_monster(c->id)) snprintf(out, size, "%s%dx %s  %d", sign, c->n, name, attack_of(c->id));
+    else snprintf(out, size, "%s%dx %s  (phep/bay)", sign, c->n, name);
+}
+
+#define FOOTER_1 "X: ap dung    O: huy    /\\ (tam giac): xem la thay doi"
+#define FOOTER_2 "/\\ (tam giac): ve trang ket qua    X: ap dung    O: huy"
+
+/* Page 2: snapshot -> proposal. */
+static void build_diff(void)
+{
+    Change rem[DECK], add[DECK];
+    int nr, na, cr, ca, i, rows, room = DIFF_ROWS - 3;
+    deck_changes(snapshot, proposal, rem, &nr, &cr, add, &na, &ca);
+    n_diff = 0;
+    snprintf(diff_a[n_diff], sizeof diff_a[0], "Thay doi so voi bo hien tai: bo ra %d la, them vao %d la", cr, ca);
+    diff_b[n_diff][0] = 0; diff_ca[n_diff] = 0xf0c060; diff_cb[n_diff++] = 0;
+    snprintf(diff_a[n_diff], sizeof diff_a[0], "BO RA (%d)", cr);
+    snprintf(diff_b[n_diff], sizeof diff_b[0], "THEM VAO (%d)", ca);
+    diff_ca[n_diff] = 0xe8867c; diff_cb[n_diff++] = 0x8fd6a0;
+    rows = nr > na ? nr : na;
+    for (i = 0; i < rows && i < room; i++) {
+        diff_a[n_diff][0] = diff_b[n_diff][0] = 0;
+        if (i == room - 1 && rows > room) {
+            snprintf(diff_a[n_diff], sizeof diff_a[0], "... va %d loai nua (xem last-change.txt)", rows - i);
+        } else {
+            if (i < nr) change_text(diff_a[n_diff], sizeof diff_a[0], &rem[i], "- ");
+            if (i < na) change_text(diff_b[n_diff], sizeof diff_b[0], &add[i], "+ ");
+        }
+        diff_ca[n_diff] = 0xe0b0a8; diff_cb[n_diff++] = 0xb8e0c0;
+    }
+    snprintf(diff_a[n_diff], sizeof diff_a[0], FOOTER_2);
+    diff_b[n_diff][0] = 0; diff_ca[n_diff] = 0x8fd6a0; diff_cb[n_diff++] = 0;
+}
+
+/* The mod SDK's stdio has fwrite but no fprintf. */
+static void put(FILE *f, const char *fmt, ...)
+{
+    char buf[256];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    fwrite(buf, 1, strlen(buf), f);
+}
+
+/* mod-data/best-deck/last-change.txt: the change and both decks in full. */
+static void write_change_log(const unsigned short *from, const unsigned short *to)
+{
+    static const unsigned short none[DECK];
+    Change rem[DECK], add[DECK];
+    int nr, na, cr, ca, i, side;
+    char text[96];
+    FILE *f = host->open_data(host, "last-change.txt", "w");
+    if (!f) return;
+    deck_changes(from, to, rem, &nr, &cr, add, &na, &ca);
+    put(f, "BEST DECK - lan ap dung gan nhat\n\nBo ra %d la:\n", cr);
+    for (i = 0; i < nr; i++) { change_text(text, sizeof text, &rem[i], "  - "); put(f, "%s\n", text); }
+    put(f, "\nThem vao %d la:\n", ca);
+    for (i = 0; i < na; i++) { change_text(text, sizeof text, &add[i], "  + "); put(f, "%s\n", text); }
+    for (side = 0; side < 2; side++) {
+        deck_changes(none, side ? to : from, rem, &nr, &cr, add, &na, &ca);
+        put(f, "\n%s (%d la):\n", side ? "Bo moi" : "Bo cu", ca);
+        for (i = 0; i < na; i++) { change_text(text, sizeof text, &add[i], "  "); put(f, "%s\n", text); }
+    }
+    fclose(f);
+}
+
+typedef struct { int id, count; long sum; } Tally; /* sum: the ATK it reached on the field, equips included */
 static int by_count(const void *a, const void *b) { return ((const Tally *)b)->count - ((const Tally *)a)->count; }
 
-static void tally_add(Tally *tally, int *n_tally, int id)
+static void tally_add(Tally *tally, int *n_tally, int id, int value)
 {
     int k;
     if (!id) return;
     for (k = 0; k < *n_tally && tally[k].id != id; k++) {}
-    if (k < *n_tally) tally[k].count++;
-    else if (*n_tally < 64) { tally[*n_tally].id = id; tally[(*n_tally)++].count = 1; }
+    if (k < *n_tally) { tally[k].count++; tally[k].sum += value; }
+    else if (*n_tally < 64) { tally[*n_tally].id = id; tally[*n_tally].sum = value; tally[(*n_tally)++].count = 1; }
 }
 
 static void finish(void)
@@ -678,9 +790,9 @@ static void finish(void)
         t = eval_sample(smp);
         sum_new += t.score; t1_new += t.t1; t2_new += t.t2;
         good_new += t.t1 >= GOOD_ATK;
-        tally_add(tally, &n_tally, t.id1);
+        tally_add(tally, &n_tally, t.id1, t.t1);
         plays++;
-        if (opt_field) { tally_add(tally, &n_tally, t.id2); plays++; }
+        if (opt_field) { tally_add(tally, &n_tally, t.id2, t.t2); plays++; }
         memcpy(deck, deck_old, sizeof deck);
         t = eval_sample(smp);
         sum_old += t.score; t1_old += t.t1; t2_old += t.t2;
@@ -714,13 +826,21 @@ static void finish(void)
     say(0xc4ccd2, "  Luot 1 dat >= %d ATK:  %d%%  ->  %d%%", GOOD_ATK,
         good_old * 100 / FINAL_HANDS, good_new * 100 / FINAL_HANDS);
     qsort(tally, (size_t)n_tally, sizeof *tally, by_count);
-    say(0xf0c060, "Chu luc hay ra nhat:");
+    say(0xf0c060, "Quai hay dung tren san nhat (ATK goc -> ATK dat TB, kem equip):");
     for (k = 0; k < n_tally && k < 5; k++) {
         char name[40];
         card_name(tally[k].id, name, 30);
-        say(0xc4ccd2, "  %-30s %4d ATK  %2d%%", name, attack_of(tally[k].id), tally[k].count * 100 / plays);
+        say(0xc4ccd2, "  %-30s %4d -> %4d   %2d%%", name, attack_of(tally[k].id),
+            (int)(tally[k].sum / tally[k].count), tally[k].count * 100 / plays);
     }
-    say(0x8fd6a0, "X: ap dung bo bai nay      O: huy");
+    {
+        Change rem[DECK], add[DECK];
+        int nr, na, cr, ca;
+        deck_changes(snapshot, proposal, rem, &nr, &cr, add, &na, &ca);
+        say(0xf2f6f8, "Thay doi: bo ra %d la, them vao %d la", cr, ca);
+    }
+    say(0x8fd6a0, FOOTER_1);
+    build_diff();
     free_job();
     show();
 }
@@ -741,6 +861,7 @@ static void confirm(BuildDeckTransitionState *w)
         fail("Khong ap dung duoc bo bai moi:", err);
         return;
     }
+    write_change_log(snapshot, proposal);
     memcpy(undo_deck, snapshot, sizeof undo_deck);
     ws_deck(w, undo_applied);
     undo_ok = 1;
@@ -769,6 +890,7 @@ static int pane_input(BuildDeckTransitionState *w)
         if (now - t_shown > 300000) {
             if (pressed & (PAD_CROSS | PAD_SQUARE)) confirm(w);
             else if (pressed & PAD_CIRCLE) close_panel();
+            else if ((pressed & PAD_TRIANGLE) && n_diff) { page = !page; view_version++; }
         }
         return 1;
     }
@@ -823,30 +945,53 @@ static void frame(void)
 
 static int in_build_deck(void) { return seen_us && host->now_us(host) - seen_us < 200000; }
 
+/* A box of rows in the middle of the window; a row with a second column
+ * (page 2) has it lined up after the widest first column. */
+static void panel_rows(int width, int height, int scale, int n, char (*a)[80], const unsigned *ca,
+                       char (*b)[80], const unsigned *cb)
+{
+    (void)0;
+    {
+        int i, pad, line, w_a = 0, w_b = 0, w_wide = 0, gap, box_w, box_h, x, y, rule;
+        for (i = 0; i < n; i++) {
+            int wa = host->text_width(host, a[i], scale), wb = b && b[i][0] ? host->text_width(host, b[i], scale) : 0;
+            if (b && b[i][0]) { if (wa > w_a) w_a = wa; if (wb > w_b) w_b = wb; }
+            else if (wa > w_wide) w_wide = wa;
+        }
+        pad = 10 * scale;
+        gap = 24 * scale;
+        line = 18 * scale;
+        if (n * line + 2 * pad > height) line = (height - 2 * pad) / (n ? n : 1);
+        rule = scale;
+        box_w = w_a + (w_b ? gap + w_b : 0);
+        if (w_wide > box_w) box_w = w_wide;
+        box_w += 2 * pad;
+        box_h = n * line + 2 * pad;
+        if (box_w > width) box_w = width;
+        x = (width - box_w) / 2;
+        y = (height - box_h) / 2;
+        if (x < 0) x = 0;
+        if (y < 0) y = 0;
+        host->fill(host, x, y, box_w, box_h, 0x0b0f18, 230);
+        host->fill(host, x, y, box_w, rule, 0xc8a040, 255);
+        host->fill(host, x, y + box_h - rule, box_w, rule, 0xc8a040, 255);
+        host->fill(host, x, y, rule, box_h, 0xc8a040, 255);
+        host->fill(host, x + box_w - rule, y, rule, box_h, 0xc8a040, 255);
+        for (i = 0; i < n; i++) {
+            int cy = y + pad + i * line + line / 2;
+            host->draw_text(host, x + pad, cy, a[i], ca[i], scale);
+            if (b && b[i][0]) host->draw_text(host, x + pad + w_a + gap, cy, b[i], cb[i], scale);
+        }
+    }
+}
+
 static void panel(int width, int height, int scale)
 {
-    int i, pad, line, box_w = 0, box_h, x, y, rule;
-    for (i = 0; i < n_lines; i++) {
-        int w = host->text_width(host, lines[i], scale);
-        if (w > box_w) box_w = w;
-    }
-    pad = 10 * scale;
-    line = 18 * scale;
-    rule = scale;
-    box_w += 2 * pad;
-    box_h = n_lines * line + 2 * pad;
-    if (box_w > width) box_w = width;
-    x = (width - box_w) / 2;
-    y = (height - box_h) / 2;
-    if (x < 0) x = 0;
-    if (y < 0) y = 0;
-    host->fill(host, x, y, box_w, box_h, 0x0b0f18, 230);
-    host->fill(host, x, y, box_w, rule, 0xc8a040, 255);
-    host->fill(host, x, y + box_h - rule, box_w, rule, 0xc8a040, 255);
-    host->fill(host, x, y, rule, box_h, 0xc8a040, 255);
-    host->fill(host, x + box_w - rule, y, rule, box_h, 0xc8a040, 255);
-    for (i = 0; i < n_lines; i++)
-        host->draw_text(host, x + pad, y + pad + i * line + line / 2, lines[i], colors[i], scale);
+    static char rows[LINES][80];
+    int i;
+    if (page && n_diff) { panel_rows(width, height, scale, n_diff, diff_a, diff_ca, diff_b, diff_cb); return; }
+    for (i = 0; i < n_lines; i++) snprintf(rows[i], sizeof rows[i], "%s", lines[i]);
+    panel_rows(width, height, scale, n_lines, rows, colors, NULL, NULL);
 }
 
 static void overlay(void)

@@ -172,6 +172,7 @@ static int h_setting(const MemoriesModHost *h, const char *k, int fb)
 static long h_limit(const MemoriesModHost *h, const char *n) { (void)h; (void)n; return -1; }
 static void h_log(const MemoriesModHost *h, const char *f, ...) { va_list ap; (void)h; va_start(ap, f); vprintf(f, ap); va_end(ap); putchar('\n'); }
 static int h_log_on(const MemoriesModHost *h) { (void)h; return 1; }
+static FILE *h_data(const MemoriesModHost *h, const char *rel, const char *mode) { (void)h; return fopen(rel, mode); }
 
 static int totals[NCARDS + 1];
 static void count_all(int *out)
@@ -209,6 +210,13 @@ static void run_job(void)
     while (state == ST_RUN && guard++ < 1000000) { frame(); press(0, 0, 0); }
     for (i = 0; i < n_lines; i++) printf("  | %s\n", lines[i]);
     Sleep(350); /* the panel ignores presses for its first 0.3 s */
+    if (n_diff) {
+        press(0, PAD_TRIANGLE, 0);  /* page 2: what changes */
+        if (page != 1) puts("  [Triangle] FAIL: no page 2");
+        for (i = 0; i < n_diff; i++) printf("  2| %-58s %s\n", diff_a[i], diff_b[i]);
+        press(0, PAD_TRIANGLE, 0);
+        if (page != 0) puts("  [Triangle] FAIL: did not go back");
+    }
 }
 
 int main(void)
@@ -238,7 +246,7 @@ int main(void)
     ws_deck(&ws, before);
 
     h.api = 12; h.id = "best-deck";
-    h.hook = h_hook; h.now_us = h_now; h.setting = h_setting; h.limit = h_limit; h.log = h_log; h.log_enabled = h_log_on;
+    h.hook = h_hook; h.now_us = h_now; h.setting = h_setting; h.limit = h_limit; h.log = h_log; h.log_enabled = h_log_on; h.open_data = h_data;
     if (!MemoriesModInit(&h, &m) || !repl_chest || !repl_deck) { puts("init FAIL"); return 1; }
 
     start_job(&ws);              /* sets up the pool and a deck; check the turn scoring before searching */
@@ -257,6 +265,18 @@ int main(void)
     ws_deck(&ws, after);
     if (same_cards(before, after)) { puts("  deck did not change"); ok = 0; }
     if (!undo_ok) { puts("  undo not offered"); ok = 0; }
+    {
+        Change rem[DECK], add[DECK];
+        int nr, na, cr, ca, found = 0;
+        char line[128], want[64];
+        FILE *f = fopen("last-change.txt", "r");
+        deck_changes(before, after, rem, &nr, &cr, add, &na, &ca);
+        snprintf(want, sizeof want, "Them vao %d la:", ca);
+        while (f && fgets(line, sizeof line, f)) found |= strstr(line, want) != NULL;
+        if (f) fclose(f);
+        printf("[last-change.txt] %s (bo ra %d, them %d)\n", found ? "OK" : "FAIL", cr, ca);
+        ok &= found && cr == ca && cr > 0;
+    }
 
     press(PAD_L1 | PAD_R1, PAD_R1, 0);
     ok &= check("after L1+R1 undo");

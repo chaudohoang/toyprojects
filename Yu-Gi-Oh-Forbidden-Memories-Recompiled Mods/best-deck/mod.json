@@ -1,7 +1,7 @@
 {
     "id": "best-deck",
     "name": "Best Deck (bo bai fusion manh nhat)",
-    "version": "2.0",
+    "version": "2.1",
     "author": "Chau",
     "description": "In the Build Deck screen, press L2+R2 together: builds the 40-card deck, from the cards you own (chest + current deck), that puts the strongest monster on the field over two simulated turns -- fusion chains of up to 5 hand cards, onto the monster already on the field (6 cards at most, as the game allows), plus equip spells -- using the game's own fusion and equip rules (mods included). Shows the result; Cross applies it in the screen, Circle cancels. L1+R1 afterwards puts the old deck back.",
     "min_api": 4,

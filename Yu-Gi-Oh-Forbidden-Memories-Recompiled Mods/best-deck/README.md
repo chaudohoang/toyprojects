@@ -1,4 +1,4 @@
-# Best Deck — dựng bộ bài fusion mạnh nhất (v2.0)
+# Best Deck — dựng bộ bài fusion mạnh nhất (v2.1)
 
 Dùng ngay **trong màn Build Deck**, không thêm nút nào ra menu ngoài:
 
@@ -7,10 +7,18 @@ Dùng ngay **trong màn Build Deck**, không thêm nút nào ra menu ngoài:
 3. Bảng kết quả hiện ra:
    - Điểm (ATK mạnh nhất trên sân): cũ → mới, tách riêng **lượt 1** và **lượt 2**
    - % lượt 1 đạt ≥ 3000 ATK: cũ → mới
-   - 5 lá "chủ lực" hay ra nhất (thường là kết quả fusion)
+   - 5 quái hay đứng trên sân nhất, dạng **ATK gốc → ATK đạt trung bình** (đã gồm equip).
+     Một lá ATK gốc thấp (vd. Dragon Zombie 1600) có mặt ở đây là vì trong những lượt đó nó
+     là thứ tốt nhất đặt được — thường nhờ equip; nhìn ATK đạt TB là biết nó mạnh thật hay chỉ lấp chỗ
+   - Số lá bỏ ra / thêm vào
+   - **△ = trang 2 "Thay đổi"**: 2 cột BỎ RA / THÊM VÀO, từng lá kèm số bản và ATK — sau khi thắng
+     trận có bài mới, bấm lại L2+R2 rồi △ là thấy lá mới có được đưa vào không
    - **✕ = áp dụng** (bài đổi ngay trong màn), **○ = huỷ**
 4. Sau khi áp dụng, **L1+R1 = hoàn tác** về bộ cũ (khi bạn chưa sửa tay bộ bài).
 5. Thoát Build Deck như bình thường, rồi **SAVE** để lưu.
+
+Mỗi lần áp dụng, mod ghi lần thay đổi đó (bỏ ra, thêm vào, cả bộ cũ và bộ mới đủ 40 lá) vào
+`F:\Games\yfm-redecomp3\YFM Re-Decomp 3\mod-data\best-deck\last-change.txt` — mở bằng Notepad để xem lại.
 
 Nếu bộ đang dùng đã tốt nhất thì mod chỉ báo vậy, không đổi gì.
 

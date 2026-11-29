@@ -59,6 +59,12 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
     EQUIP card, which `Fusion_Step` then equips onto the next monster (33/30000 mismatches) — real tables never
     make spells, so the fake now only returns monsters → 0 mismatches incl. field monsters carrying +500/+1000.
   - Headless boot: "best-deck loaded its code" (Init only succeeds if both hooks took).
+  - First real run in the game (user screenshot): 2156 → 3303, turn 1 ≥3000 ATK 0% → 51%, Berserk Dragon top.
+- **best-deck v2.1: what changes, and honest "top monsters".** Result panel page 2 (Triangle): BO RA / THEM VAO
+  in two columns, card + copies + ATK, so after winning new cards a re-run shows whether they got in. Each Cross
+  writes `mod-data\best-deck\last-change.txt` (change + both full decks). The top list showed base ATK, so a
+  1600 Dragon Zombie at 3% looked wrong; it now shows base → mean ATK reached on the field (equips included).
+  Trap: the mod SDK's stdio has `fwrite` but no `fprintf` (implicit-declaration compile error) — small `put()` wrapper.
 
 - **New `phim-tool` (Python/Tkinter): episode links + downloader for phimvn2, tvhay/tvphim, motchill.**
   Built earlier in `E:\Github\phim-tool`, now at `DevWorkspace\python\phim-tool` (Python is its main stack).
