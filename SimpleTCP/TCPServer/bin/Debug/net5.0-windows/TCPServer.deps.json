@@ -18,7 +18,8 @@
         "runtime": {
           "lib/net5.0/SuperSimpleTcp.dll": {
             "assemblyVersion": "2.6.0.5",
-            "fileVersion": "2.6.0.5"
+            "fileVersion": "2.6.0.5",
+            "localPath": "SuperSimpleTcp.dll"
           }
         }
       }

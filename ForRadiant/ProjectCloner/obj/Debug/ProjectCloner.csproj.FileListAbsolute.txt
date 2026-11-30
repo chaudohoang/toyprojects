@@ -18,3 +18,6 @@ E:\Github\toyprojects\ForRadiant\ProjectCloner\obj\Debug\ProjectCloner.csproj.Ge
 E:\Github\toyprojects\ForRadiant\ProjectCloner\obj\Debug\ProjectCloner.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\ProjectCloner\obj\Debug\ProjectCloner.exe
 E:\Github\toyprojects\ForRadiant\ProjectCloner\obj\Debug\ProjectCloner.pdb
+E:\Github\toyprojects\ForRadiant\ProjectCloner\bin\Debug\ProjectCloner.exe.config
+E:\Github\toyprojects\ForRadiant\ProjectCloner\bin\Debug\ProjectCloner.exe
+E:\Github\toyprojects\ForRadiant\ProjectCloner\bin\Debug\ProjectCloner.pdb

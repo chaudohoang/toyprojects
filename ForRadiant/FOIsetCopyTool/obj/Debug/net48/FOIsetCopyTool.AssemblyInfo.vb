@@ -16,7 +16,7 @@ Imports System.Reflection
 <Assembly: System.Reflection.AssemblyCompanyAttribute("FOIsetCopyTool"),  _
  Assembly: System.Reflection.AssemblyConfigurationAttribute("Debug"),  _
  Assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0"),  _
- Assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aae83c9a3e45315173532500b759cdad6c7b90c4"),  _
+ Assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b2ba7fdcbd67806e681ec8ec37c5130eaf344beb"),  _
  Assembly: System.Reflection.AssemblyProductAttribute("FOIsetCopyTool"),  _
  Assembly: System.Reflection.AssemblyTitleAttribute("FOIsetCopyTool"),  _
  Assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")> 

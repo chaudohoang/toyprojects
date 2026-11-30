@@ -30,3 +30,9 @@ E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\_verify\viewer-profile.vn
 E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\_verify\RemoteToolsTabbed.exe.config
 E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\_verify\RemoteToolsTabbed.exe
 E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\_verify\RemoteToolsTabbed.pdb
+E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\Release\All.csv
+E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\Release\tvnviewer.exe
+E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\Release\viewer-profile.vnc
+E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\Release\RemoteToolsTabbed.exe.config
+E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\Release\RemoteToolsTabbed.exe
+E:\Github\toyprojects\ForRadiant\RemoteToolsTabbed\bin\Release\RemoteToolsTabbed.pdb

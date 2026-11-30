@@ -4,3 +4,9 @@ E:\Github\toyprojects\SeqxcEditor\obj\Release\SeqxcEditor.csproj.AssemblyReferen
 E:\Github\toyprojects\SeqxcEditor\obj\Release\SeqxcEditor.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\SeqxcEditor\obj\Release\SeqxcEditor.exe
 E:\Github\toyprojects\SeqxcEditor\obj\Release\SeqxcEditor.pdb
+E:\Github\toyprojects\ForRadiant\SeqxcEditor\bin\Release\SeqxcEditor.exe
+E:\Github\toyprojects\ForRadiant\SeqxcEditor\bin\Release\SeqxcEditor.pdb
+E:\Github\toyprojects\ForRadiant\SeqxcEditor\obj\Release\SeqxcEditor.csproj.AssemblyReference.cache
+E:\Github\toyprojects\ForRadiant\SeqxcEditor\obj\Release\SeqxcEditor.csproj.CoreCompileInputs.cache
+E:\Github\toyprojects\ForRadiant\SeqxcEditor\obj\Release\SeqxcEditor.exe
+E:\Github\toyprojects\ForRadiant\SeqxcEditor\obj\Release\SeqxcEditor.pdb

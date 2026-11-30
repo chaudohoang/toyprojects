@@ -22,3 +22,6 @@ E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\obj\Debug\RemoveFFSPOT.
 E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\obj\Debug\RemoveFFSPOT.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\obj\Debug\RemoveFFSPOT.exe
 E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\obj\Debug\RemoveFFSPOT.pdb
+E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\bin\Debug\RemoveFFSPOT.exe.config
+E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\bin\Debug\RemoveFFSPOT.exe
+E:\Github\toyprojects\ForRadiant\QuickTools\RemoveFFSPOT\bin\Debug\RemoveFFSPOT.pdb

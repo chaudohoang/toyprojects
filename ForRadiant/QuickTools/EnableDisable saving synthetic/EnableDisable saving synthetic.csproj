@@ -18,7 +18,7 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\..\bin\Debug\QuickTools\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -50,4 +50,11 @@
     <None Include="App.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- Copies the app into its bundle folder (was a shared OutputPath before). -->
+  <Target Name="CopyToBundle" AfterTargets="Build">
+    <ItemGroup>
+      <_BundleFiles Include="$(TargetDir)*.*" Exclude="$(TargetDir)*.pdb;$(TargetDir)*.xml;$(TargetDir)*.config" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_BundleFiles)" DestinationFolder="$(ProjectDir)..\bin\$(Configuration)\" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

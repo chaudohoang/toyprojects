@@ -18,7 +18,7 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\bin\Debug\RemoteTools\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -89,11 +89,11 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>@echo OFF
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.pdb
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.xml
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.config
-copy /Y $(SolutionDir)\$(ProjectName)\All.csv $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\All.csv
-copy /Y $(SolutionDir)\$(ProjectName)\tvnviewer.exe $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\tvnviewer.exe</PostBuildEvent>
+del "$(TargetDir)*.pdb"
+del "$(TargetDir)*.xml"
+del "$(TargetDir)*.config"
+copy /Y "$(ProjectDir)All.csv" "$(TargetDir)All.csv"
+copy /Y "$(ProjectDir)tvnviewer.exe" "$(TargetDir)tvnviewer.exe"</PostBuildEvent>
   </PropertyGroup>
   <ProjectExtensions>
     <VisualStudio>

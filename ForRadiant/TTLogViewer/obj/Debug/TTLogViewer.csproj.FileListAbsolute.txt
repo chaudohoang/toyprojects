@@ -24,3 +24,6 @@ E:\Github\toyprojects\ForRadiant\TTLogViewer\obj\Debug\TTLogViewer.csproj.Genera
 E:\Github\toyprojects\ForRadiant\TTLogViewer\obj\Debug\TTLogViewer.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\TTLogViewer\obj\Debug\TTLogViewer.exe
 E:\Github\toyprojects\ForRadiant\TTLogViewer\obj\Debug\TTLogViewer.pdb
+E:\Github\toyprojects\ForRadiant\TTLogViewer\bin\Debug\TTLogViewer.exe.config
+E:\Github\toyprojects\ForRadiant\TTLogViewer\bin\Debug\TTLogViewer.exe
+E:\Github\toyprojects\ForRadiant\TTLogViewer\bin\Debug\TTLogViewer.pdb

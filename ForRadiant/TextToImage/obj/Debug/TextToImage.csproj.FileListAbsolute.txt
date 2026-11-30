@@ -31,3 +31,6 @@ E:\Github\toyprojects\ForRadiant\TextToImage\obj\Debug\TextToImage.csproj.Genera
 E:\Github\toyprojects\ForRadiant\TextToImage\obj\Debug\TextToImage.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\TextToImage\obj\Debug\TextToImage.exe
 E:\Github\toyprojects\ForRadiant\TextToImage\obj\Debug\TextToImage.pdb
+E:\Github\toyprojects\ForRadiant\TextToImage\bin\Debug\TextToImage.exe.config
+E:\Github\toyprojects\ForRadiant\TextToImage\bin\Debug\TextToImage.exe
+E:\Github\toyprojects\ForRadiant\TextToImage\bin\Debug\TextToImage.pdb

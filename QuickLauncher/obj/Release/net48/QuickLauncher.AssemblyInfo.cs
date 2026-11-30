@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Quick Launcher")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("2.4.4.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.4.4+20261130144933")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.4.4+20261130223239")]
 [assembly: System.Reflection.AssemblyProductAttribute("Quick Launcher")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Quick Launcher")]
 [assembly: System.Reflection.AssemblyVersionAttribute("2.4.4.0")]

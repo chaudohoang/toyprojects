@@ -18,3 +18,5 @@ E:\Github\toyprojects\RomHunter\obj\Debug\net10.0-windows\refint\RomHunter.dll
 E:\Github\toyprojects\RomHunter\obj\Debug\net10.0-windows\RomHunter.pdb
 E:\Github\toyprojects\RomHunter\obj\Debug\net10.0-windows\RomHunter.genruntimeconfig.cache
 E:\Github\toyprojects\RomHunter\obj\Debug\net10.0-windows\ref\RomHunter.dll
+E:\Github\toyprojects\RomHunter\bin\Debug\net10.0-windows\RomHunter.runtimeconfig.dev.json
+E:\Github\toyprojects\RomHunter\obj\Debug\net10.0-windows\RomHunter.csproj.Up2Date

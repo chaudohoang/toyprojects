@@ -8,3 +8,13 @@ D:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.csproj.GenerateResource.
 D:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.csproj.CoreCompileInputs.cache
 D:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.exe
 D:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.pdb
+E:\Github\toyprojects\AnyDeskBook\bin\Debug\AnyDeskBook.exe.config
+E:\Github\toyprojects\AnyDeskBook\bin\Debug\AnyDeskBook.exe
+E:\Github\toyprojects\AnyDeskBook\bin\Debug\AnyDeskBook.pdb
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.csproj.AssemblyReference.cache
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.Form1.resources
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.Properties.Resources.resources
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.csproj.GenerateResource.cache
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.csproj.CoreCompileInputs.cache
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.exe
+E:\Github\toyprojects\AnyDeskBook\obj\Debug\AnyDeskBook.pdb

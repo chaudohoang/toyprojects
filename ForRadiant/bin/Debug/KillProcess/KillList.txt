@@ -1,4 +1,0 @@
-ezae
-magnify
-truetest
-truetestwatcher

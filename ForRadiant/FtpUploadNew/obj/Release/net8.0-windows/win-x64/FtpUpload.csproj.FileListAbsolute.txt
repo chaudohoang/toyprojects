@@ -235,7 +235,6 @@ E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\hostfxr.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\hostpolicy.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\mscordaccore.dll
-E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\mscordaccore_amd64_amd64_8.0.3026.36720.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\mscordbi.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\mscorrc.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\msquic.dll
@@ -951,3 +950,4 @@ E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\_verify\zh-Hant\UIAutomationPr
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\_verify\zh-Hant\UIAutomationTypes.resources.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\_verify\zh-Hant\WindowsBase.resources.dll
 E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\_verify\zh-Hant\WindowsFormsIntegration.resources.dll
+E:\Github\toyprojects\ForRadiant\FtpUploadNew\bin\Release\net8.0-windows\win-x64\mscordaccore_amd64_amd64_8.0.3426.52217.dll

@@ -18,7 +18,7 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\bin\Debug\TemplateApp\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -90,8 +90,8 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>rem @echo OFF
-rem del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.pdb
-rem del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.xml
-rem del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.config</PostBuildEvent>
+rem del "$(TargetDir)*.pdb"
+rem del "$(TargetDir)*.xml"
+rem del "$(TargetDir)*.config"</PostBuildEvent>
   </PropertyGroup>
 </Project>

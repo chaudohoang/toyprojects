@@ -18,7 +18,7 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\bin\Debug\TCPClientServer\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -93,8 +93,15 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>@echo OFF
-del $(SolutionDir)\bin\$(ConfigurationName)\TCPClientServer\*.pdb
-del $(SolutionDir)\bin\$(ConfigurationName)\TCPClientServer\*.xml
-del $(SolutionDir)\bin\$(ConfigurationName)\TCPClientServer\*.config</PostBuildEvent>
+del "$(TargetDir)*.pdb"
+del "$(TargetDir)*.xml"
+del "$(TargetDir)*.config"</PostBuildEvent>
   </PropertyGroup>
+  <!-- Copies the app into its bundle folder (was a shared OutputPath before). -->
+  <Target Name="CopyToBundle" AfterTargets="Build">
+    <ItemGroup>
+      <_BundleFiles Include="$(TargetDir)*.*" Exclude="$(TargetDir)*.pdb;$(TargetDir)*.xml;$(TargetDir)*.config" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_BundleFiles)" DestinationFolder="$(ProjectDir)..\TCPClientServer\bin\$(Configuration)\" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

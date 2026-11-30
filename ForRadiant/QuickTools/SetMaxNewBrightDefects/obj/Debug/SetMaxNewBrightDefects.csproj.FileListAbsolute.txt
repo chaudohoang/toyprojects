@@ -15,3 +15,6 @@ E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\obj\Debug\Set
 E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\obj\Debug\SetMaxNewBrightDefects.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\obj\Debug\SetMaxNewBrightDefects.exe
 E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\obj\Debug\SetMaxNewBrightDefects.pdb
+E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\bin\Debug\SetMaxNewBrightDefects.exe.config
+E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\bin\Debug\SetMaxNewBrightDefects.exe
+E:\Github\toyprojects\ForRadiant\QuickTools\SetMaxNewBrightDefects\bin\Debug\SetMaxNewBrightDefects.pdb

@@ -21,3 +21,6 @@ E:\Github\toyprojects\ForRadiant\CopySequenceStep\obj\Debug\CopySequenceStep.csp
 E:\Github\toyprojects\ForRadiant\CopySequenceStep\obj\Debug\CopySequenceStep.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\CopySequenceStep\obj\Debug\CopySequenceStep.exe
 E:\Github\toyprojects\ForRadiant\CopySequenceStep\obj\Debug\CopySequenceStep.pdb
+E:\Github\toyprojects\ForRadiant\CopySequenceStep\bin\Debug\CopySequenceStep.exe.config
+E:\Github\toyprojects\ForRadiant\CopySequenceStep\bin\Debug\CopySequenceStep.exe
+E:\Github\toyprojects\ForRadiant\CopySequenceStep\bin\Debug\CopySequenceStep.pdb

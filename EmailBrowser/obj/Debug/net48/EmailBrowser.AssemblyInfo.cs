@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EmailBrowser")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+29be7df61e4ba6e7edf5652f7c53b23bac05a3f2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b2ba7fdcbd67806e681ec8ec37c5130eaf344beb")]
 [assembly: System.Reflection.AssemblyProductAttribute("EmailBrowser")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EmailBrowser")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

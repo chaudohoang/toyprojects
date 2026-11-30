@@ -41,3 +41,6 @@ E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\obj\Debug\RenameFiles.cs
 E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\obj\Debug\RenameFiles.csproj.CoreCompileInputs.cache
 E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\obj\Debug\RenameFiles.exe
 E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\obj\Debug\RenameFiles.pdb
+E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\bin\Debug\RenameFiles.exe.config
+E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\bin\Debug\RenameFiles.exe
+E:\Github\toyprojects\ForRadiant\QuickTools\RenameFiles\bin\Debug\RenameFiles.pdb

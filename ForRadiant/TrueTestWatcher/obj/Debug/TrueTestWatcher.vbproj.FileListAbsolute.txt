@@ -20,3 +20,7 @@ E:\Github\toyprojects\ForRadiant\bin\Debug\TrueTestWatcher\TrueTestWatcher.exe.c
 E:\Github\toyprojects\ForRadiant\bin\Debug\TrueTestWatcher\TrueTestWatcher.exe
 E:\Github\toyprojects\ForRadiant\bin\Debug\TrueTestWatcher\TrueTestWatcher.pdb
 E:\Github\toyprojects\ForRadiant\TrueTestWatcher\obj\Debug\TrueTest.D88FBE8B.Up2Date
+E:\Github\toyprojects\ForRadiant\TrueTestWatcher\bin\Debug\TrueTestWatcher.exe.config
+E:\Github\toyprojects\ForRadiant\TrueTestWatcher\bin\Debug\TrueTestWatcher.exe
+E:\Github\toyprojects\ForRadiant\TrueTestWatcher\bin\Debug\TrueTestWatcher.pdb
+E:\Github\toyprojects\ForRadiant\TrueTestWatcher\bin\Debug\System.Data.SqlServerCe.dll

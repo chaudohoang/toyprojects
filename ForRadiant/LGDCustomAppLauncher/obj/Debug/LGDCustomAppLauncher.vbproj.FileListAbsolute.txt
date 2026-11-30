@@ -44,3 +44,7 @@ E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\obj\Debug\LGDCustomAppLaun
 E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\obj\Debug\Apps.exe
 E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\obj\Debug\Apps.xml
 E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\obj\Debug\Apps.pdb
+E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\bin\Debug\Apps.exe.config
+E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\bin\Debug\Apps.exe
+E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\bin\Debug\Apps.pdb
+E:\Github\toyprojects\ForRadiant\LGDCustomAppLauncher\bin\Debug\Apps.xml

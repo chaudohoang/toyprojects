@@ -8,3 +8,14 @@ C:\Users\Chau\Downloads\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.AssemblyIn
 C:\Users\Chau\Downloads\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.csproj.CoreCompileInputs.cache
 C:\Users\Chau\Downloads\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.exe
 C:\Users\Chau\Downloads\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.pdb
+E:\Github\toyprojects\LnkBulkEditor\bin\Release\net48\LnkBulkEditor.exe.config
+E:\Github\toyprojects\LnkBulkEditor\bin\Release\net48\LnkBulkEditor.exe
+E:\Github\toyprojects\LnkBulkEditor\bin\Release\net48\LnkBulkEditor.pdb
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.csproj.AssemblyReference.cache
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.GeneratedMSBuildEditorConfig.editorconfig
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.AssemblyInfoInputs.cache
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.AssemblyInfo.cs
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.csproj.CoreCompileInputs.cache
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.sourcelink.json
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.exe
+E:\Github\toyprojects\LnkBulkEditor\obj\Release\net48\LnkBulkEditor.pdb

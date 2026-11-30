@@ -18,7 +18,7 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\bin\Debug\FFCDBGenerate\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -88,10 +88,10 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>@echo OFF
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.pdb
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.xml
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.config
-copy /y $(SolutionDir)\$(ProjectName)\template.ttxm $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\template.ttxm</PostBuildEvent>
+del "$(TargetDir)*.pdb"
+del "$(TargetDir)*.xml"
+del "$(TargetDir)*.config"
+copy /y "$(ProjectDir)template.ttxm" "$(TargetDir)template.ttxm"</PostBuildEvent>
   </PropertyGroup>
   <ProjectExtensions>
     <VisualStudio>

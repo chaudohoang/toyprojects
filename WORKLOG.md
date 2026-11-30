@@ -8,6 +8,44 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ## 2026-11-30
 
+- **VS Code: every project opens as a folder and builds with Ctrl+Shift+B / F5 (uncommitted).** `_vscode\`
+  holds `build.ps1` (finds MSBuild in `Program Files\Microsoft Visual Studio\*\*`, vswhere fallback capped at
+  20 s), `generate.ps1` (writes `.vscode\{tasks,launch,settings}.json` per project, plus parent folders that
+  hold only that project; skips a `.vscode` it didn't write) and `hidden-warnings.txt`. Re-run `generate.ps1`
+  after adding a project. Output = MSBuild terminal logger, one succeeded/failed line per project; warnings
+  hidden by `/p:WarningLevel=0` + `MSBuildWarningsAsMessages`/`NoWarn` from that list (`-warnAsMessage`
+  without codes is rejected, MSB1051). MSBuild switches must be `/p:` not `-p:` - `-` args get eaten as
+  build.ps1 parameters. Debug task adds `/p:DebugType=portable` (VS Code's clr debugger can't read full PDBs).
+- **All 79 SolutionDir-dependent projects rewritten to build into their own `bin\<Configuration>\`** (Charlie's
+  call). `$(SolutionDir)\bin\$(ConfigurationName)\<x>\` in post-build -> `"$(TargetDir)"`, copies from
+  `$(SolutionDir)\$(ProjectName)\` -> `"$(ProjectDir)"`. Bundles kept via a `CopyToBundle` target (AfterTargets
+  Build): PanelFFC child apps -> `PanelFFC\bin\<cfg>\Apps[\old]` (PanelFFC.exe scans those), QuickTools ->
+  `QuickTools\bin\<cfg>`, TCPClient/Server -> `TCPClientServer\bin\<cfg>`. Old tracked outputs under
+  `ForRadiant\bin\Debug\...` are now stale but left in place; line PCs / shortcuts pointing there (e.g.
+  RemoteToolsTabbed's old `..\bin\$(Configuration)\RemoteToolsTabbed\`) will no longer get new builds.
+- Verified in a scratch git worktree (short path + `core.longpaths`; a long scratch path broke checkout and
+  MSBuild PathTooLong): 135 projects, 0 warnings shown. Failures were all pre-existing. Deleted at Charlie's
+  request (to Recycle Bin, 98 tracked files, uncommitted): `ForCNS\`, `ForDSCS\`, `SlidingPuzzleGame\` (.NET
+  4.5.2/4.6.1, targeting packs not installable on VS 2026 - MSB3644) and `ForRadiant\GenericWrapper` (needed a
+  `PucDLL.h` that was never in the repo).
+- **Recovered three never-committed sources by decompiling the committed exes** (ilspycmd 11.2, installed as a
+  global dotnet tool). `AutoBackupData\BackupEngine.vb` and `AutoDeleteData\MonitorEngine.vb` were each a
+  `Partial Class MainForm` holding the whole engine (Bk* watcher/queue/copy/sweep/watchdog; per-row monitor
+  slots with scheduled 00:00/12:00 restart); they were added to the .vbproj in 911e84ca "up" (2026-09-22) but
+  never `git add`ed, and were on no reachable disk (this PC, i5-13500, remote, Recycle Bin).
+  `AutoCopyData\Program.vb` (mutex + BringAppToFront; not the entry point, StartupObject is My.MyApplication)
+  likewise. Sources: `ForRadiant\bin\Debug\AutoBackupData\AutoBackupData.exe` (2026-09-30),
+  `ForRadiant\bin\Debug\AutoDeleteData\AutoDeleteData.exe` (2026-10-09), `AutoCopyData\bin\Debug\AutoCopyData.exe`.
+  Verified by decompiling the rebuilt exe and diffing per member against the original: 178/182, 264/267, 3/4
+  identical; the rest differ only in int->string concatenation (`Conversions.ToString(n)` vs boxed concat) and
+  one For Each temp. Original comments and local names are gone.
+- **MatlabWrapperGenerator (C++) must be shipped as Release x64.** Its Debug exe imports MSVCP140D /
+  VCRUNTIME140D / ucrtbased.dll, which exist only where Visual Studio is installed; Release imports MSVCP140 /
+  VCRUNTIME140 / api-ms-win-crt-*.dll (VC++ Redistributable). Release|x64 is also the only config with
+  OutDir = `$(ProjectDir)x64\Release\`. MSBuild on a .vcxproj defaults to Win32, so generate.ps1 now passes
+  `/p:Platform=x64` for C++ projects (both tasks). Note: running the tool also needs a `template.cpp` next to
+  the exe, which is not in the repo.
+
 - **Follow-up, same day: the orb steps off the taskbar while the taskbar is in a raised z-band (QL 2.4.4, Kit
   Helper 1.10.28, Charlie).** Chau still saw it vanish, so "unfixable" was not acceptable. A topmost window in
   the work area just above the taskbar IS drawn while Start is open (screenshot), so `TaskbarZ.Check()` moves

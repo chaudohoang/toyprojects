@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Kit Helper")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.10.28.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.10.28+20261130144935")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.10.28+20261130223223")]
 [assembly: System.Reflection.AssemblyProductAttribute("Kit Helper")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Kit Helper")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.10.28.0")]

@@ -18,7 +18,7 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\bin\Debug\OneTimeRunner\</OutputPath>
+    <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -88,10 +88,10 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>@echo OFF
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.pdb
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.xml
-del $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\*.config
-copy /Y $(SolutionDir)\$(ProjectName)\watchfolderlist.txt $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\watchfolderlist.txt
-copy /Y $(SolutionDir)\$(ProjectName)\watchfiletypelist.txt $(SolutionDir)\bin\$(ConfigurationName)\$(ProjectName)\watchfiletypelist.txt</PostBuildEvent>
+del "$(TargetDir)*.pdb"
+del "$(TargetDir)*.xml"
+del "$(TargetDir)*.config"
+copy /Y "$(ProjectDir)watchfolderlist.txt" "$(TargetDir)watchfolderlist.txt"
+copy /Y "$(ProjectDir)watchfiletypelist.txt" "$(TargetDir)watchfiletypelist.txt"</PostBuildEvent>
   </PropertyGroup>
 </Project>

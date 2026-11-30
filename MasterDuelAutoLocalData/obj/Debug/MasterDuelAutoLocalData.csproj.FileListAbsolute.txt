@@ -5,3 +5,10 @@ D:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.
 D:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.csproj.CoreCompileInputs.cache
 D:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.exe
 D:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.pdb
+E:\Github\toyprojects\MasterDuelAutoLocalData\bin\Debug\MasterDuelAutoLocalData.exe.config
+E:\Github\toyprojects\MasterDuelAutoLocalData\bin\Debug\MasterDuelAutoLocalData.exe
+E:\Github\toyprojects\MasterDuelAutoLocalData\bin\Debug\MasterDuelAutoLocalData.pdb
+E:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.csproj.AssemblyReference.cache
+E:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.csproj.CoreCompileInputs.cache
+E:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.exe
+E:\Github\toyprojects\MasterDuelAutoLocalData\obj\Debug\MasterDuelAutoLocalData.pdb

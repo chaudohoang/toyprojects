@@ -10,8 +10,8 @@
     <LangVersion>latest</LangVersion>
     <Version>1.1.0</Version>
     <ApplicationIcon>remotetools.ico</ApplicationIcon>
-    <!-- keep the deployment layout the line PCs already use -->
-    <OutputPath>..\bin\$(Configuration)\RemoteToolsTabbed\</OutputPath>
+    <!-- own bin\<Configuration>\ (was ..\bin\$(Configuration)\RemoteToolsTabbed\, the old line-PC layout) -->
+    <OutputPath>bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 

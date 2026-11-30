@@ -3,6 +3,10 @@
     "additionalProbingPaths": [
       "C:\\Users\\Chau\\.dotnet\\store\\|arch|\\|tfm|",
       "C:\\Users\\Chau\\.nuget\\packages"
-    ]
+    ],
+    "configProperties": {
+      "System.Reflection.Metadata.MetadataUpdater.IsSupported": true,
+      "System.StartupHookProvider.IsSupported": true
+    }
   }
 }

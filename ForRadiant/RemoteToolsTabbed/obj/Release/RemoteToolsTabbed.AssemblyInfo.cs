@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RemoteToolsTabbed")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.1.0+e6b0499de92873aac2f0d195da6db2ef561d6913")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.1.0+b2ba7fdcbd67806e681ec8ec37c5130eaf344beb")]
 [assembly: System.Reflection.AssemblyProductAttribute("RemoteToolsTabbed")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RemoteToolsTabbed")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.1.0.0")]
