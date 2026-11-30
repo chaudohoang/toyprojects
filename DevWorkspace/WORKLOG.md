@@ -2,7 +2,8 @@
 
 ## 2026-11-30
 
-- **CharlieTheSlave: orb hidden by the Start menu comes back within ~0.3 s** (was ~1 s). Shared `TaskbarZ.cs`
+- **CharlieTheSlave: orb on the taskbar no longer vanishes under the Start menu**: it steps just above the
+  taskbar while Start/Search is open and back after. Shared `TaskbarZ.cs`
   change with Quick Launcher / Kit Helper; reasoning in `toyprojects\WORKLOG.md` 2026-11-30. Republished
   `publish\CharlieTheSlave\` and the zip.
 

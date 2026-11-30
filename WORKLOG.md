@@ -8,6 +8,23 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ## 2026-11-30
 
+- **Follow-up, same day: the orb steps off the taskbar while the taskbar is in a raised z-band (QL 2.4.4, Kit
+  Helper 1.10.28, Charlie).** Chau still saw it vanish, so "unfixable" was not acceptable. A topmost window in
+  the work area just above the taskbar IS drawn while Start is open (screenshot), so `TaskbarZ.Check()` moves
+  the orb there via SetWindowPos and back afterwards (unless dragged meanwhile; saved position untouched).
+  Trigger, take 1 (2.4.3): foreground is a `Windows.UI.Core.CoreWindow` (Start/Search, process SearchHost on
+  this build). Not enough: closing Start by clicking the taskbar leaves the taskbar in the raised band with the
+  foreground already back on another app, so the orb dropped back and stayed hidden until Chau clicked
+  elsewhere; ShareX's PrtSc overlay taking the foreground did the same. Take 2 (2.4.4): undocumented
+  `user32!GetWindowBand(Shell_TrayWnd)` - 1 (ZBID_DESKTOP) normally, **6 while Start is open and still 6 after
+  closing it via the taskbar or even via Esc**, until some other window is activated. While raised, the tray is
+  also missing from EnumWindows. The 200 ms timer polls the band of the taskbar under the orb (main or
+  secondary), falling back to the CoreWindow test if the export is missing. Verified: open → lifted, closed via
+  taskbar click → stays lifted and visible while band is 6. Charlie's copy needs `#nullable disable` (CS8625).
+  Band 6 after closing Start is not deterministic (same Esc/click sequence gave 6 one run, 1 the next), and it
+  can't be reset from outside: SetWindowPos on the tray and SetForegroundWindow(current fg) leave it at 6, and
+  SetForegroundWindow(previous app) is refused by the foreground lock. So the orb staying lifted until Chau
+  clicks another window is the expected trade-off, not a bug; dropping back would hide it again.
 - **Floating orb hidden while the Start menu is open: Quick Launcher 2.4.2, Kit Helper 1.10.26, CharlieTheSlave.**
   Measured with screenshots (Win key via keybd_event, then Esc): with Start open the orb on the taskbar is not drawn
   at all, even though EnumWindows z-order still lists it above `Shell_TrayWnd`. Windows draws the taskbar in a
