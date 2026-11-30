@@ -1,8 +1,8 @@
 """Danh sách các trang phim được hỗ trợ. Thêm trang mới: tạo module có
 NAME, matches(url), get_episodes(page_url), get_video_url(ep) rồi thêm vào SITES."""
-from . import motchill, phimvn2, tvhay
+from . import javhdz, motchill, phimvn2, tvhay
 
-SITES = [phimvn2, tvhay, motchill]
+SITES = [phimvn2, tvhay, motchill, javhdz]
 
 
 def find_site(url):

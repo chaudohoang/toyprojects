@@ -1,6 +1,6 @@
 # phim-tool
 
-Lấy link các tập phim và tải về máy. Hỗ trợ phimvn2, tvhay/tvphim, motchill.
+Lấy link các tập phim và tải về máy. Hỗ trợ phimvn2, tvhay/tvphim, motchill, javhdz.
 
 - Giao diện: `PhimTool.exe` (hoặc nhấp đúp `lay_link_tap_ui.pyw`): tab "Một phim" và tab "Hàng đợi".
   `PhimTool.exe` chỉ là lối vào có icon (để QuickLauncher scan được): nó chạy `pythonw lay_link_tap_ui.pyw`,

@@ -1,6 +1,6 @@
 """Lấy link tất cả các tập phim (và link/tải video) từ các trang phim.
 
-Trang hỗ trợ: phimvn2, tvhay/tvphim, motchill (xem thư mục sites/).
+Trang hỗ trợ: phimvn2, tvhay/tvphim, motchill, javhdz (xem thư mục sites/).
 
 Cách dùng:
     python lay_link_tap.py <url_trang_phim> [-o file.txt] [--json] [--video]
@@ -46,14 +46,18 @@ def movie_slug(page_url):
     """Tên phim lấy từ link. Chỉ bỏ số cuối ở trang gắn mã phim vào link
     (phimvn2: kiem-sac-hoa-hong-4368 -> kiem-sac-hoa-hong); trang khác giữ
     nguyên vì số là một phần tên (ac-nhan-2025, tai-xe-an-danh-phan-3)."""
-    m = re.search(r"/(?:phim|xem)/([^/?#]+)", page_url)
-    if not m:
-        return "phim"
-    slug = m.group(1)
     try:
-        strip_id = getattr(find_site(page_url), "SLUG_HAS_ID", False)
+        site = find_site(page_url)
     except Exception:
-        strip_id = False
+        site = None
+    if site is not None and hasattr(site, "movie_slug"):   # trang có link kiểu riêng (javhdz)
+        slug = site.movie_slug(page_url)
+    else:
+        m = re.search(r"/(?:phim|xem)/([^/?#]+)", page_url)
+        if not m:
+            return "phim"
+        slug = m.group(1)
+    strip_id = getattr(site, "SLUG_HAS_ID", False)
     if strip_id:
         slug = re.sub(r"-\d+$", "", slug) or slug
     return slug

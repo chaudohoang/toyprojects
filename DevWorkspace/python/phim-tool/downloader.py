@@ -12,7 +12,7 @@ import threading
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from sites.common import UA, fetch
 
@@ -77,8 +77,10 @@ def download(vid, base, on_progress=None, stop_event=None, skip_ads=True, rounds
                 on_progress(None, "thử nguồn dự phòng")
             try:
                 if vid.get("loai") == "m3u8" or ".m3u8" in url:
-                    return download_hls(url, base, on_progress, stop_event, skip_ads)
-                return download_mp4(url, base + ".mp4", on_progress, stop_event)
+                    return download_hls(url, base, on_progress, stop_event, skip_ads,
+                                        referer=vid.get("referer"))
+                return download_mp4(url, base + ".mp4", on_progress, stop_event,
+                                    referer=vid.get("referer"))
             except SourceBroken as e:
                 broken.add(url)
                 last_err = e
@@ -96,7 +98,7 @@ def download(vid, base, on_progress=None, stop_event=None, skip_ads=True, rounds
 
 # ---------------------------------------------------------------- MP4
 
-def download_mp4(url, path, on_progress=None, stop_event=None, chunk=1 << 20):
+def download_mp4(url, path, on_progress=None, stop_event=None, chunk=1 << 20, referer=None):
     # Server video của phimvn2 (cloudcdnvn) chỉ trả dữ liệu ổn định qua HTTP/2,
     # giống trình duyệt; qua HTTP/1.1 nó treo rồi ngắt kết nối với file > ~1KB.
     try:
@@ -108,6 +110,8 @@ def download_mp4(url, path, on_progress=None, stop_event=None, chunk=1 << 20):
     part = path + ".part"
     have = os.path.getsize(part) if os.path.exists(part) else 0
     headers = {"User-Agent": UA}
+    if referer:
+        headers["Referer"] = referer
     if have:
         headers["Range"] = f"bytes={have}-"
     with httpx.Client(http2=True, timeout=60, follow_redirects=True) as client:
@@ -144,10 +148,10 @@ def download_mp4(url, path, on_progress=None, stop_event=None, chunk=1 << 20):
 
 # ---------------------------------------------------------------- HLS
 
-def _media_playlist(url):
+def _media_playlist(url, referer=None):
     """Trả về (url, nội dung) của playlist chứa các đoạn; nếu là master
     playlist thì chọn chất lượng cao nhất."""
-    text = fetch(url)
+    text = fetch(url, referer)
     if "#EXT-X-STREAM-INF" in text:
         best, best_bw = None, -1
         lines = text.splitlines()
@@ -161,7 +165,7 @@ def _media_playlist(url):
                     best, best_bw = nxt, bw
         if not best:
             raise RuntimeError("Playlist không có luồng video nào.")
-        return _media_playlist(urljoin(url, best))
+        return _media_playlist(urljoin(url, best), referer)
     return url, text
 
 
@@ -182,8 +186,10 @@ def remove_ads(segs):
     """Nguồn kkphim chèn quảng cáo dạng các đoạn ở thư mục khác (vd 'convertv9/...',
     '/v9/<mã>/segment_*.ts'). Giữ lại các đoạn thuộc thư mục chiếm nhiều thời
     lượng nhất; nếu thế sẽ bỏ quá 30% thì coi như không có quảng cáo."""
+    # So theo thư mục trong đường dẫn, không theo host: javhdz rải các đoạn của
+    # cùng một phim lên nhiều host (sf16-/sf19-...tiktokcdn.com, 686/60 đoạn).
     def folder(s):
-        return s["uri"].rsplit("/", 1)[0] if "/" in s["uri"] else ""
+        return urlsplit(s["url"]).path.rsplit("/", 1)[0]
     total = sum(s["dur"] for s in segs) or 1
     by_folder = {}
     for s in segs:
@@ -195,10 +201,29 @@ def remove_ads(segs):
     return kept
 
 
-def _get_bytes(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def _get_bytes(url, timeout=60, referer=None):
+    headers = {"User-Agent": UA}
+    if referer:
+        headers["Referer"] = referer
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+TS_PACKET = 188
+
+
+def _strip_fake_header(data):
+    """Một số nguồn (javhdz) ngụy trang đoạn .ts thành ảnh: một file PNG nhỏ đứng
+    đầu, phía sau mới là MPEG-TS. Cắt tới gói TS đầu tiên (byte 0x47 lặp lại mỗi 188
+    byte). Đoạn .ts bình thường (bắt đầu bằng 0x47) giữ nguyên."""
+    if not data or data[0] == 0x47 or data[4:8] in (b"ftyp", b"styp", b"moof"):
+        return data                     # TS thường, hoặc fMP4 (không phải TS)
+    limit = min(len(data) - TS_PACKET * 4, 1 << 16)
+    for off in range(1, max(limit, 0)):
+        if all(data[off + k * TS_PACKET] == 0x47 for k in range(5)):
+            return data[off:]
+    return data
 
 
 TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -213,9 +238,9 @@ def find_ffmpeg():
 
 
 def download_hls(url, base, on_progress=None, stop_event=None, skip_ads=True,
-                 workers=8):
+                 workers=8, referer=None):
     try:
-        pl_url, text = _media_playlist(url)
+        pl_url, text = _media_playlist(url, referer)
     except Exception as e:
         if _is_permanent(e):
             raise SourceBroken(f"Server {HTTP_REASON[e.code]} playlist video này "
@@ -269,7 +294,7 @@ def download_hls(url, base, on_progress=None, stop_event=None, skip_ads=True,
             if abort.is_set():
                 return None
             try:
-                data = _get_bytes(segs[i]["url"])
+                data = _strip_fake_header(_get_bytes(segs[i]["url"], referer=referer))
                 break
             except Exception as e:
                 permanent = _is_permanent(e)

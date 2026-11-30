@@ -1,4 +1,4 @@
-"""Giao diện lấy link / tải tất cả các tập phim (phimvn2, tvhay/tvphim, motchill).
+"""Giao diện lấy link / tải tất cả các tập phim (phimvn2, tvhay/tvphim, motchill, javhdz).
 
 Mở bằng PhimTool.exe (cạnh file này), nhấp đúp file này, hoặc:  pythonw lay_link_tap_ui.pyw
 """

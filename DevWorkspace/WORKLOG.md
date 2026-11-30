@@ -1,5 +1,27 @@
 # Work log
 
+## 2026-11-30
+
+- **phim-tool: javhdz support (`sites\javhdz.py`) plus three downloader changes it needed.** One page = one film,
+  shown as a single "Full" episode. The link sits in the page itself: `jwplayer().setup({sources:[{file:
+  window.atob("<base64>")}]})`, which decodes to a master m3u8 (480/720/1080p) on `p16-sg.tiktokcdn.top`. The
+  site has no `/phim/` in its URLs, so `movie_slug` now asks the site module first (`movie_slug(url)` hook),
+  then strips the `-4042` id via `SLUG_HAS_ID`.
+  - Cloudflare on `tiktokcdn.top` returns 403 to any playlist request without `Referer: https://javhdz.sh/` (UA
+    alone, even a Chrome one, is not enough). The segments on `tiktokcdn.com` don't care. So `video()` can now carry
+    `referer`, and `download()` passes it to `_media_playlist`, `_get_bytes` and `download_mp4`. Nothing sent a
+    Referer before.
+  - Each segment is a signed `.png` URL (expires in about a day): a 95-byte PNG followed by plain MPEG-TS. The new
+    `_strip_fake_header` cuts up to the first spot where 0x47 repeats every 188 bytes. Data that already starts
+    with 0x47, and fMP4 (`ftyp`/`styp`/`moof`), is left alone. Resuming still works, because the
+    parts folder is keyed on the media playlist URL, which is unsigned and stable.
+  - Trap: the 746 segments are spread over two hosts, `sf16-` (686) and `sf19-` (60), with the same path.
+    `remove_ads` used to group by the URI's folder including the host, so it would have kept the 92% group and
+    silently dropped about 10 minutes of film. It now groups by the URL path only. The kkphim ad patterns
+    (`convertv9/`, `/v9/<id>/`) still get removed (checked with synthetic playlists).
+  - Tested: CLI gets the link; 6 real segments (3 sf16 + 3 sf19) downloaded, merged and decoded by ffmpeg with no
+    errors at 1080p H.264/AAC. Segments are about 0.9 MB each, so a 2-hour film at 1080p is about 700 MB.
+
 ## 2026-11-29
 
 - **phim-tool: `PhimTool.exe` launcher, so QuickLauncher finds the tool.** `launcher\PhimTool.cs`, built by
