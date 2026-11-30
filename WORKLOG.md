@@ -6,6 +6,24 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
+## 2026-12-01
+
+- **All bin outputs committed.** Every project's `bin\Debug` and `bin\Release` (1759 new files, ~475 MB) is now
+  in git, not only the configuration that had been tracked before. The biggest additions are the libvlc trees
+  under CameraViewer / VideoBrowser `bin\Debug`. `obj`, `.vs`, `packages` and MatlabWrapperGenerator's
+  `x64\<cfg>` (its C++ intermediate dir) stay untracked on purpose.
+- **Old outputs removed** (found by asking MSBuild for every project's TargetDir and listing the bin files
+  outside them):
+  - `ForRadiant\x64\Debug` (MatlabWrapperGenerator's old solution-level output).
+  - `SimpleTCP\TCPClient|TCPServer\bin\Debug\netcoreapp3.1`: the projects target net5.0-windows now.
+  - `CompileCode2\bin\CompileCode2.exe` (old OutputPath). The sample `RenameFiles.cs` moved into `bin\Debug` and `bin\Release`.
+  - `CrudAccess\bin\employee.accdb`: a copy already exists in `bin\Debug` and `bin\Release`.
+- **Kept on purpose:**
+  - `FTPRecoveryVB\bin`: built by its `build.bat`, not MSBuild, so it is the real output.
+  - The `publish\` deploy folders of FtpUploadNew and CredentialManager: the FtpUploadNew scripts live there.
+    Its 154 MB `FtpUpload.exe` stays untracked because it is over GitHub's 100 MB file limit.
+  - Delphi `Win32\Debug` and the RemapperTool PyInstaller bundle.
+
 ## 2026-11-30
 
 - **VS Code: every project opens as a folder and builds with Ctrl+Shift+B / F5 (uncommitted).** `_vscode\`
