@@ -39,6 +39,15 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   Verified by decompiling the rebuilt exe and diffing per member against the original: 178/182, 264/267, 3/4
   identical; the rest differ only in int->string concatenation (`Conversions.ToString(n)` vs boxed concat) and
   one For Each temp. Original comments and local names are gone.
+- **Committed + pushed as b318006b.** Rebuilt every project Debug + Release; copied the data files the old shared
+  output folders held into each project's `bin\Debug` and `bin\Release` (AutoDeleteData setting sets + bats,
+  PanelFFC `XmlTemplate`, AutoClickOnLog `RunAnyCh/RunCh1Ch2/RunCh3Ch4.exe`, StartProcess `StartList\tvnserver.exe`,
+  TrueTestWatcher `WinMergeU.exe`, KillList/settings txt, TCP csvs); skipped logs and
+  `bin\Debug\SetSequenceVB\SetSequence.exe` (an old SetSequenceVB build renamed). Deleted `ForRadiant\bin` and
+  root `bin`. Committed only the output configs that were committed before per project (CameraViewer /
+  VideoBrowser / FtpUploadNew Debug outputs would have added ~400 MB). The 5 root apps (AnyDeskBook etc.) also
+  used `$(ProjectDir)..\bin\...` in post-build - now `$(TargetDir)`. **Line PCs / shortcuts that ran exes from
+  `ForRadiant\bin\Debug\<tool>\` must be repointed to `<tool>\bin\Debug\`.**
 - **MatlabWrapperGenerator (C++) must be shipped as Release x64.** Its Debug exe imports MSVCP140D /
   VCRUNTIME140D / ucrtbased.dll, which exist only where Visual Studio is installed; Release imports MSVCP140 /
   VCRUNTIME140 / api-ms-win-crt-*.dll (VC++ Redistributable). Release|x64 is also the only config with
