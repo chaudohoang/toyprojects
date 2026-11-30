@@ -6,6 +6,23 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
+## 2026-11-30
+
+- **Portable Android build toolchain in `D:\Android` (3.4 GB), APK built from source.** Temurin JDK 21.0.13 (zip,
+  sha256 from the Adoptium API) + Google cmdline-tools 23.0 (sha1 from repository2-3.xml), then sdkmanager:
+  platform-tools 37.0.3, `platforms/android-35`, `build-tools/35.0.0`, `ndk/29.0.14206865` (r29, clang 21 — the game
+  needs ≥21 for `__ptr32`). SDK license accepted with Chau's OK. No Windows env vars set: `D:\Android\android-env.ps1`
+  / `.bat` set JAVA_HOME, ANDROID_SDK_ROOT, ANDROID_NDK_ROOT, PATH for one window, relative to their own folder.
+  - Traps: the new sdkmanager (deprecated in favour of the `android` CLI) takes package names with `/`
+    (`ndk/29.0.14206865`); the `;` form passed through the .bat gets split by cmd ("Package ndk not found").
+    `build_game32.py` fails under `python -I` (`No module named 'build_process'`: -I drops the script dir).
+  - `build_game32.py --target android-arm64-v8a` in `E:\Github\yfm-src-663626b` (v0.3.0) → 
+    `tmp\pc\android-arm64-v8a\memories-arm64-v8a.apk`, 10 MB, `org.yfmredecomp.game` 0.3.0 (30099), with 5 mods
+    and 5 languages, apksigner verified, own debug key `74:A9:EB:01…` in `tmp\pc\android-deps\debug.keystore`.
+    It auto-fetched cmake 4.4.3, ninja 1.13.2, SDL3 3.4.16, libpng 1.6.58, freetype 2.14.3 into `tmp\pc`.
+    The BOTG APK is package `ygo.battleofgods` (cert `1e08a903…`), so a self-built APK installs beside it, not over
+    it. Not installed on a phone.
+
 ## 2026-11-29
 
 - **CameraViewer: the window stays reachable when cameras.ini is copied to another PC.** Reported: on another PC the

@@ -71,6 +71,22 @@ Có 2 loại:
   `E:\Github\yfm-src-663626b\tmp\pc\llvm-mingw` (~600 MB, nên để ngoài repo này).
 - Python (có sẵn).
 
+- Bộ build Android (portable, 3,4 GB, cài 2026-11-30) ở `D:\Android`: `jdk-21` (Temurin 21.0.13, có `javac`),
+  `Sdk\` gồm cmdline-tools, platform-tools (adb), `platforms\android-35`, `build-tools\35.0.0`,
+  `ndk\29.0.14206865` (r29, clang 21). Không đặt biến môi trường Windows nào: trước khi build chạy
+  `. D:\Android\android-env.ps1` (hoặc `D:\Android\android-env.bat` trong cmd) để đặt `JAVA_HOME`,
+  `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` và PATH cho riêng cửa sổ đó. Chép cả thư mục sang máy khác là dùng được.
+  Cài thêm gói: `D:\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat --sdk_root=D:\Android\Sdk "ndk/<bản>"`
+  (tên gói viết bằng `/`, không dùng `;` vì cmd tách mất).
+- Build APK từ source: `. D:\Android\android-env.ps1`, rồi trong `E:\Github\yfm-src-663626b` chạy
+  `python tools\pc\build_game32.py --target android-arm64-v8a` → `tmp\pc\android-arm64-v8a\memories-arm64-v8a.apk`.
+  Ra app YFM Re-Decomp gốc (gói `org.yfmredecomp.game`, ký bằng debug key riêng trong
+  `tmp\pc\android-deps\debug.keystore`, SHA-256 `74:A9:EB:01…`), không có mod của gói BOTG V4. APK BOTG là gói
+  khác (`ygo.battleofgods`, cert `1e08a903…`), nên bản tự build cài thành app riêng, không đè lên BOTG.
+  Đã build thử 2026-11-30 trên commit `663626b1d` (v0.3.0): lần đầu khoảng vài phút (tự tải cmake, ninja, SDL3,
+  libpng, freetype vào `tmp\pc`), ra APK 10 MB, apksigner verify OK. Chạy `build_game32.py` không có `python -I`
+  (`-I` bỏ thư mục script khỏi đường import → `No module named 'build_process'`). Cài qua USB: `adb install -r <apk>`.
+
 Build một mod code: `python E:\Github\yfm-src-663626b\tools\pc\build_mod.py <thư mục mod>`.
 Ra 3 file: `<tên>.o` (Windows/Linux 32-bit — exe game ở đây là 32-bit, dùng file này),
 `.x86_64-windows.o`, `.aarch64.o` (Android).
