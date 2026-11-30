@@ -21,6 +21,7 @@
     (`convertv9/`, `/v9/<id>/`) still get removed (checked with synthetic playlists).
   - Tested: CLI gets the link; 6 real segments (3 sf16 + 3 sf19) downloaded, merged and decoded by ffmpeg with no
     errors at 1080p H.264/AAC. Segments are about 0.9 MB each, so a 2-hour film at 1080p is about 700 MB.
+- **phim-tool: deployed to all 8 PCs** (`\\<pc>\D\PortableApps\phim-tool`). Every PC already had the folder (28/11 code, ffmpeg, its own `hang_doi.json`/`links.txt`), so only code, `sites\`, exe and icon were robocopied from the D: copy. The 16 files match by MD5 on every PC, and the local data was left alone. The command is in the deploy table in `toyprojects\CLAUDE.md`.
 
 ## 2026-11-29
 
