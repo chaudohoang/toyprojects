@@ -2,6 +2,10 @@
 
 ## 2026-11-30
 
+- **CharlieTheSlave: orb hidden by the Start menu comes back within ~0.3 s** (was ~1 s). Shared `TaskbarZ.cs`
+  change with Quick Launcher / Kit Helper; reasoning in `toyprojects\WORKLOG.md` 2026-11-30. Republished
+  `publish\CharlieTheSlave\` and the zip.
+
 - **phim-tool: javhdz support (`sites\javhdz.py`) plus three downloader changes it needed.** One page = one film,
   shown as a single "Full" episode. The link sits in the page itself: `jwplayer().setup({sources:[{file:
   window.atob("<base64>")}]})`, which decodes to a master m3u8 (480/720/1080p) on `p16-sg.tiktokcdn.top`. The

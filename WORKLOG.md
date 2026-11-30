@@ -8,6 +8,15 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ## 2026-11-30
 
+- **Floating orb hidden while the Start menu is open: Quick Launcher 2.4.2, Kit Helper 1.10.26, CharlieTheSlave.**
+  Measured with screenshots (Win key via keybd_event, then Esc): with Start open the orb on the taskbar is not drawn
+  at all, even though EnumWindows z-order still lists it above `Shell_TrayWnd`. Windows draws the taskbar in a
+  shell band above all ordinary topmost windows while Start/Search is open; only a UIAccess app could beat it, so
+  that part is accepted. After Esc the orb stayed hidden up to ~1 s: closing Start fires no foreground/capture
+  WinEvent (Start never shows as the foreground window), so only the 1 s backstop timer brought it back. Timer is
+  now 200 ms and calls SetWindowPos only when `TaskbarAbove` (GetWindow GW_HWNDPREV walk, max 64, looks for
+  `Shell_TrayWnd`/`Shell_SecondaryTrayWnd`) is true. Orb back 0.3 s after Esc. Same `TaskbarZ.cs` in all three
+  (namespace differs). QL deployed + hash-checked on all 9 PCs; Kit Helper self-installed to `D:\Program\RVS`.
 - **Portable Android build toolchain in `D:\Android` (3.4 GB), APK built from source.** Temurin JDK 21.0.13 (zip,
   sha256 from the Adoptium API) + Google cmdline-tools 23.0 (sha1 from repository2-3.xml), then sdkmanager:
   platform-tools 37.0.3, `platforms/android-35`, `build-tools/35.0.0`, `ndk/29.0.14206865` (r29, clang 21 — the game
