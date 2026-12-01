@@ -58,7 +58,6 @@
         "${workspaceFolder}\\..\\..\\_vscode\\build.ps1",
         "${workspaceFolder}\\AutoClickOnLog.csproj",
         "/p:Configuration=Release",
-        null,
         "/nologo",
         "/m",
         "/tl:on",

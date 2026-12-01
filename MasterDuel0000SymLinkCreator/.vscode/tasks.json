@@ -58,7 +58,6 @@
         "${workspaceFolder}\\..\\_vscode\\build.ps1",
         "${workspaceFolder}\\MasterDuel0000SymLinkCreator\\MasterDuel0000SymLinkCreator.csproj",
         "/p:Configuration=Release",
-        null,
         "/nologo",
         "/m",
         "/tl:on",

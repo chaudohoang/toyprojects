@@ -58,7 +58,6 @@
         "${workspaceFolder}\\..\\..\\_vscode\\build.ps1",
         "${workspaceFolder}\\Radiant_TrueTest_Client_Simulator.vbproj",
         "/p:Configuration=Release",
-        null,
         "/nologo",
         "/m",
         "/tl:on",

@@ -58,7 +58,6 @@
         "${workspaceFolder}\\..\\..\\..\\_vscode\\build.ps1",
         "${workspaceFolder}\\Copy all to POCB4.1Net folder.csproj",
         "/p:Configuration=Release",
-        null,
         "/nologo",
         "/m",
         "/tl:on",

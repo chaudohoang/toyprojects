@@ -58,7 +58,6 @@
         "${workspaceFolder}\\..\\..\\..\\_vscode\\build.ps1",
         "${workspaceFolder}\\POCBMobileWin7CompatibilityCheck.csproj",
         "/p:Configuration=Release",
-        null,
         "/nologo",
         "/m",
         "/tl:on",

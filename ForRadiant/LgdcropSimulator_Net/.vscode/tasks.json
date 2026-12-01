@@ -58,7 +58,6 @@
         "${workspaceFolder}\\..\\..\\_vscode\\build.ps1",
         "${workspaceFolder}\\LgdcropSimulator_Net.vbproj",
         "/p:Configuration=Release",
-        null,
         "/nologo",
         "/m",
         "/tl:on",

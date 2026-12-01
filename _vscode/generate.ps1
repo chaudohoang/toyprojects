@@ -92,7 +92,7 @@ $report = foreach ($x in $infos) {
       param($label, $config, $extra, $default)
       [ordered]@{
         label = $label; type = 'process'; command = 'powershell.exe'
-        args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $script, $projRel, "/p:Configuration=$config") + $extra + $common
+        args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $script, $projRel, "/p:Configuration=$config") + @($extra | Where-Object { $null -ne $_ }) + $common
         problemMatcher = $matcher
         group = if ($default) { [ordered]@{ kind = 'build'; isDefault = $true } } else { 'build' }
         presentation = [ordered]@{ reveal = 'always'; clear = $true } } }
