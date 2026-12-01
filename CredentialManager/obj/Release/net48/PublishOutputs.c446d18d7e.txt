@@ -1,3 +1,0 @@
-E:\Github\toyprojects\CredentialManager\publish\CredentialManager.exe
-E:\Github\toyprojects\CredentialManager\publish\CredentialManager.exe.config
-E:\Github\toyprojects\CredentialManager\publish\CredentialManager.pdb
