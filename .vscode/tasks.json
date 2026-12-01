@@ -1,0 +1,24 @@
+// Repo-level tasks. Open E:\Github\toyprojects as a folder, then Ctrl+Shift+P > Tasks: Run Task.
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Regenerate VS Code configs",
+      "detail": "Re-run _vscode/generate.ps1: writes .vscode (build, F5) for every project, including new ones",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "if (Get-Command pwsh -ErrorAction SilentlyContinue) { pwsh -NoProfile -ExecutionPolicy Bypass -File '${workspaceFolder}\\_vscode\\generate.ps1'; exit $LASTEXITCODE } else { Write-Host 'error: generate.ps1 needs PowerShell 7 (pwsh). Install it with: winget install Microsoft.PowerShell'; exit 1 }"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "clear": true
+      }
+    }
+  ]
+}

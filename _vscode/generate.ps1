@@ -9,8 +9,9 @@
     (e.g. CompileCode\ as well as CompileCode\CompileCode\), so either folder can be opened.
   - A .vscode folder that this script did not create is left alone (listed as "skipped").
 
-  Re-run after adding a project:   powershell -ExecutionPolicy Bypass -File _vscode\generate.ps1
-  Needs pwsh 7 (parallel) or falls back to sequential in Windows PowerShell.
+  Re-run after adding a project:   pwsh -ExecutionPolicy Bypass -File _vscode\generate.ps1
+  or, in VS Code with the toyprojects folder open: Tasks: Run Task > Regenerate VS Code configs.
+  Needs pwsh 7: Windows PowerShell 5.1 lacks [IO.Path]::GetRelativePath used below.
 #>
 param([string]$Root = (Split-Path $PSScriptRoot -Parent), [switch]$Force)
 
