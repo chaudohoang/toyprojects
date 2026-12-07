@@ -1,6 +1,15 @@
-"""motchill (motchilll.ch, ...) — web Next.js; danh sách tập nằm trong dữ liệu JSON
-của trang, link video lấy từ player api.clubc.live/embed/<id> (encrypted_url,
-mã hoá XOR với khoá cố định)."""
+"""motchill — hai kiểu giao diện, cùng một module:
+
+- WordPress, theme "ophim" (motchillxw.cc, motchillxo.im, ... từ 12/2026): tập là các link
+  /phim/<tên>/tap-<số>-sv-<bản>. Hai biến thể:
+    * xw: trang xem tập liệt kê mọi tập kèm link sẵn (data-ophim-m3u8 / data-ophim-embed),
+      các bản là nguồn phát "VIP#1", "VIP#2".
+    * xo: link tập không kèm video; bản là Vietsub / Thuyết minh (__OPHIM_VOICE_SERVERS),
+      link m3u8 nằm trong trang của từng tập (a.streaming-server data-link).
+- Next.js (motchilll.ch, ... trước đó): danh sách tập nằm trong dữ liệu JSON của trang,
+  link video lấy từ player api.clubc.live/embed/<id> (encrypted_url, mã hoá XOR với
+  khoá cố định)."""
+import html as htmllib
 import json
 import re
 from urllib.parse import urljoin
@@ -54,10 +63,9 @@ def _episodes_json(html):
     return best
 
 
-def get_episodes(page_url):
+def _next_episodes(page_url, html):
     slug = _movie_slug(page_url)
     base = origin(page_url)
-    html = fetch(page_url)
     eps = _episodes_json(html)
     if not eps:
         # Trang giới thiệu phim không chứa danh sách tập → mở trang xem tập đầu
@@ -105,7 +113,7 @@ def _embed_link(ep_id, referer):
     return url
 
 
-def get_video_url(ep):
+def _next_video_url(ep):
     """Ưu tiên Lồng tiếng → Thuyết minh → Vietsub; bản kế tiếp làm dự phòng. Các bản
     lấy từ motchill và từ kkphim (nơi motchill lấy video)."""
     if not ep.get("ban"):                # chỉ có URL → tra lại trong danh sách tập
@@ -130,3 +138,129 @@ def get_video_url(ep):
             return video(embeds[0], "embed")
         raise last_err or RuntimeError("Không tìm thấy link video.")
     return kkphim.best_video(_movie_slug(ep["url"]), ep["so"][1], own)
+
+
+# ---------------------------------------------------------------- WordPress (ophim)
+
+_TAP = re.compile(r'<a\b[^>]*?\shref="([^"]*/phim/([^/"]+)/tap-([^"/]+?)-sv-(\d+))"[^>]*>')
+_SOURCE = re.compile(r'<a\b[^>]*\bclass="[^"]*\bstreaming-server\b[^"]*"[^>]*>')
+
+
+def _attr(tag, name):
+    m = re.search(r'(?<![-\w])%s="([^"]*)"' % re.escape(name), tag)
+    return htmllib.unescape(m.group(1)) if m else ""
+
+
+def _server_names(html):
+    """{số bản (sv): tên} — "Vietsub", "Thuyết minh" (biến thể xo) hoặc "VIP#1" (xw)."""
+    names = {}
+    m = re.search(r"__OPHIM_VOICE_SERVERS\s*=\s*(\[.*?\])\s*;", html, re.S)
+    if m:
+        try:
+            for v in json.loads(m.group(1)):
+                names[str(v.get("key"))] = v.get("name") or ""
+        except ValueError:
+            pass
+    for sv, label in re.findall(r'data-ophim-server="(\d+)"[^>]*>\s*<div class="server-episode-block">'
+                                r'(.*?)</div>', html, re.S):
+        label = re.sub(r"<[^>]+>", "", label).strip(" :\r\n\t")     # '<i class="fa fa-film"></i> VIP#1:'
+        if label:
+            names.setdefault(sv, label)
+    return names
+
+
+def _wp_episodes(html, slug):
+    names = _server_names(html)
+    found = {}                                  # (số tập, sv) → bản
+    for m in _TAP.finditer(html):
+        url, s, label, sv = m.groups()
+        if s != slug:
+            continue
+        num = re.fullmatch(r"0*(\d+)", label)
+        key = int(num.group(1)) if num else label.lower()
+        tag = m.group(0)
+        v = found.setdefault((key, sv), {"server": names.get(sv) or f"Server {int(sv) + 1}",
+                                         "sv": sv, "url": url, "wp": True, "m3u8": "", "embed": ""})
+        # cùng một tập có thể có nhiều link (nút Xem, tập đang xem, danh sách): giữ link kèm video
+        v["m3u8"] = v["m3u8"] or _attr(tag, "data-ophim-m3u8")
+        v["embed"] = v["embed"] or _attr(tag, "data-ophim-embed")
+    groups = {}
+    for (key, _sv), v in found.items():
+        groups.setdefault(key, []).append(v)
+    result = []
+    for key, vers in groups.items():
+        vers.sort(key=lambda v: (kkphim.rank(v["server"]), int(v["sv"])))
+        is_num = isinstance(key, int)
+        result.append(episode(str(key) if is_num else key.capitalize(),
+                              (0, key) if is_num else (1, 0),
+                              vers[0]["url"], server=vers[0]["server"], ban=vers))
+    result.sort(key=lambda e: (e["so"], e["tap"]))
+    return result
+
+
+def get_episodes(page_url):
+    slug = _movie_slug(page_url)
+    html = fetch(page_url)
+    if '\\"episodes\\":[' in html:            # giao diện Next.js cũ
+        return _next_episodes(page_url, html)
+    if "/tap-" not in page_url:
+        # Trang giới thiệu phim chỉ có nút Xem tới tập đầu → danh sách đủ nằm ở trang xem tập
+        m = _TAP.search(html)
+        if m and m.group(2) == slug:
+            html = fetch(m.group(1), page_url)
+    eps = _wp_episodes(html, slug)
+    if not eps:
+        raise RuntimeError("Không tìm thấy danh sách tập trong trang.")
+    return eps
+
+
+def _wp_video_url(ep):
+    referer = origin(ep["url"]) + "/"
+    own, embeds, last_err = [], [], None
+    for v in ep["ban"]:
+        links = []
+        if v.get("m3u8"):
+            links.append(("m3u8", v["m3u8"]))
+        else:
+            try:
+                page = fetch(v["url"], referer)
+            except Exception as e:
+                last_err = e
+                continue
+            for tag in _SOURCE.findall(page):
+                # biến thể xw liệt kê nguồn của mọi bản trên trang: chỉ lấy của bản này
+                if _attr(tag, "data-server") not in ("", v["sv"]):
+                    continue
+                links.append((_attr(tag, "data-type"), _attr(tag, "data-link")))
+        for kind, link in links:
+            if not link.startswith("http"):
+                continue
+            if kind == "m3u8" or ".m3u8" in link.split("?")[0]:
+                own.append((v["server"], link))
+            else:
+                embeds.append(link)
+        if v.get("embed", "").startswith("http"):
+            embeds.append(v["embed"])
+    num = ep["so"][1] if ep["so"][0] == 0 else None
+    if own:
+        return kkphim.best_video(_movie_slug(ep["url"]), num, own)
+    # Tập mới đăng tên chưa có video (data-link rỗng) → thử kho kkphim, nơi motchill lấy video
+    try:
+        return kkphim.best_video(_movie_slug(ep["url"]), num, [])
+    except RuntimeError:
+        pass
+    if embeds:
+        return video(embeds[0], "embed")
+    raise last_err or RuntimeError("Tập này chưa có video trên trang (server chưa có link).")
+
+
+def get_video_url(ep):
+    if not ep.get("ban"):                # chỉ có URL → tra lại trong danh sách tập
+        match = [e for e in get_episodes(ep["url"])
+                 if any(v["url"] == ep["url"] for v in e["ban"])]
+        if not match:
+            raise RuntimeError("Không tìm thấy tập này trong danh sách.")
+        ep = match[0]
+    if any(v.get("wp") for v in ep["ban"]):
+        return _wp_video_url(ep)
+    return _next_video_url(ep)

@@ -1,5 +1,25 @@
 # Work log
 
+## 2026-12-07
+
+- **phim-tool: motchill moved to WordPress (theme "ophim"), so `sites\motchill.py` reads both layouts now.** Queue rows
+  for `motchillxw.cc` / `motchillxo.im` failed with "Không tìm thấy danh sách tập": the Next.js JSON is gone. The Next.js
+  code is kept as `_next_episodes` / `_next_video_url`, and is used when the page still has `\"episodes\":[`.
+  - Episodes are links `/phim/<slug>/tap-<n>-sv-<k>`. The film page only links episode 1 (the Xem button), so
+    `get_episodes` opens that watch page, which lists them all. Two variants already exist on different domains.
+    *xw*: every episode anchor carries `data-ophim-m3u8` / `data-ophim-embed`, and `sv-k` are sources (labels
+    "VIP#1", "VIP#2" in `.server-episode-block`, with an `<i>` icon inside the label). *xo*: anchors carry no
+    video; `sv-k` are voices from `window.__OPHIM_VOICE_SERVERS` (Vietsub / Thuyết minh), and each episode page
+    has the links in `a.streaming-server[data-link]`. The xw watch page lists every version's sources, so they
+    are filtered by `data-server`. Episode numbers mix `tap-01` and `tap-1`, so versions are keyed by int number + sv.
+  - A newly listed episode can have `data-link=""` on every source (e.g. episode 15 of anh-la-nam-chinh-doi-em):
+    the tool then asks kkphim, and otherwise reports "chưa có video" instead of a generic error.
+  - xo's main source `vip.opstream90.com` does not resolve (neither the router DNS nor 1.1.1.1), so the download
+    falls through to the kkphim copy on the first try ("thử nguồn dự phòng"). Tested: 4 films list correctly
+    (23/26/30/15 episodes), and 4 real segments from each variant downloaded and decoded cleanly.
+  - Deployed to D: and i5-3470, i3-9100f, vpcca15fg, victus16. i5-2500, i5-3570, i5-4670 and tp550ld were offline
+    ("network path not found"), so they still have the old `sites\motchill.py`. Copy that one file over when they are on.
+
 ## 2026-11-30
 
 - **CharlieTheSlave: orb on the taskbar no longer vanishes under the Start menu**: it steps just above the
