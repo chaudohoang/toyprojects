@@ -15,8 +15,7 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   session on exit, so the tool WM_CLOSEs the Zen window once (a second WM_CLOSE would hit a "close tabs?"
   prompt), waits for every `zen.exe` to exit, then removes unpinned / non-Essential / non-`zenIsEmpty` tabs
   from `zen-sessions.jsonlz4` (Zen's own tab list, `tabs[]` with `zenWorkspace`) and from
-  `sessionstore.jsonlz4` + `sessionstore-backups
-ecovery.{jsonlz4,baklz4}` (`windows[].tabs`, `selected`
+  `sessionstore.jsonlz4` + `sessionstore-backupsecovery.{jsonlz4,baklz4}` (`windows[].tabs`, `selected`
   fixed up), backing them up to `<profile>\yt-tool-backup\`, then restarts Zen. Re-encoded as a
   literal-only LZ4 block, which Zen reads fine. `splitViewData`/`groups`/`folders` were empty, so not handled.
 - **Settings moved next to the exe** (`settings.txt`); the old `%APPDATA%\YtFeedTool` is migrated once and deleted.
