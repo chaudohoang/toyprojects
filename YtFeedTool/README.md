@@ -21,9 +21,9 @@ It only opens YouTube search tabs and switches spaces. It does not watch, like o
 
 | What | Where |
 |---|---|
-| Deploy folder (single-file exe) | `D:\yt-launcher\app` |
+| Deploy folder (single-file exe) | `D:\PortableApps\YtFeedTool` |
 | UI settings | `settings.txt` next to the exe |
-| Topics, keywords, accounts | `topics.json`: next to the exe, else one folder up (`D:\yt-launcher\topics.json`) |
+| Topics, keywords, accounts | `topics.json` next to the exe (else one folder up, else `D:\yt-launcher\topics.json`) |
 
 `topics.json` is live data and is not in git.
 
@@ -32,7 +32,7 @@ It only opens YouTube search tabs and switches spaces. It does not watch, like o
 ```powershell
 Stop-Process -Name YtFeedTool -ErrorAction SilentlyContinue
 dotnet build -c Release
-dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o D:\yt-launcher\app
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o D:\PortableApps\YtFeedTool
 ```
 
 `_winforms-old\` is the previous Windows Forms UI, kept for reference and excluded from the build.
