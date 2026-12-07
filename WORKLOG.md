@@ -24,6 +24,9 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 - **Suggest trending 20 vs 30**: autocomplete returns at most 10 per seed, and long specific keywords return
   0-2 (measured: "japanese idol photoshoot behind the scenes" 0, "dota 2 hero guide new patch" 0). Now tops
   up with "<topic> a".."z" in batches of 6 until 30; all topics tested reach 30.
+- **Deployed to all 8 PCs** (`\<pc>\D\PortableApps\YtFeedTool`), self-contained exe, hashes checked. victus16
+  already had an earlier build and its own topics.json (kept; its running exe renamed to `.old.exe`); the
+  others got this PC's topics.json. None had routing rules: written remotely (21 each) while Zen was closed.
 - **Settings moved next to the exe** (`settings.txt`); the old `%APPDATA%\YtFeedTool` is migrated once and deleted.
 
 ## 2026-12-01
