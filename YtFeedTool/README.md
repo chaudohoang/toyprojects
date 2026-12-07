@@ -6,10 +6,12 @@ plus an auto-hiding panel.
 
 It only opens YouTube search tabs and switches spaces. It does not watch, like or subscribe.
 
-- **Keywords**: topics with keyword chips, plus "Suggest trending" (YouTube autocomplete).
+- **Keywords**: topics with keyword chips, plus "Suggest trending" (YouTube autocomplete, 30 ideas: topic name
+  + 6 keywords as seeds, topped up with "topic a", "topic b"... when those come up short).
 - **Account topics**: which topics each account is fed.
 - **Push searches**: random or every-keyword mode, pacing, which accounts. "Close old tabs first"
-  clears the target spaces before pushing.
+  clears the target spaces before pushing. "Preview" opens a separate window (does not block the panel)
+  with a card per account; "Push this pick" there pushes exactly what it shows.
 - **Close tabs**: closes every unpinned tab (all spaces, or one account's). Zen is closed, its
   session files (`zen-sessions.jsonlz4`, `sessionstore*.jsonlz4`) are edited, and Zen is started
   again. A backup goes to `<profile>\yt-tool-backup\`.

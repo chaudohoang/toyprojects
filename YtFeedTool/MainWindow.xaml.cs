@@ -664,17 +664,18 @@ public partial class MainWindow : Window
         RbAll.IsChecked == true ? Planner.SpreadAll(cfg, accounts, Num(NumMax, 1, 20, 6))
                                 : Planner.RandomPerTopic(cfg, accounts, Num(NumPerTopic, 1, 5, 1));
 
+    PreviewWindow? preview;
+
+    /// <summary>Opens (or refreshes) the preview window: it does not block the panel.</summary>
     void Preview_Click(object sender, RoutedEventArgs e)
     {
-        var plan = BuildPlan(TickedAccounts());
-        var sb = new StringBuilder();
-        sb.AppendLine($"Preview: {plan.Sum(p => p.Searches.Count)} tabs for {plan.Count} accounts (a new random pick each time)");
-        foreach (var p in plan)
+        if (preview == null)
         {
-            sb.AppendLine($"  {p.Account.Acc,2} {p.Account.Name}");
-            foreach (var s in p.Searches) sb.AppendLine($"       [{s.Topic}] {s.Keyword}");
+            preview = new PreviewWindow(() => BuildPlan(TickedAccounts()), PushPlan);
+            preview.Owner = this;   // always above the panel; stays open when the panel hides
+            preview.Closed += (_, _) => preview = null;
         }
-        Log(sb.ToString().TrimEnd());
+        preview.Show(BuildPlan(TickedAccounts()));
     }
 
     // ================================================================ close tabs
@@ -745,9 +746,12 @@ public partial class MainWindow : Window
 
     public Task PushTicked() => PushAccounts(TickedAccounts());
 
-    async Task PushAccounts(IEnumerable<Account> accounts)
+    Task PushAccounts(IEnumerable<Account> accounts) => PushPlan(BuildPlan(accounts));
+
+    /// <summary>Pushes a plan as given (the preview's "Push this pick" passes the pick it shows).</summary>
+    async Task PushPlan(List<PlannedAccount> fullPlan)
     {
-        var plan = BuildPlan(accounts).Where(p => p.Searches.Count > 0).ToList();
+        var plan = fullPlan.Where(p => p.Searches.Count > 0).ToList();
         if (plan.Count == 0) { Say("Nothing to push: no accounts ticked, or their topics have no keywords."); return; }
         if (pushCts != null) { Say("A push is already running."); return; }
 
@@ -895,7 +899,7 @@ public partial class MainWindow : Window
         // A context menu took focus: not leaving the panel.
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
         {
-            if (!IsActive && modalDepth == 0 && !menuOpen && Keyboard.FocusedElement is not MenuItem) HidePanel();
+            if (!IsActive && modalDepth == 0 && !menuOpen && Keyboard.FocusedElement is not MenuItem && preview?.IsActive != true) HidePanel();
         });
     }
 

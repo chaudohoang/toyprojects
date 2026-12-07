@@ -236,7 +236,7 @@
                             </Border>
 
                             <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="-4,0,0,10">
-                                <Button Content="Preview" Click="Preview_Click" ToolTip="Show a random pick in the log without opening anything"/>
+                                <Button Content="Preview" Click="Preview_Click" ToolTip="Show a random pick in its own window (nothing is opened in Zen until you push)"/>
                                 <Button x:Name="BtnPush" Content="▶  Push to Zen" Style="{StaticResource PrimaryButton}" Click="Push_Click" Padding="18,4"/>
                                 <Button x:Name="BtnStop" Content="Stop" Click="Stop_Click" IsEnabled="False"/>
                                 <CheckBox x:Name="ChkCloseFirst" Content="Close old tabs first" VerticalAlignment="Center" Margin="12,0,0,0"

@@ -18,6 +18,12 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   `sessionstore.jsonlz4` + `sessionstore-backups\recovery.{jsonlz4,baklz4}` (`windows[].tabs`, `selected`
   fixed up), backing them up to `<profile>\yt-tool-backup\`, then restarts Zen. Re-encoded as a
   literal-only LZ4 block, which Zen reads fine. `splitViewData`/`groups`/`folders` were empty, so not handled.
+- **Preview window** (`PreviewWindow.cs`): non-modal, owned by the panel so it stays above it, and the panel's
+  auto-hide ignores it. Owned windows stay visible when the owner is hidden (checked). "Push this pick" pushes
+  the exact plan shown (`PushPlan`), since a plain Push re-rolls.
+- **Suggest trending 20 vs 30**: autocomplete returns at most 10 per seed, and long specific keywords return
+  0-2 (measured: "japanese idol photoshoot behind the scenes" 0, "dota 2 hero guide new patch" 0). Now tops
+  up with "<topic> a".."z" in batches of 6 until 30; all topics tested reach 30.
 - **Settings moved next to the exe** (`settings.txt`); the old `%APPDATA%\YtFeedTool` is migrated once and deleted.
 
 ## 2026-12-01
