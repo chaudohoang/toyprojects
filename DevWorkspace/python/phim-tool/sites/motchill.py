@@ -28,7 +28,7 @@ def matches(url):
 
 
 def _movie_slug(url):
-    m = re.search(r"/phim/([^/?#]+)", url)
+    m = re.search(r"/(?:xem-)?phim/([^/?#]+)", url)      # /phim/<tên> hoặc /xem-phim/<tên>/tap-..
     if not m:
         raise RuntimeError("URL không đúng dạng /phim/<tên-phim>.")
     return m.group(1)
@@ -142,7 +142,8 @@ def _next_video_url(ep):
 
 # ---------------------------------------------------------------- WordPress (ophim)
 
-_TAP = re.compile(r'<a\b[^>]*?\shref="([^"]*/phim/([^/"]+)/tap-([^"/]+?)-sv-(\d+))"[^>]*>')
+# motchillxw/xo: /phim/<tên>/tap-1-sv-0 ; motchilldo: /xem-phim/<tên>/tap-01-sv-0/
+_TAP = re.compile(r'<a\b[^>]*?\shref="([^"]*/(?:xem-)?phim/([^/"]+)/tap-([^"/]+?)-sv-(\d+)/?)"[^>]*>')
 _SOURCE = re.compile(r'<a\b[^>]*\bclass="[^"]*\bstreaming-server\b[^"]*"[^>]*>')
 
 
@@ -161,11 +162,13 @@ def _server_names(html):
                 names[str(v.get("key"))] = v.get("name") or ""
         except ValueError:
             pass
-    for sv, label in re.findall(r'data-ophim-server="(\d+)"[^>]*>\s*<div class="server-episode-block">'
-                                r'(.*?)</div>', html, re.S):
-        label = re.sub(r"<[^>]+>", "", label).strip(" :\r\n\t")     # '<i class="fa fa-film"></i> VIP#1:'
-        if label:
-            names.setdefault(sv, label)
+    # Mỗi khối tập có tiêu đề '<i class="fa fa-film"></i> VIP#1:' (xw) / 'Vietsub:' (motchilldo); khối là
+    # của bản sv của link tập đầu tiên ngay sau tiêu đề (motchilldo không ghi data-ophim-server).
+    for m in re.finditer(r'<div class="server-episode-block">(.*?)</div>', html, re.S):
+        label = re.sub(r"<[^>]+>", "", m.group(1)).strip(" :\r\n\t")
+        tap = _TAP.search(html, m.end())
+        if label and tap:
+            names.setdefault(tap.group(4), label)
     return names
 
 

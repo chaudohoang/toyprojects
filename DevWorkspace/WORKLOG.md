@@ -19,6 +19,8 @@
     (23/26/30/15 episodes), and 4 real segments from each variant downloaded and decoded cleanly.
   - Deployed to D: and i5-3470, i3-9100f, vpcca15fg, victus16. i5-2500, i5-3570, i5-4670 and tp550ld were offline
     ("network path not found"), so they still have the old `sites\motchill.py`. Copy that one file over when they are on.
+- **phim-tool: third motchill variant (motchilldo.net).** Watch pages sit at `/xem-phim/<slug>/tap-01-sv-0/`, with a trailing slash. `_TAP` and `_movie_slug` now accept `/xem-phim/` and the slash. Its episode-block title (`Vietsub:`) has no `data-ophim-server`, so a title is now matched to the sv of the first episode link after it. bay-chuot-2: 10 episodes, 4 segments downloaded and decoded. Deployed to D: and the 4 PCs that were on.
+  - Trap: a `.ps1` written through a Bash heredoc lost one backslash of `\\$pc` (the Bash tool collapses `\\`), so every UNC path was wrong and the background copier silently found no PC. Write scripts with UNC paths using the Write tool, and run them from PowerShell.
 
 ## 2026-11-30
 
