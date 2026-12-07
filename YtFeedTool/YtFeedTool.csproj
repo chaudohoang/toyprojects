@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- WPF for the orb and the panel (Kit Helper style); Windows Forms only for Screen and the tray icon. -->
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>YtFeedTool</AssemblyName>
+    <RootNamespace>YtFeedTool</RootNamespace>
+    <StartupObject>YtFeedTool.Program</StartupObject>
+    <ApplicationIcon>YtFeedTool.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);CS8618;CS8622;CS8625;CS8600;CS8602;CS8603;CS8604</NoWarn>
+    <Version>2.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InformationalVersion>$(Version)+$([System.DateTime]::Now.ToString("yyyyMMddHHmmss"))</InformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF and Windows Forms both have Application, Button, MessageBox...: no implicit WinForms usings. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Compile Remove="_winforms-old\**" />
+    <None Remove="_winforms-old\**" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

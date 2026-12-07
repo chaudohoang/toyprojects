@@ -1,0 +1,265 @@
+<Window x:Class="YtFeedTool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="YouTube Feed Tool" Width="1080" Height="730"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize"
+        FontFamily="Segoe UI" FontSize="12.5" Foreground="{StaticResource Fg}">
+    <!-- Shadow: three faint rounded rings behind the panel (cheaper than a DropShadowEffect). -->
+    <Grid>
+    <Border CornerRadius="18" Margin="4,5,4,3" Background="#14000000"/>
+    <Border CornerRadius="16" Margin="6,7,6,5" Background="#1E000000"/>
+    <Border CornerRadius="14" Margin="8,9,8,7" Background="#2E000000"/>
+    <Border CornerRadius="12" Background="{StaticResource Bg}" BorderBrush="#33FFFFFF" BorderThickness="1" Margin="10">
+        <Grid Margin="14,10,14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ======================================================== header (drag to move) -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,10" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource ChromeButton}" Click="Hide_Click"
+                        ToolTip="Hide (Esc). The icon stays; right-click it to exit."/>
+                <ToggleButton x:Name="BtnPin" DockPanel.Dock="Right" Click="Pin_Click" Cursor="Hand" Margin="4,0,0,0"
+                              ToolTip="Keep the panel open and on top (otherwise it hides when you click elsewhere)">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bd" CornerRadius="6" Background="Transparent" Padding="8,3">
+                                <TextBlock x:Name="Glyph" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="13" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHi}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Glyph" Property="Text" Value="&#xE840;"/>
+                                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Accent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+                <TextBlock x:Name="TxtVersion" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="11.5"
+                           VerticalAlignment="Center" Margin="0,1,8,0"/>
+                <Ellipse Width="14" Height="14" Fill="{StaticResource Brand}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="YouTube Feed" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                        CornerRadius="16" Padding="2" Margin="16,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="TabKeywords" Content="Keywords" Style="{StaticResource TabButton}" GroupName="Tabs" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabTopics" Content="Account topics" Style="{StaticResource TabButton}" GroupName="Tabs" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabPush" Content="Push searches" Style="{StaticResource TabButton}" GroupName="Tabs" Checked="Tab_Checked"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+
+            <!-- ======================================================== Zen bar -->
+            <Border Grid.Row="1" Style="{StaticResource Section}" Padding="12,6" Margin="0,0,0,10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="BtnStartZen" Content="Start Zen" Click="StartZen_Click"
+                                ToolTip="Starts Zen so it accepts tabs from this tool (the portable launcher does not)"/>
+                        <Button Content="Close tabs" Click="CloseTabs_Click"
+                                ToolTip="Close every normal tab in all spaces (pinned tabs and Essentials stay). Zen restarts."/>
+                        <Button Content="⟳  Sync spaces" Click="Sync_Click"
+                                ToolTip="Pick up spaces you added, deleted or renamed in Zen, and update the routing rules"/>
+                        <Button Content="Reload" Click="Reload_Click" ToolTip="Re-read topics.json and Zen's spaces"/>
+                    </StackPanel>
+                    <Ellipse x:Name="ZenDot" Width="10" Height="10" Fill="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="TxtZen" Text="Zen: checking…" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtActive" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="14,0,0,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+
+            <!-- ======================================================== body -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="350"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- accounts: click to switch space -->
+                <DockPanel Margin="0,0,12,0">
+                    <DockPanel DockPanel.Dock="Top" Margin="2,0,0,6">
+                        <TextBlock DockPanel.Dock="Right" Text="click: switch · right-click: more" Style="{StaticResource Hint}" Margin="0,1,8,0"/>
+                        <TextBlock x:Name="TxtAccounts" Text="ACCOUNTS" Foreground="{StaticResource Dim}" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <WrapPanel x:Name="AccPanel"/>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <Border Grid.Column="1" Style="{StaticResource Section}" Margin="0" Padding="14,12">
+                    <Grid>
+                        <!-- ============================================ Keywords page -->
+                        <Grid x:Name="PageKeywords">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="210"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel Margin="0,0,14,0">
+                                <TextBlock DockPanel.Dock="Top" Text="TOPICS" Foreground="{StaticResource Dim}" FontWeight="SemiBold" Margin="2,0,0,6"/>
+                                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                    <Grid>
+                                        <TextBox x:Name="TxtNewTopic" Style="{StaticResource Field}" KeyDown="NewTopic_KeyDown" TextChanged="Hinted_TextChanged"/>
+                                        <TextBlock Text="New topic name" Foreground="{StaticResource Dim}" IsHitTestVisible="False"
+                                                   VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                    </Grid>
+                                    <UniformGrid Columns="2" Margin="-4,6,0,0">
+                                        <Button Content="Add topic" Click="AddTopic_Click"/>
+                                        <Button Content="Delete topic" Click="DeleteTopic_Click"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                                <ListBox x:Name="LstTopics" Style="{StaticResource NavList}" SelectionChanged="Topics_SelectionChanged"/>
+                            </DockPanel>
+
+                            <DockPanel Grid.Column="1">
+                                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <TextBlock x:Name="TxtTopicTitle" FontSize="16" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TxtTopicUsers" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid>
+                                        <TextBox x:Name="TxtKw" Style="{StaticResource Field}" KeyDown="Kw_KeyDown" TextChanged="Hinted_TextChanged"/>
+                                        <TextBlock Text="New keyword + Enter  (a, b, c adds several)" Foreground="{StaticResource Dim}"
+                                                   IsHitTestVisible="False" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                    </Grid>
+                                    <Button Grid.Column="1" Content="Add" Click="AddKw_Click"/>
+                                    <Button x:Name="BtnSuggest" Grid.Column="2" Content="✨  Suggest trending" Click="Suggest_Click"
+                                            Style="{StaticResource PrimaryButton}"
+                                            ToolTip="Fetch what people are searching on YouTube right now for this topic"/>
+                                </Grid>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel>
+                                        <WrapPanel x:Name="KwChips"/>
+                                        <DockPanel x:Name="SuggestHead" Margin="0,12,0,8" Visibility="Collapsed">
+                                            <Button DockPanel.Dock="Right" Content="Clear" Click="ClearSuggest_Click" MinHeight="24" Padding="10,2"/>
+                                            <Button x:Name="BtnAddAll" DockPanel.Dock="Right" Content="Add all" Click="AddAllSuggest_Click" MinHeight="24" Padding="10,2"/>
+                                            <TextBlock x:Name="TxtSuggestHead" Foreground="#FF8FE3F0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <WrapPanel x:Name="SuggestChips"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Grid>
+
+                        <!-- ============================================ Account topics page -->
+                        <Grid x:Name="PageTopics" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="210"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel Margin="0,0,14,0">
+                                <TextBlock DockPanel.Dock="Top" Text="ACCOUNTS" Foreground="{StaticResource Dim}" FontWeight="SemiBold" Margin="2,0,0,6"/>
+                                <ListBox x:Name="LstAcc" Style="{StaticResource NavList}" SelectionChanged="Acc_SelectionChanged"/>
+                            </DockPanel>
+                            <DockPanel Grid.Column="1">
+                                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                    <TextBlock x:Name="TxtAccTitle" FontSize="16" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Tick the topics this account should be fed. Saved straight away." Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <WrapPanel x:Name="TopicToggles"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Grid>
+
+                        <!-- ============================================ Push page -->
+                        <Grid x:Name="PagePush" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource Section}" Background="{StaticResource Bg}" Margin="0,0,10,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Which searches" Style="{StaticResource SectionTitle}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <RadioButton x:Name="RbRandom" GroupName="Mode" Content="Random: pick" Margin="0" Checked="Mode_Changed"/>
+                                            <TextBox x:Name="NumPerTopic" Style="{StaticResource NumField}" Text="1" GotKeyboardFocus="NumPerTopic_Focus"/>
+                                            <TextBlock Text="per topic, per account" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="RbAll" GroupName="Mode" Content="Every keyword once · max" Margin="0" ToolTip="Each topic's keywords are shuffled and dealt round-robin to the ticked accounts that have that topic" Checked="Mode_Changed"/>
+                                            <TextBox x:Name="NumMax" Style="{StaticResource NumField}" Text="6" GotKeyboardFocus="NumMax_Focus"/>
+                                            <TextBlock Text="tabs per account (spread over accounts)" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource Section}" Background="{StaticResource Bg}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Pacing" Style="{StaticResource SectionTitle}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="Groups of" VerticalAlignment="Center" Width="74"/>
+                                            <TextBox x:Name="NumGroup" Style="{StaticResource NumField}" Text="7"/>
+                                            <TextBlock Text="accounts" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="Wait" VerticalAlignment="Center" Width="74"/>
+                                            <TextBox x:Name="NumDelay" Style="{StaticResource NumField}" Text="3"/>
+                                            <TextBlock Text="s between accounts" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Wait" VerticalAlignment="Center" Width="74"/>
+                                            <TextBox x:Name="NumWait" Style="{StaticResource NumField}" Text="45"/>
+                                            <TextBlock Text="s between groups" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Grid.Row="1" Style="{StaticResource Section}" Background="{StaticResource Bg}" Padding="12,8,6,4">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top" Margin="0,0,6,8">
+                                        <Button DockPanel.Dock="Right" Content="None" Click="PushNone_Click" MinHeight="24" Padding="10,2"/>
+                                        <Button DockPanel.Dock="Right" Content="All" Click="PushAll_Click" MinHeight="24" Padding="10,2"/>
+                                        <TextBlock x:Name="TxtPushTo" Text="Push to" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <WrapPanel x:Name="PushToggles"/>
+                                </DockPanel>
+                            </Border>
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="-4,0,0,10">
+                                <Button Content="Preview" Click="Preview_Click" ToolTip="Show a random pick in the log without opening anything"/>
+                                <Button x:Name="BtnPush" Content="▶  Push to Zen" Style="{StaticResource PrimaryButton}" Click="Push_Click" Padding="18,4"/>
+                                <Button x:Name="BtnStop" Content="Stop" Click="Stop_Click" IsEnabled="False"/>
+                                <CheckBox x:Name="ChkCloseFirst" Content="Close old tabs first" VerticalAlignment="Center" Margin="12,0,0,0"
+                                          Click="CloseFirst_Click"
+                                          ToolTip="Before pushing, close the normal tabs in the spaces you push to (pinned tabs stay). Zen restarts."/>
+                                <Button Content="Clear log" Click="ClearLog_Click" Margin="16,0,0,0"/>
+                            </StackPanel>
+
+                            <TextBox x:Name="LogBox" Grid.Row="3" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     FontFamily="Consolas" FontSize="12" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}"
+                                     Padding="8,6"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ======================================================== status -->
+            <DockPanel Grid.Row="3" Margin="2,8,0,0">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Hint}" Margin="12,0,0,0"
+                           Text="Esc: hide · drag the header to move"/>
+                <TextBlock x:Name="TxtStatus" Style="{StaticResource Hint}" Margin="0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            </DockPanel>
+        </Grid>
+    </Border>
+    </Grid>
+</Window>

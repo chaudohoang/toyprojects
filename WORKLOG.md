@@ -6,6 +6,19 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
+## 2026-12-07
+
+- **YtFeedTool added** (was `D:\yt-launcher\YtFeedTool`, now `toyprojects\YtFeedTool`; deploy `D:\yt-launcherpp`).
+  WPF rewrite of the WinForms tool in Kit Helper style (floating orb, auto-hide panel, tray, single instance).
+- **Close tabs** (Zen bar, orb menu, per account, and "Close old tabs first" before a push). Zen rewrites its
+  session on exit, so the tool WM_CLOSEs the Zen window once (a second WM_CLOSE would hit a "close tabs?"
+  prompt), waits for every `zen.exe` to exit, then removes unpinned / non-Essential / non-`zenIsEmpty` tabs
+  from `zen-sessions.jsonlz4` (Zen's own tab list, `tabs[]` with `zenWorkspace`) and from
+  `sessionstore.jsonlz4` + `sessionstore-backupsecovery.{jsonlz4,baklz4}` (`windows[].tabs`, `selected`
+  fixed up), backing them up to `<profile>\yt-tool-backup\`, then restarts Zen. Re-encoded as a
+  literal-only LZ4 block, which Zen reads fine. `splitViewData`/`groups`/`folders` were empty, so not handled.
+- **Settings moved next to the exe** (`settings.txt`); the old `%APPDATA%\YtFeedTool` is migrated once and deleted.
+
 ## 2026-12-01
 
 - **All bin outputs committed.** Every project's `bin\Debug` and `bin\Release` (1759 new files, ~475 MB) is now
