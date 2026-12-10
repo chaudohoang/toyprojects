@@ -1,0 +1,2397 @@
+{
+ "id": "card-hud",
+ "name": "Card HUD - màu tên lá bài mạnh/đặc biệt + chỉ số trên bàn đấu",
+ "version": "1.8.2",
+ "author": "MONKEYKING34479 (Gmail: mokeyking34479@gmail.com)",
+ "description": "Tô màu tên các lá bài đặc biệt và mạnh (đỏ: ATK từ 3000; vàng: có hiệu ứng; xanh dương: phép; xanh lá: trang bị; cam: bẫy và nghi lễ) và hiện ATK/DEF ngay dưới từng lá quái trên bàn đấu của cả hai bên. Liên kết với các mod khác.",
+ "min_api": 11,
+ "game": "slus_01411",
+ "library": "card-hud",
+ "enabled": true,
+ "restart": true,
+ "after": [
+  "more_cards",
+  "yfm-tower"
+ ],
+ "settings": [
+  {
+   "key": "show_hud",
+   "label": "Hiện ATK/DEF trên bàn đấu",
+   "type": "bool",
+   "default": 1
+  },
+  {
+   "key": "size",
+   "label": "Cỡ chữ ATK/DEF",
+   "type": "choice",
+   "default": 1,
+   "choices": [
+    "Nhỏ",
+    "Vừa",
+    "Lớn"
+   ]
+  },
+  {
+   "key": "oy",
+   "label": "Dịch chữ lên/xuống",
+   "type": "int",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "ox",
+   "label": "Dịch chữ trái/phải",
+   "type": "int",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  }
+ ],
+ "card_text_colors": {
+  "cards": [
+   {
+    "card": 1,
+    "name": 6
+   },
+   {
+    "card": 2,
+    "name": 1
+   },
+   {
+    "card": 15,
+    "name": 1
+   },
+   {
+    "card": 22,
+    "name": 1
+   },
+   {
+    "card": 26,
+    "name": 1
+   },
+   {
+    "card": 34,
+    "name": 1
+   },
+   {
+    "card": 39,
+    "name": 1
+   },
+   {
+    "card": 42,
+    "name": 1
+   },
+   {
+    "card": 50,
+    "name": 1
+   },
+   {
+    "card": 57,
+    "name": 6
+   },
+   {
+    "card": 59,
+    "name": 1
+   },
+   {
+    "card": 67,
+    "name": 6
+   },
+   {
+    "card": 73,
+    "name": 1
+   },
+   {
+    "card": 74,
+    "name": 1
+   },
+   {
+    "card": 83,
+    "name": 1
+   },
+   {
+    "card": 84,
+    "name": 1
+   },
+   {
+    "card": 90,
+    "name": 1
+   },
+   {
+    "card": 99,
+    "name": 1
+   },
+   {
+    "card": 102,
+    "name": 1
+   },
+   {
+    "card": 117,
+    "name": 1
+   },
+   {
+    "card": 127,
+    "name": 1
+   },
+   {
+    "card": 129,
+    "name": 1
+   },
+   {
+    "card": 135,
+    "name": 1
+   },
+   {
+    "card": 140,
+    "name": 1
+   },
+   {
+    "card": 154,
+    "name": 1
+   },
+   {
+    "card": 166,
+    "name": 1
+   },
+   {
+    "card": 210,
+    "name": 1
+   },
+   {
+    "card": 216,
+    "name": 1
+   },
+   {
+    "card": 217,
+    "name": 6
+   },
+   {
+    "card": 229,
+    "name": 1
+   },
+   {
+    "card": 235,
+    "name": 1
+   },
+   {
+    "card": 256,
+    "name": 1
+   },
+   {
+    "card": 262,
+    "name": 1
+   },
+   {
+    "card": 266,
+    "name": 1
+   },
+   {
+    "card": 274,
+    "name": 1
+   },
+   {
+    "card": 284,
+    "name": 1
+   },
+   {
+    "card": 288,
+    "name": 1
+   },
+   {
+    "card": 290,
+    "name": 1
+   },
+   {
+    "card": 301,
+    "name": 3
+   },
+   {
+    "card": 302,
+    "name": 3
+   },
+   {
+    "card": 303,
+    "name": 3
+   },
+   {
+    "card": 304,
+    "name": 3
+   },
+   {
+    "card": 305,
+    "name": 3
+   },
+   {
+    "card": 306,
+    "name": 3
+   },
+   {
+    "card": 307,
+    "name": 3
+   },
+   {
+    "card": 308,
+    "name": 3
+   },
+   {
+    "card": 309,
+    "name": 3
+   },
+   {
+    "card": 310,
+    "name": 3
+   },
+   {
+    "card": 311,
+    "name": 3
+   },
+   {
+    "card": 312,
+    "name": 3
+   },
+   {
+    "card": 313,
+    "name": 3
+   },
+   {
+    "card": 314,
+    "name": 3
+   },
+   {
+    "card": 315,
+    "name": 3
+   },
+   {
+    "card": 316,
+    "name": 3
+   },
+   {
+    "card": 317,
+    "name": 3
+   },
+   {
+    "card": 318,
+    "name": 3
+   },
+   {
+    "card": 319,
+    "name": 3
+   },
+   {
+    "card": 320,
+    "name": 2
+   },
+   {
+    "card": 321,
+    "name": 3
+   },
+   {
+    "card": 322,
+    "name": 3
+   },
+   {
+    "card": 323,
+    "name": 3
+   },
+   {
+    "card": 324,
+    "name": 3
+   },
+   {
+    "card": 325,
+    "name": 3
+   },
+   {
+    "card": 326,
+    "name": 3
+   },
+   {
+    "card": 327,
+    "name": 3
+   },
+   {
+    "card": 328,
+    "name": 3
+   },
+   {
+    "card": 329,
+    "name": 2
+   },
+   {
+    "card": 330,
+    "name": 2
+   },
+   {
+    "card": 331,
+    "name": 2
+   },
+   {
+    "card": 332,
+    "name": 2
+   },
+   {
+    "card": 333,
+    "name": 2
+   },
+   {
+    "card": 334,
+    "name": 2
+   },
+   {
+    "card": 335,
+    "name": 2
+   },
+   {
+    "card": 336,
+    "name": 2
+   },
+   {
+    "card": 337,
+    "name": 2
+   },
+   {
+    "card": 338,
+    "name": 2
+   },
+   {
+    "card": 339,
+    "name": 2
+   },
+   {
+    "card": 340,
+    "name": 2
+   },
+   {
+    "card": 341,
+    "name": 2
+   },
+   {
+    "card": 342,
+    "name": 2
+   },
+   {
+    "card": 343,
+    "name": 2
+   },
+   {
+    "card": 344,
+    "name": 2
+   },
+   {
+    "card": 345,
+    "name": 2
+   },
+   {
+    "card": 346,
+    "name": 2
+   },
+   {
+    "card": 347,
+    "name": 2
+   },
+   {
+    "card": 348,
+    "name": 2
+   },
+   {
+    "card": 349,
+    "name": 2
+   },
+   {
+    "card": 350,
+    "name": 2
+   },
+   {
+    "card": 356,
+    "name": 1
+   },
+   {
+    "card": 360,
+    "name": 6
+   },
+   {
+    "card": 363,
+    "name": 1
+   },
+   {
+    "card": 364,
+    "name": 6
+   },
+   {
+    "card": 365,
+    "name": 1
+   },
+   {
+    "card": 368,
+    "name": 1
+   },
+   {
+    "card": 369,
+    "name": 1
+   },
+   {
+    "card": 371,
+    "name": 1
+   },
+   {
+    "card": 372,
+    "name": 1
+   },
+   {
+    "card": 373,
+    "name": 1
+   },
+   {
+    "card": 374,
+    "name": 6
+   },
+   {
+    "card": 375,
+    "name": 1
+   },
+   {
+    "card": 376,
+    "name": 1
+   },
+   {
+    "card": 380,
+    "name": 6
+   },
+   {
+    "card": 392,
+    "name": 6
+   },
+   {
+    "card": 407,
+    "name": 1
+   },
+   {
+    "card": 410,
+    "name": 1
+   },
+   {
+    "card": 416,
+    "name": 1
+   },
+   {
+    "card": 417,
+    "name": 1
+   },
+   {
+    "card": 425,
+    "name": 1
+   },
+   {
+    "card": 453,
+    "name": 1
+   },
+   {
+    "card": 458,
+    "name": 1
+   },
+   {
+    "card": 462,
+    "name": 1
+   },
+   {
+    "card": 464,
+    "name": 1
+   },
+   {
+    "card": 471,
+    "name": 1
+   },
+   {
+    "card": 473,
+    "name": 1
+   },
+   {
+    "card": 478,
+    "name": 1
+   },
+   {
+    "card": 484,
+    "name": 1
+   },
+   {
+    "card": 487,
+    "name": 1
+   },
+   {
+    "card": 490,
+    "name": 1
+   },
+   {
+    "card": 492,
+    "name": 1
+   },
+   {
+    "card": 500,
+    "name": 1
+   },
+   {
+    "card": 501,
+    "name": 1
+   },
+   {
+    "card": 512,
+    "name": 1
+   },
+   {
+    "card": 516,
+    "name": 1
+   },
+   {
+    "card": 521,
+    "name": 1
+   },
+   {
+    "card": 523,
+    "name": 1
+   },
+   {
+    "card": 524,
+    "name": 1
+   },
+   {
+    "card": 525,
+    "name": 1
+   },
+   {
+    "card": 527,
+    "name": 1
+   },
+   {
+    "card": 531,
+    "name": 1
+   },
+   {
+    "card": 547,
+    "name": 1
+   },
+   {
+    "card": 551,
+    "name": 1
+   },
+   {
+    "card": 553,
+    "name": 1
+   },
+   {
+    "card": 582,
+    "name": 1
+   },
+   {
+    "card": 598,
+    "name": 1
+   },
+   {
+    "card": 609,
+    "name": 1
+   },
+   {
+    "card": 610,
+    "name": 1
+   },
+   {
+    "card": 613,
+    "name": 1
+   },
+   {
+    "card": 616,
+    "name": 1
+   },
+   {
+    "card": 628,
+    "name": 1
+   },
+   {
+    "card": 633,
+    "name": 1
+   },
+   {
+    "card": 637,
+    "name": 1
+   },
+   {
+    "card": 651,
+    "name": 3
+   },
+   {
+    "card": 652,
+    "name": 3
+   },
+   {
+    "card": 653,
+    "name": 2
+   },
+   {
+    "card": 654,
+    "name": 3
+   },
+   {
+    "card": 655,
+    "name": 2
+   },
+   {
+    "card": 656,
+    "name": 2
+   },
+   {
+    "card": 657,
+    "name": 3
+   },
+   {
+    "card": 658,
+    "name": 3
+   },
+   {
+    "card": 659,
+    "name": 3
+   },
+   {
+    "card": 660,
+    "name": 2
+   },
+   {
+    "card": 661,
+    "name": 2
+   },
+   {
+    "card": 662,
+    "name": 2
+   },
+   {
+    "card": 663,
+    "name": 2
+   },
+   {
+    "card": 664,
+    "name": 2
+   },
+   {
+    "card": 665,
+    "name": 5
+   },
+   {
+    "card": 666,
+    "name": 5
+   },
+   {
+    "card": 667,
+    "name": 5
+   },
+   {
+    "card": 668,
+    "name": 3
+   },
+   {
+    "card": 669,
+    "name": 2
+   },
+   {
+    "card": 670,
+    "name": 5
+   },
+   {
+    "card": 671,
+    "name": 5
+   },
+   {
+    "card": 672,
+    "name": 2
+   },
+   {
+    "card": 673,
+    "name": 5
+   },
+   {
+    "card": 674,
+    "name": 5
+   },
+   {
+    "card": 675,
+    "name": 5
+   },
+   {
+    "card": 676,
+    "name": 5
+   },
+   {
+    "card": 677,
+    "name": 5
+   },
+   {
+    "card": 678,
+    "name": 5
+   },
+   {
+    "card": 679,
+    "name": 5
+   },
+   {
+    "card": 680,
+    "name": 5
+   },
+   {
+    "card": 681,
+    "name": 5
+   },
+   {
+    "card": 682,
+    "name": 5
+   },
+   {
+    "card": 683,
+    "name": 5
+   },
+   {
+    "card": 684,
+    "name": 5
+   },
+   {
+    "card": 685,
+    "name": 5
+   },
+   {
+    "card": 686,
+    "name": 5
+   },
+   {
+    "card": 687,
+    "name": 5
+   },
+   {
+    "card": 688,
+    "name": 5
+   },
+   {
+    "card": 689,
+    "name": 5
+   },
+   {
+    "card": 690,
+    "name": 5
+   },
+   {
+    "card": 691,
+    "name": 5
+   },
+   {
+    "card": 692,
+    "name": 5
+   },
+   {
+    "card": 693,
+    "name": 5
+   },
+   {
+    "card": 694,
+    "name": 5
+   },
+   {
+    "card": 695,
+    "name": 5
+   },
+   {
+    "card": 696,
+    "name": 5
+   },
+   {
+    "card": 697,
+    "name": 5
+   },
+   {
+    "card": 698,
+    "name": 5
+   },
+   {
+    "card": 699,
+    "name": 5
+   },
+   {
+    "card": 700,
+    "name": 5
+   },
+   {
+    "card": 701,
+    "name": 1
+   },
+   {
+    "card": 702,
+    "name": 1
+   },
+   {
+    "card": 703,
+    "name": 6
+   },
+   {
+    "card": 704,
+    "name": 1
+   },
+   {
+    "card": 705,
+    "name": 6
+   },
+   {
+    "card": 708,
+    "name": 6
+   },
+   {
+    "card": 709,
+    "name": 1
+   },
+   {
+    "card": 710,
+    "name": 6
+   },
+   {
+    "card": 713,
+    "name": 6
+   },
+   {
+    "card": 715,
+    "name": 1
+   },
+   {
+    "card": 716,
+    "name": 1
+   },
+   {
+    "card": 717,
+    "name": 6
+   },
+   {
+    "card": 718,
+    "name": 1
+   },
+   {
+    "card": 719,
+    "name": 1
+   },
+   {
+    "card": 720,
+    "name": 1
+   },
+   {
+    "card": 721,
+    "name": 5
+   },
+   {
+    "card": 722,
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-3:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-8:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-10:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-14:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-18:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-19:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-20:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-30:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-36:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-38:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-42:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-51:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-53:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-57:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-79:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-88:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-89:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-91:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-93:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-97:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-98:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-100:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-102:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-103:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-106:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-111:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-127:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-136:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-155:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-156:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-173:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-184:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-192:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-197:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-200:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-203:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-204:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-205:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-206:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-209:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-212:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-213:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-214:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-216:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-238:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-240:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-245:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-247:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-248:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-251:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-259:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-272:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-274:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-277:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-278:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-282:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-283:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-253:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-285:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-286:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-287:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-288:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-289:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-292:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-297:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-298:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-299:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-300:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-301:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-302:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-303:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-304:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-305:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-306:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-314:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-315:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-316:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-326:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-327:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-333:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-334:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-335:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-336:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-391:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-396:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-397:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-398:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-401:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-402:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-405:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-407:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-408:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-415:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-418:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-420:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-421:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-422:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-429:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-439:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-441:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-442:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-443:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-444:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-445:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-446:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-447:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-451:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-454:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-455:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-457:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-458:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-461:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-462:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-463:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-464:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-465:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-466:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-467:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-468:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-469:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-470:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-471:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-472:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-473:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-474:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-475:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-476:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-477:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-478:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-479:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-480:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-481:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-485:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-487:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-488:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-489:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-490:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-494:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-495:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-496:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-499:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-501:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-503:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-507:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-508:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-510:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-511:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-512:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-513:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-515:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-518:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-529:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-532:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-536:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-537:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-538:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-539:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-540:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-541:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-542:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-5:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-6:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-7:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-45:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-198:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-544:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-545:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-546:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-547:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-548:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-550:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-551:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-553:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-554:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-555:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-557:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-559:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-561:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-563:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-564:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-566:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-568:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-569:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-570:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-571:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-574:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-575:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-576:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-580:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-581:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-583:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-584:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-585:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-589:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-592:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-593:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-594:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-595:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-602:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-603:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-604:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-605:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-606:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-608:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-609:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-613:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-617:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-620:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-622:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-625:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-626:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-627:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-629:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-631:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-635:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-636:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-637:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-639:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-640:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-641:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-642:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-644:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-645:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-646:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-647:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-648:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-649:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-650:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-652:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-653:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-656:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-657:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-658:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-659:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-660:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-661:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-663:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-664:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-665:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-666:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-667:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-668:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-669:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-670:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-671:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-672:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-674:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-675:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-676:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-677:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-679:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-680:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-684:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-685:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-686:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-687:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-689:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-692:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-695:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-697:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-701:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-705:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-713:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-734:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-735:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-736:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-737:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-740:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-745:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-746:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-749:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-750:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-753:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-756:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-759:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-760:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-766:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-774:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-777:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-778:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-779:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-780:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-784:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-788:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-789:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-790:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-793:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-794:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-795:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-796:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-799:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-801:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-802:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-803:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-804:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-805:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-807:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-808:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-809:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-810:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-812:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-815:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-816:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-825:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-826:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-827:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-828:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-829:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-831:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-836:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-837:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-840:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-842:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-843:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-845:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-846:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-847:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-848:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-849:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-850:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-851:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-852:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-855:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-856:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-858:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-859:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-867:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-868:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-869:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-875:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-876:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-883:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-885:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-886:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-888:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-891:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-892:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-895:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-898:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-899:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-900:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-905:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-906:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-907:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-908:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-910:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-915:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-917:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-918:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-919:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-920:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-921:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-922:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-925:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-926:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-927:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-928:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-929:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-936:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-946:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-947:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-948:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-950:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-955:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-960:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-961:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-962:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-963:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-966:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-968:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-969:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-970:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-981:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-982:1",
+    "name": 1
+   },
+   {
+    "card": "more_cards:card-983:1",
+    "name": 6
+   },
+   {
+    "card": "more_cards:card-984:1",
+    "name": 3
+   },
+   {
+    "card": "more_cards:card-985:1",
+    "name": 3
+   }
+  ]
+ }
+}

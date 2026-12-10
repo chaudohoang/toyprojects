@@ -1,0 +1,42 @@
+{
+  "id": "story-tower",
+  "name": "Story Tower - hiện cốt truyện trước ván đấu",
+  "version": "2.12",
+  "author": "MONKEYKING34479 (Gmail: mokeyking34479@gmail.com)",
+  "description": "Tháp Ký Ức: trước ván đấu hiện cốt truyện rồi 4 câu hội thoại Yugi và đối thủ (mỗi tầng khác nhau); trong ván đấu có câu phản ứng (kinh ngạc, sợ hãi, chế nhạo, khi bài mạnh/yếu hoặc điểm sinh mệnh thấp), cả ở cốt truyện chính; hết ván hiện lời thắng/thua. Có voice-over thì được đọc thành tiếng. Là mod code (xem README.txt). Luôn hiện khung tác giả.",
+  "min_api": 12,
+  "game": "slus_01411",
+  "library": "story-tower",
+  "enabled": true,
+  "restart": true,
+  "after": [
+    "yfm-tower",
+    "yfm-tower-test"
+  ],
+  "settings": [
+    {
+      "key": "show_story",
+      "label": "Hiện cốt truyện trước ván đấu",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "show_dialogue",
+      "label": "Hội thoại Yugi và đối thủ trước ván đấu",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "show_reactions",
+      "label": "Câu phản ứng trong ván đấu, lời thắng/thua",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "voice_lines",
+      "label": "Đọc thành tiếng (cần voice-over)",
+      "type": "bool",
+      "default": 1
+    }
+  ]
+}

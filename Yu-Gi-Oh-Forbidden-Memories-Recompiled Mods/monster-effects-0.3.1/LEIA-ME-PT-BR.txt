@@ -1,0 +1,230 @@
+MONSTER EFFECTS v0.34.0
+======================
+
+FOR THE CURRENT GAME VERSION USED IN THE PROJECT:
+Yu-Gi-Oh! Forbidden Memories Recompiled v0.2.1-preview.1 / API 10.
+This update is not for v0.2.0 or v0.1.4.
+See ATUALIZACOES-0.34.0.md for what's new and the validation limits.
+In the Chest, select the new E at the end of ORDER with START/SELECT to see
+only cards with an effect from this mod, in numeric order. Selecting another
+icon returns to the full list. On the keyboard, use the keys assigned to those
+buttons in Controls. The deck still shows all cards; real quantities and
+the add/remove commands are unchanged. Disabled effects also appear, with a
+gray E. The filter does not need AI Hard Mode.
+Wodan now updates its ATK without a marker, animated notice or activation sound.
+Mystic Lamp, Leghul, Ooguchi and Jinzo #7 attack empty zones without the
+extra notice of the card growing after the direct attack.
+New cards since public version 0.24.0: 266 Princess of Tsurugi,
+269 Versago the Destroyer, 368 Shadow Ghoul, 371 Sanga of the Thunder,
+372 Kazejin, 373 Suijin, 386 Harpie's Pet Dragon, 393 Zone Eater and
+394 Steel Scorpion, 387 Mystic Lamp, 397 Leghul, 398 Ooguchi,
+399 Swordsman from a Foreign Land, 407 Machine King and 422 Jinzo #7. The new cards 428 Magician of Faith, 462 The Immortal of Thunder,
+469 Armed Ninja, 478 Insect Soldiers of the Sky, 488 Rainbow Flower,
+490 Needle Ball and 492 Hoshiningen are also included, along with 493 Maha Vailo: 39 effects.
+Zone marks the monster it attacks: counter 5 until destruction in the End Phase
+of the fifth following turn, counting both duelists. Steel marks an attacker that
+is not a Machine: counter 2 until the End Phase of that attacker's second following turn.
+The number sits in a compact circle above the target; the colored border shrinks
+like a timer. Gold = Zone, pink/red = Steel. When a new mark is applied, the
+source card grows and fades using the existing presentation.
+The turn of the attack does not count. The mark stays even if the source dies and
+is removed when the target leaves the field. Repeated attacks do not reset its deadline.
+Dragon gains 300 ATK/DEF for each face-up "Harpie Lady" card on both fields.
+Sisters counts as one card. Set sources do not count. Both forecast stats
+appear in the hand and are taken into account by both AIs. Silent update,
+like Shadow: no sound, circle, activation card or popup.
+The original Harpie Lady/Sisters are recognized by their IDs, even with the game
+in another language. Extra cards/names replaced by other mods must contain
+"Harpie Lady"; there is no automatic translation of this mod's descriptions.
+Sanga/Kazejin/Suijin, once per turn per copy, set the attacker's ATK to zero
+only in damage calculation on the opponent's turn. They must be face-up BEFORE
+the attack: revealing a face-down card does not activate it in that battle. The
+attacker's real ATK, equipment and DEF stay normal after the calculation.
+When updating, resume from the normal save: quick states from the previous version
+use another format and are rejected by the game.
+LOAD still has a limitation: some automatic quick states failed
+after a restart, in the previous version too. Prefer the game's normal save.
+368 Shadow Ghoul gains 100 ATK for each monster in its own owner's Graveyard.
+The hand shows its forecast ATK; the normal AI and Hard Mode evaluate this bonus.
+The bonus remains after battles and also exists when the card is Set.
+Shadow updates its ATK silently: no sound, circle or animated notice.
+Princess shows negative damage in red using the native LP recovery
+animation itself. Positive recovery stays green.
+All monsters with an implemented effect use the game's native Orange frame.
+
+INSTALLATION
+
+1. Close the game before installing or updating the mod.
+2. Extract "mods/monster-effects" and "mods/ai-hard-mode" from the ZIP into the game's "mods".
+3. Confirm replacing the files if a previous version is installed.
+4. Open the game and go to Game > Mods > Monster Effects.
+5. Enable "Enable monster effects" and the individual effects you want.
+
+The AI Hard Mode 0.1.7 adapter is in the separate ai-hard-mode folder; it is not
+inside monster-effects. Hard Mode is optional and stays off by
+default. This adapted version lets Hard Mode's own planning
+consider the special Fusions, Shadow/Machine King's forecast ATK,
+the Dragon's ATK/DEF and direct attacks into empty zones. The normal AI also
+uses these effects without enabling Hard Mode. To use it, open Game > Mods > AI Hard
+Mode and enable the mod, keeping hand planning and Fusion search on.
+Restarting the game is required. Copying only monster-effects does not include the helper.
+
+NEW CARDS 0.31.0
+
+387 Mystic Lamp / 397 Leghul / 398 Ooguchi / 422 Jinzo #7: select the card
+to attack and confirm an empty opposing monster zone. Inflicts direct
+damage even with other monsters on their field; five occupied zones prevent
+the option. The normal AI and Hard Mode consider the play.
+399 Swordsman: marks the monster it attacked. Destruction in the fifth following
+End Phase, on both sides, not counting the original turn; compact blue timer.
+407 Machine King: +100 ATK for each face-up Machine on either field, including
+itself. The hand forecast includes a face-up entry; silent bonus.
+
+IMPLEMENTED CARDS
+
+012 - Swamp Battleguard
+Gains 500 ATK for each Lava Battleguard you control.
+
+023 - The Wicked Worm Beast
+If it is face-up on the field, it returns to its owner's hand in the
+End Phase of its owner's turn. If the hand is full, it stays on the field.
+
+040 - Dragon Piper
+Changes all face-up Dragon monsters, on both fields, to
+Attack Position.
+
+048 - Sangan
+When destroyed in battle or by a card effect, adds to the hand a
+random monster from the Deck with original ATK of 1500 or less, if there is room.
+
+058 - Kuriboh
+When an opponent's attack would cause battle damage, discards a Kuriboh from
+the hand and reduces that battle's damage to zero. The battle and the destruction
+of monsters continue normally. The effect also works for the AI.
+
+083 - Castle of Dark Illusions
+When it enters the field face-up, all face-up Zombie monsters,
+on both fields, gain 200 ATK and DEF immediately. While
+Castle stays face-up, the Zombies on the field gain
+another 200 ATK and DEF at the start of its owner's next four turns. Bonuses
+already applied remain until the monster leaves the field.
+
+084 - Reaper of the Cards
+When it enters the field face-up, randomly selects a face-down
+Magic or Trap card in the opponent's spell/trap zone and
+destroys it. Equip and Ritual cards are not targets.
+
+099 - Pumpking the King of Ghosts
+Gains 100 ATK/DEF while Castle of Dark Illusions is face-up
+on the field. At the start of each of its owner's next four turns,
+it gains another 100 ATK/DEF. If there is no face-up Castle, all
+bonuses from this effect disappear and its count resets to zero.
+
+102 - Mask of Darkness
+FLIP: adds a random Trap from its owner's Graveyard to the hand, if there is
+room. The recovered card keeps its original Deck index, with no duplication.
+
+235 - Wodan the Resident of the Forest
+While face-up, gains 100 ATK for each face-up Plant monster
+on either field. The bonus changes
+automatically when the number of Plants changes and affects ATK only.
+
+256 - Dimensional Warrior / D.D. Warrior
+After damage calculation, when this card battles another monster, both
+monsters are destroyed. The normal battle destruction happens first; if
+one of them survives, the effect destroys it right after the battle. When the effect
+activates, the card appears enlarged on screen before the destruction resolves.
+
+258 - Beastking of the Swamps
+When it is the last monster in the Fusion queue (equipment may follow), it substitutes for the monster material
+that produces the strongest possible direct Fusion for the accumulated monster. Being the
+material that just came in at an intermediate step is not enough. Ties are broken
+by printed ATK, then DEF and then the lowest ID. If there are other Goddess or
+Beastking cards before it, those cards are normal real materials; only the last one
+activates, including with two identical copies. The AI considers the special endings and
+builds the real card queue, respecting limits and exclusions.
+
+109 - Goddess with the Third Eye
+Same effect as Beastking, using the shared substitute structure.
+Has its own setting and Orange frame. With the same accumulated base,
+ending with Goddess or Beastking gives the same result; in a direct combination
+between them, the earlier card is the real base, and its Fusions depend on the table.
+
+266 - Princess of Tsurugi
+When it enters the field face-up, inflicts 500 damage to the opponent
+for each Spell/Trap on their field, including Set ones. It is not FLIP.
+
+269 - Versago the Destroyer
+Same effect as Beastking and Goddess, using the same substitute registry.
+Only the last monster activates; equipment may follow it.
+
+386 - Harpie's Pet Dragon
+Gains 300 ATK/DEF for each face-up card with "Harpie Lady" in its name on either field.
+Harpie Lady Sisters counts as one card. The Dragon keeps its bonus while Set,
+after rebuilds and battles; the hand shows the forecast ATK/DEF. No animation.
+
+393 - Zone Eater
+A monster attacked by this card is destroyed in the End Phase of the fifth turn
+after the attack. Counter Z5 to Z0 above the target; counts both players' turns.
+
+394 - Steel Scorpion
+An attacker that is not a Machine is destroyed in the End Phase of its second
+turn after attacking Steel Scorpion. Counter S2 to S0 above the target.
+A face-down Steel can mark when revealed by the attack, even if it dies.
+Both reuse the native field destruction and work for both sides.
+
+In the Chest/Deck, an E indicates an implemented card: gold when enabled,
+gray when disabled or dimmed by quantity. It can be hidden in the
+settings. In the Chest it sits beside the ID, without covering the name or New!.
+
+The original Fusion Helper keeps showing the normal Fusions. Below it,
+a compact "Beastking:", "Goddess:" or "Versago:" row shows the best Fusion the hand
+can make with a substitute as the last monster and compatible equipment after it. The small B1/B2, G1/G2 or V1/V2 badges
+show the order of that option over the card artwork,
+separate from the normal badges. The row turns green when the current selection
+reaches the best special result and red when it does not. It respects
+the game's Fusion Helper option and disappears without an enabled substitute in the hand. The original Fusion Helper code remains untouched.
+Controlled tests passed; the visual layout and a real duel still need
+to be checked in the game. Other mods with arbitrary gameplay rules
+remain subject to the original Helper's restrictions.
+
+NOTES
+
+- Each effect can be disabled separately in the mod's settings.
+- The original descriptions of these cards are replaced by the effect
+  texts.
+- The mod requires the recompiled version of Yu-Gi-Oh! Forbidden Memories with mod
+  API 10 on v0.2.1-preview.1. Do not install this version on v0.2.0.
+
+HISTORY LOG (the pending duel validations have not been closed)
+
+v0.23.0: small font adjusted to the overlay's real scale; the AI now searches for
+legal two-card queues from the hand and no longer confuses the field index with the hand index.
+Crash-30284 was reproduced at the boundary between the ELF mod and the Windows host. The new
+fusion_core keeps the official algorithm inside the mod, avoiding callbacks that
+return structures across incompatible conventions. Test with a real SDK
+object: the old path fails with 0xc0000005; the local path passes 100 cycles.
+The controlled tests passed. Real duel and visual confirmation still pending.
+
+v0.23.1: optional integration with AI Hard Mode 0.1.1 through a shared terminal Fusion query. The Hard Mode planner previously skipped the changed native commands; it now also considers Goddess and Beastking. Without Hard Mode, the integration with the original AI continues. In the test with the table captured from the duel, Trap Master + Beastking produces Judge Man (033), 2200 ATK / 1500 DEF, on both paths. Text and markers enlarged for the new screenshot's resolution. Updated objects require reopening the game; the duel in progress was not interrupted.
+
+Update v0.24.0 / AI Hard Mode v0.1.2:
+The last-card rule now refers to the last MONSTER. Equipment after
+Beastking/Goddess does not prevent the effect. The preview suggests compatible equipment
+at the end and shows ATK/DEF with those bonuses. Both AIs also consider that
+queue, respecting their search limits and the card cost. A monster after
+the substitute makes the earlier card work as a normal real material.
+Reused structures: substitute resolver, shared scalar API,
+equipment/bonus rules, portable Fusion core and per-decision cache.
+Improved structures: pure evaluator of the full queue, search for equipment
+suffixes in both AIs and optional bonus query in the Hard Mode planner.
+Controlled tests do not replace a real duel. Reopen the game after the duel
+to load the new objects; the open duel was not interrupted.
+
+493 - Maha Vailo (0.33.0)
+Gains 500 ATK for each compatible equipment applied, on top of the equipment's
+own bonus. Does not increase DEF through this effect. Book of Secret Arts: 2550/1900;
+two Books and Megamorph: 5050/3400. Keeps the bonus after combat. No extra
+activation with sound or a growing card. The special row below the Fusion Helper
+forecasts the equipment; the card without equipment in the hand keeps its normal value.
+Also works for the normal AI, without requiring Hard Mode to be enabled.

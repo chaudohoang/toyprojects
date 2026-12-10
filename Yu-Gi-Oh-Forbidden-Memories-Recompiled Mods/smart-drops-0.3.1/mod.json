@@ -1,0 +1,12 @@
+{
+  "id": "smart-drops",
+  "name": "Smart Drops + StarChips",
+  "version": "1.1.1",
+  "author": "jonasfelix92",
+  "description": "Limits rewards to three copies per card; exhausted S/A pools fall back to B/C/D before converting a drop to five StarChips.",
+  "library": "smart-drops",
+  "enabled": false,
+  "restart": false,
+  "data": [],
+  "min_api": 12
+}

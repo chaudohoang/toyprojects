@@ -1,0 +1,37 @@
+# Ritual monsters: drawn with the blue frame ("Ritual monsters blue").
+# The monster each of this game's 24 ritual cards summons.
+# Delete a line to give a card back its normal frame, or add numbers; '#' starts a comment.
+356	# Super War-lion
+357	# Yamadron
+360	# Zera The Mant
+362	# Millennium Shield
+364	# Black Luster Soldier
+365	# Fiend's Mirror
+374	# Gate Guardian
+380	# Blue-eyes Ultimate Dragon
+701	# Performance of Sword
+702	# Hungry Burger
+703	# Sengenjin
+704	# Skull Guardian
+705	# Tri-horned Dragon
+706	# Serpent Night Dragon
+708	# Cosmo Queen
+709	# Chakra
+710	# Crab Turtle
+715	# Psycho-Puppet
+716	# Garma Sword
+717	# Javelin Beetle
+718	# Fortress Whale
+719	# Dokurorider
+720	# Mask of Shine & Dark
+722	# Magician of Black Chaos
+
+# More Cards (the "more_cards" mod; the older "newcards" one, id my-mod, works too): its new cards, by identity.
+# Lines like these are ignored when that mod is not installed.
+more_cards:card-9:1	# Relinquished
+more_cards:card-127:1	# The Masked Beast
+more_cards:card-248:1	# Shinato, King of a Higher Plane
+# More Cards 1.4
+more_cards:card-156:1	# Valkyrion the Magna Warrior
+more_cards:card-300:1	# Arcana Knight Joker
+more_cards:card-335:1	# Legendary Flame Lord

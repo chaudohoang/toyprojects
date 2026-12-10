@@ -1,0 +1,81 @@
+# Cards drawn with the purple fusion frame when "Which cards" is "Fusion monsters of the card game".
+# The cards of this game that are Fusion Monsters in the real card game (a list made by hand).
+# Delete a line to give a card back its normal frame, or add numbers; '#' starts a comment.
+# Re-apply the mod or restart the game after editing.
+15	# Flame Swordsman
+30	# Zombie Warrior
+37	# Gaia the Dragon Champion
+43	# Karbonala Warrior
+69	# Thousand Dragon
+86	# Barox
+92	# Rabid Horseman
+133	# Charubin the Fire Knight
+168	# Darkfire Dragon
+189	# Fusionist
+215	# Flame Ghost
+217	# B. Skull Dragon
+230	# Rare Fish
+294	# Dragoness the Wicked Knight
+370	# Labyrinth Tank
+385	# Bickuribox
+389	# Giltia the D. Knight
+409	# Metal Dragon
+427	# Kaiser Dragon
+437	# Deepsea Shark
+458	# Kaminari Attack
+465	# Punished Eagle
+467	# Crimson Sunbird
+471	# Soul Hunter
+487	# Flower Wolf
+495	# Musician King
+508	# Cyber Saurus
+509	# Bracchio-raidus
+531	# Mystical Sand
+533	# Kwagar Hercules
+564	# Great Mammoth of Goldfine
+572	# Empress Judge
+594	# Rose Spectre of Dunn
+613	# Twin-headed Thunder Dragon
+618	# Warrior of Tradition
+707	# Skull Knight
+713	# Meteor B. Dragon
+380	# Blue-eyes Ultimate Dragon (a ritual result in this game)
+
+# More Cards (the "more_cards" mod; the older "newcards" one, id my-mod, works too): its new cards, by identity.
+# Lines like these are ignored when that mod is not installed.
+more_cards:card-12:1	# Thousand-Eyes Restrict
+more_cards:card-28:1	# Chimera the Flying Mythical
+more_cards:card-72:1	# The Last Warrior from A. Planet
+more_cards:card-86:1	# Humanoid Worm Drake
+more_cards:card-110:1	# Alligator's Sword Dragon
+more_cards:card-205:1	# Five-Headed Dragon
+more_cards:card-206:1	# Dragon Master Knight
+more_cards:card-209:1	# XYZ-Dragon Cannon
+more_cards:card-233:1	# XY-Dragon Cannon
+more_cards:card-234:1	# XZ-Tank Cannon
+more_cards:card-235:1	# YZ-Tank Dragon
+more_cards:card-245:1	# Dark Paladin
+more_cards:card-249:1	# Dark Flare Knight
+more_cards:card-290:1	# St. Joan
+more_cards:card-295:1	# Super Robolady
+more_cards:card-296:1	# Super Roboyarou
+more_cards:card-300:1	# Arcana Knight Joker
+# More Cards 1.4
+more_cards:card-390:1	# Sanwitch
+more_cards:card-391:1	# Master of Oz
+more_cards:card-392:1	# King Dragun
+more_cards:card-422:1	# Egyptian God Slime
+more_cards:card-463:1	# Doom Virus Dragon
+more_cards:card-464:1	# Dark Magician Girl the D. Knight
+more_cards:card-465:1	# Tyrant Burst Dragon
+more_cards:card-466:1	# Amulet Dragon
+more_cards:card-467:1	# Mirror Force Dragon
+more_cards:card-468:1	# Blue-Eyes Tyrant Dragon
+more_cards:card-469:1	# Horned Saurus
+more_cards:card-477:1	# Timaeus the Knight of Destiny
+more_cards:card-478:1	# Rocket Hermos Cannon
+more_cards:card-479:1	# Goddess Bow
+more_cards:card-480:1	# Time Magic Hammer
+more_cards:card-481:1	# Red-Eyes Black Dragon Sword
+more_cards:card-526:1	# The Duke of Demise
+more_cards:card-551:1	# Ryu Senshi

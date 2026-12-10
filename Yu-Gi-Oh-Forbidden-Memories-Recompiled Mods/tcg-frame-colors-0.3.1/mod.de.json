@@ -1,0 +1,897 @@
+{
+    "id": "tcg-frame-colors",
+    "name": "TCG Frame Colors",
+    "version": "6.0",
+    "author": "ZET",
+    "description": "Kartenrahmen in den Farben des echten Kartenspiels: Fusionsmonster lila, Ritualmonster blau, Effektmonster orange, Ritualzauber grün, jedes mit eigener Option. Optionale saubere HD-Rahmen (blau, lila, orange, grün) für das Forbidden Memories HD-Paket (make_hd_frames.py einmal ausführen).",
+    "min_api": 4,
+    "game": "slus_01411",
+    "after": [
+        "forbidden-memories-hd"
+    ],
+    "library": "tcg-frame-colors",
+    "enabled": true,
+    "settings": [
+        {
+            "key": "fusion_purple",
+            "label": "Fusionsmonster lila",
+            "type": "bool",
+            "default": 1
+        },
+        {
+            "key": "list",
+            "label": "Welche Fusionsmonster",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Fusionsmonster des Kartenspiels",
+                "Jedes Fusionsergebnis dieses Spiels"
+            ],
+            "description": "Die Listen sind tcg_fusions.txt und fm_fusions.txt im Ordner des Mods; bearbeite sie, um Karten hinzuzufügen oder zu entfernen."
+        },
+        {
+            "key": "mod_fusions_purple",
+            "label": "Fusionsergebnisse von Mods lila",
+            "type": "choice",
+            "default": 0,
+            "description": "Monster, die die Fusionen eines Mods ergeben (More Fusions, More Cards), bekommen den lila Rahmen statt der Farbe der anderen Optionen: wähle, welche Farben lila werden. Die eigene Wahl einer More-Cards-Karte bleibt.",
+            "choices": [
+                "Aus",
+                "Die gelben",
+                "Die gelben und orangen",
+                "Die gelben und blauen",
+                "Die blauen und orangen",
+                "Alle"
+            ]
+        },
+        {
+            "key": "ritual_blue",
+            "label": "Ritualmonster blau",
+            "type": "bool",
+            "default": 1,
+            "description": "Die Monster, die die Ritualkarten dieses Spiels beschwören (rituals.txt)."
+        },
+        {
+            "key": "colour_yamadron",
+            "label": "Rahmen von Yamadron",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Blau (Ritual)",
+                "Lila (Fusion)"
+            ],
+            "description": "Hier ein Ritualmonster, das auch ein Fusionsergebnis dieses Spiels ist. Diese Wahl hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "colour_blue_eyes_ultimate",
+            "label": "Rahmen von Blue-Eyes Ultimate Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Blau (Ritual)",
+                "Lila (Fusion)"
+            ],
+            "description": "Hier ein Ritualmonster, im echten Kartenspiel ein Fusionsmonster. Diese Wahl hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "colour_gate_guardian",
+            "label": "Rahmen von Gate Guardian",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Blau (Ritual)",
+                "Orange (Effekt)"
+            ],
+            "description": "Hier ein Ritualmonster, im echten Kartenspiel ein Effektmonster. Diese Wahl hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "effect_orange",
+            "label": "Effektmonster orange",
+            "type": "bool",
+            "default": 1,
+            "description": "Die gelben Monster, die im echten Kartenspiel Effektmonster sind (effects.txt), bekommen den orangen Rahmen."
+        },
+        {
+            "key": "effect_over_fusion",
+            "label": "Effekt-Orange vor Fusions-Lila",
+            "type": "bool",
+            "default": 0,
+            "description": "Ein Effektmonster, das auch auf der Fusionsliste steht, wird orange statt lila. Nur wichtig mit \"Jedes Fusionsergebnis dieses Spiels\"."
+        },
+        {
+            "key": "hd_blue",
+            "label": "HD-Blau",
+            "type": "bool",
+            "default": 1,
+            "description": "Blaue Rahmen aus den HD-Bildern von make_hd_frames.py (der HD-Monsterrahmen umgefärbt). Aus, oder ohne diese Bilder: der Rahmen des Spiels per Palette blau gefärbt. Wirkt ab dem nächsten Bildschirm oder Duell."
+        },
+        {
+            "key": "hd_purple",
+            "label": "HD-Lila",
+            "type": "bool",
+            "default": 1,
+            "description": "Der HD-Monsterrahmen lila umgefärbt, passend zu den anderen Farben (braucht make_hd_frames.py). Aus: das eigene Lila des HD-Pakets."
+        },
+        {
+            "key": "hd_orange",
+            "label": "HD-Orange",
+            "type": "bool",
+            "default": 1,
+            "description": "Der HD-Monsterrahmen orange umgefärbt, passend zu den anderen Farben (braucht make_hd_frames.py). Aus: das eigene Orange des HD-Pakets."
+        },
+        {
+            "key": "hd_green",
+            "label": "HD-Grün",
+            "type": "bool",
+            "default": 1,
+            "description": "Zauber- und Ausrüstungskarten auf der Hand und auf dem Feld: der HD-Monsterrahmen grün umgefärbt, wie die anderen Farben (braucht make_hd_frames.py). Die große Karte behält das Grün des HD-Pakets, das für das Layout der Zauberkarten gemacht ist. Aus: das eigene Grün des HD-Pakets."
+        },
+        {
+            "key": "back_seam",
+            "label": "Geglättete Kartenrückseite",
+            "type": "bool",
+            "default": 1,
+            "description": "Die geglättete HD-Kartenrückseite von make_hd_frames.py, auf jeder Karte."
+        },
+        {
+            "key": "ritual_spell_green",
+            "label": "Ritualkarten grün",
+            "type": "bool",
+            "default": 0,
+            "description": "Die Ritualkarten selbst (Black Luster Ritual...), in diesem Spiel blau, bekommen den grünen Zauberkartenrahmen, wie die Zauber, die sie im Kartenspiel sind."
+        },
+        {
+            "key": "large",
+            "label": "Große Karte",
+            "type": "bool",
+            "default": 1,
+            "description": "Die große Karte: Handvorschau, Bibliothek, Deck bauen, Passwort, Ergebnisse."
+        },
+        {
+            "key": "small",
+            "label": "Hand- und Feldkarten",
+            "type": "bool",
+            "default": 1
+        },
+        {
+            "key": "field",
+            "label": "3D-Feldkarten",
+            "type": "bool",
+            "default": 1
+        },
+        {
+            "key": "library",
+            "label": "Bibliotheksraster",
+            "type": "bool",
+            "default": 1,
+            "description": "Die kleinen Karten im Raster der Bibliothek. Wirkt beim nächsten Öffnen der Bibliothek."
+        },
+        {
+            "key": "gods",
+            "label": "Ägyptische Götter: eigene Farben",
+            "type": "bool",
+            "default": 1,
+            "description": "Kompatibilität mit More Cards: Slifer rot, Obelisk dunkelblau und Ra golden, auf der großen Karte, auf der Hand, auf dem Feld und im Bibliotheksraster."
+        },
+        {
+            "key": "card_mod_frames",
+            "label": "Von Kartenmods gewählte Rahmen",
+            "type": "bool",
+            "default": 0,
+            "description": "Ein Kartenmod kann den Rahmen einiger seiner Monster wählen (More Cards 1.4: Slifer, die Ritualmonster und Orange für Monster, denen er Effekte gibt). An: diese Karten behalten diesen Rahmen. Aus: dieser Mod färbt sie."
+        },
+        {
+            "key": "card_mod_purple",
+            "label": "Lila der Kartenmods: Farbe dieses Mods",
+            "type": "bool",
+            "default": 0,
+            "description": "Mit \"Von Kartenmods gewählte Rahmen\" an: Monster, die ein Kartenmod lila (Fusion) zeichnet, bekommen die Farbe dieses Mods; der Rest behält den Rahmen des Kartenmods."
+        },
+        {
+            "key": "mc_card_19",
+            "label": "More Cards: Lord of D.",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_20",
+            "label": "More Cards: Red-Eyes Black Metal Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_53",
+            "label": "More Cards: Deepsea Warrior",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_76",
+            "label": "More Cards: Beast of Talwar",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_93",
+            "label": "More Cards: UFO Turtle",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_106",
+            "label": "More Cards: Mystic Tomato",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_113",
+            "label": "More Cards: The Legendary Fisherman",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_199",
+            "label": "More Cards: Gilford the Lightning",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_201",
+            "label": "More Cards: Cyber Harpie Lady",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_204",
+            "label": "More Cards: Dark Sage",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_216",
+            "label": "More Cards: Perfect Machine King",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_236",
+            "label": "More Cards: Exodia Necross",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_238",
+            "label": "More Cards: Lava Golem",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_251",
+            "label": "More Cards: Berserk Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_252",
+            "label": "More Cards: Command Angel",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_272",
+            "label": "More Cards: Fairy King Truesdale",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_5",
+            "label": "More Cards: Manga Ryu-Ran",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_6",
+            "label": "More Cards: Toon Mermaid",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_7",
+            "label": "More Cards: Toon Summoned Skull",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_45",
+            "label": "More Cards: Blue-Eyes Toon Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_88",
+            "label": "More Cards: Buster Blader",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_156",
+            "label": "More Cards: Valkyrion the Magna Warrior",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Blau (Ritual)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards: ein Monster, das ein Ritual von More Cards beschwört und das im Kartenspiel ein Effektmonster ist. Eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_198",
+            "label": "More Cards: Toon Dark Magician Girl",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_300",
+            "label": "More Cards: Arcana Knight Joker",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Blau (Ritual)",
+                "Lila (Fusion)"
+            ],
+            "description": "Kompatibilität mit More Cards: ein Monster, das ein Ritual von More Cards beschwört und das im Kartenspiel ein Fusionsmonster ist. Eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_330",
+            "label": "More Cards: Jigabyte",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_396",
+            "label": "More Cards: Swift Gaia the Fierce Knight",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_406",
+            "label": "More Cards: Possessed Dark Soul",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_439",
+            "label": "More Cards: Kuribabylon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_442",
+            "label": "More Cards: Obnoxious Celtic Guard",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_444",
+            "label": "More Cards: Gearfried the Swordmaster",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_447",
+            "label": "More Cards: Blue Flame Swordsman",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_489",
+            "label": "More Cards: Guardian Angel Joan",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_509",
+            "label": "More Cards: Doomcaliber Knight",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_518",
+            "label": "More Cards: Insect Princess",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_527",
+            "label": "More Cards: Winged Sage Falcos",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_534",
+            "label": "More Cards: Rare Metal Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_535",
+            "label": "More Cards: Vampire Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_538",
+            "label": "More Cards: Sorcerer of Dark Magic",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_539",
+            "label": "More Cards: Blue-Eyes Shining Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_542",
+            "label": "More Cards: Theinen the Great Sphinx",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_544",
+            "label": "More Cards: Toon Masked Sorcerer",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_545",
+            "label": "More Cards: Toon Goblin Attack Force",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_546",
+            "label": "More Cards: Toon Cannon Soldier",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_547",
+            "label": "More Cards: Toon Gemini Elf",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_554",
+            "label": "More Cards: Ryu Kokki",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_555",
+            "label": "More Cards: Red-Eyes Darkness Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "mc_card_557",
+            "label": "More Cards: Ice Queen",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Wie die anderen Optionen",
+                "Lila (Fusion)",
+                "Orange (Effekt)"
+            ],
+            "description": "Kompatibilität mit More Cards (dem Mod newcards): ein Effektmonster im Kartenspiel, das More Cards zu einem Fusionsergebnis macht. Wichtig mit „Jedes Fusionsergebnis dieses Spiels“; eine Wahl hier hat Vorrang vor den anderen Farboptionen."
+        },
+        {
+            "key": "full_bleed",
+            "label": "Anime-Rahmen in TCG-Farben",
+            "type": "bool",
+            "default": 0,
+            "description": "Der Anime-Kartenrahmen (von d02d02 und Hræzlyr, aus dem Forbidden Memories HD-Pack) in den Farben dieses Mods: violette Fusionen, blaue Rituale, orange Effektmonster und die Ägyptischen Götter. Braucht Recompiled 0.3.1 oder neuer. Solange dieser Mod an ist, nutze diese Option statt \"Anime card frame\" des HD-Packs."
+        }
+    ],
+    "conflicts": [
+        "fusion-frames"
+    ],
+    "card_layout": {
+        "spell": {
+            "icon": {
+                "x": 62,
+                "y": 163
+            },
+            "art": {
+                "x": 3,
+                "y": 3,
+                "width": 134,
+                "height": 139
+            }
+        },
+        "frame_styles": {
+            "gold": {
+                "image": "anime/anime_frame_monster.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "gold"
+            },
+            "green": {
+                "image": "anime/anime_frame_magic.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "green"
+            },
+            "pink": {
+                "image": "anime/anime_frame_trap.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "pink"
+            },
+            "orange": {
+                "image": "anime/anime_frame_orange.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "orange"
+            },
+            "purple": {
+                "image": "anime/tcg_purple.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "purple"
+            },
+            "blue": {
+                "image": "anime/tcg_blue.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "blue"
+            },
+            "ritual-blue": {
+                "image": "anime/tcg_ritual_blue.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "blue"
+            },
+            "tcg-slifer": {
+                "image": "anime/tcg_slifer.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "orange"
+            },
+            "tcg-obelisk": {
+                "image": "anime/tcg_obelisk.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "blue"
+            },
+            "tcg-ra": {
+                "image": "anime/tcg_ra.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "gold"
+            }
+        },
+        "frame_for": [
+            {
+                "class": "ritual_spell",
+                "style": "green"
+            },
+            {
+                "class": "effect_monster",
+                "style": "orange"
+            },
+            {
+                "class": "spell",
+                "style": "green"
+            },
+            {
+                "class": "equip",
+                "style": "green"
+            },
+            {
+                "class": "trap",
+                "style": "pink"
+            },
+            {
+                "class": "monster",
+                "style": "gold"
+            }
+        ],
+        "default_style": "gold",
+        "attribute": {
+            "x": 114,
+            "y": 149
+        },
+        "atk": {
+            "x": 38,
+            "y": 179
+        },
+        "def": {
+            "x": 102,
+            "y": 179
+        },
+        "stars": {
+            "x": 59,
+            "y": 153
+        },
+        "art": {
+            "x": 3,
+            "y": 3,
+            "width": 134,
+            "height": 139
+        },
+        "digits": {
+            "image": "anime/anime_digits.png",
+            "width": 10,
+            "height": 12,
+            "step": 10
+        }
+    },
+    "textures": "textures"
+}

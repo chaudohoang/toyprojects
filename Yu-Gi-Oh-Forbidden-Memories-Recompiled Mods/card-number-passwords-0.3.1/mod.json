@@ -1,0 +1,13 @@
+{
+  "id": "card-number-passwords",
+  "name": "Card Number Passwords",
+  "version": "1.0.0",
+  "author": "Douglas",
+  "description": "Usa o numero da carta como password de 8 digitos e permite configurar o preco em StarChips.",
+  "library": "card-number-passwords",
+  "enabled": true,
+  "restart": false,
+  "min_api": 4,
+  "after": [],
+  "data": []
+}

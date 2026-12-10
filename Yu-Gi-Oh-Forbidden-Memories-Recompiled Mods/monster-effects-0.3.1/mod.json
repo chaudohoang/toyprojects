@@ -1,0 +1,789 @@
+{
+  "id": "monster-effects",
+  "name": "Monster Effects",
+  "version": "0.37.1",
+  "author": "jonasfelix92",
+  "description": "Adds configurable monster effects and extensions for Dark Hole and Harpie's Feather Duster.",
+  "min_api": 12,
+  "game": "slus_01411",
+  "library": "monster-effects",
+  "enabled": true,
+  "restart": true,
+  "settings": [
+    {
+      "key": "shadow_ghoul",
+      "label": "368 Shadow Ghoul",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 100 ATK for each monster in its owner's Graveyard, including while Set."
+    },
+    {
+      "key": "all_effects",
+      "label": "Enable card effects",
+      "type": "bool",
+      "default": 1,
+      "description": "Master switch for all effects implemented by this mod. Individual monster switches appear below as effects are added."
+    },
+    {
+      "key": "colored_stats",
+      "label": "Color modified ATK / DEF",
+      "type": "bool",
+      "default": 1,
+      "description": "Show ATK/DEF in green above the printed value and red below it."
+    },
+    {
+      "key": "mark_effect_cards",
+      "label": "Mark effect cards in Chest / Deck",
+      "type": "bool",
+      "default": 1,
+      "description": "Show E beside cards implemented by this mod in deck editing: gold when enabled, gray when disabled."
+    },
+    {
+      "key": "swamp_battleguard",
+      "label": "012 Swamp Battleguard",
+      "type": "bool",
+      "default": 1,
+      "description": "This card gains 500 ATK for each \"Lava Battleguard\" you control."
+    },
+    {
+      "key": "wicked_worm_beast",
+      "label": "023 The Wicked Worm Beast",
+      "type": "bool",
+      "default": 1,
+      "description": "This face-up card on the field is returned to the owner's hand during the End Phase of your turn."
+    },
+    {
+      "key": "dragon_piper",
+      "label": "040 Dragon Piper",
+      "type": "bool",
+      "default": 1,
+      "description": "Change all face-up Dragon-Type monsters on the field to Attack Position."
+    },
+    {
+      "key": "castle_of_dark_illusions",
+      "label": "083 Castle of Dark Illusions",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters the field face-up: Face-up Zombie-Type monsters gain 200 ATK/DEF. While this card is face-up, they gain 200 more at the start of each of your next 4 turns."
+    },
+    {
+      "key": "sangan",
+      "label": "048 Sangan",
+      "type": "bool",
+      "default": 1,
+      "description": "If this card is destroyed: Add 1 random monster with 1500 or less ATK from your Deck to your hand."
+    },
+    {
+      "key": "kuriboh",
+      "label": "058 Kuriboh",
+      "type": "bool",
+      "default": 1,
+      "description": "When an opponent's monster attacks and would cause battle damage, discard this card from your hand to take no battle damage from that battle."
+    },
+    {
+      "key": "reaper_of_the_cards",
+      "label": "084 Reaper of the Cards",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters the field face-up: Destroy 1 random Set Spell or Trap Card on your opponent's field."
+    },
+    {
+      "key": "pumpking_the_king_of_ghosts",
+      "label": "099 Pumpking the King of Ghosts",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 100 ATK/DEF while Castle is face-up. At the start of each of its owner's next 4 turns, gains another 100 ATK/DEF. Losing Castle removes and resets this effect."
+    },
+    {
+      "key": "mask_of_darkness",
+      "label": "102 Mask of Darkness",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Add 1 random Trap Card from your Graveyard to your hand."
+    },
+    {
+      "key": "white_magical_hat",
+      "label": "114 White Magical Hat",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card inflicts battle damage to your opponent, they discard 1 random card from their hand."
+    },
+    {
+      "key": "mysterious_puppeteer",
+      "label": "166 Mysterious Puppeteer",
+      "type": "bool",
+      "default": 1,
+      "description": "When another monster is Normal Summoned or flipped face-up, this card's controller gains 500 LP, even above 8000."
+    },
+    {
+      "key": "trap_master",
+      "label": "224 Trap Master",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters the field face-up: Reveal 1 random Set card in your opponent's Spell & Trap Zone. Destroy it if it is a Trap Card; otherwise, return it face-down."
+    },
+    {
+      "key": "wodan_the_resident_of_the_forest",
+      "label": "235 Wodan the Resident of the Forest",
+      "type": "bool",
+      "default": 1,
+      "description": "This card gains 100 ATK for each face-up Plant-Type monster on the field."
+    },
+    {
+      "key": "dimensional_warrior",
+      "label": "256 D.D. Warrior",
+      "type": "bool",
+      "default": 1,
+      "description": "After damage calculation, when this card battles a monster: destroy that monster, also destroy this card."
+    },
+    {
+      "key": "beastking_of_the_swamps",
+      "label": "258 Beastking of the Swamps",
+      "type": "bool",
+      "default": 1,
+      "description": "If used as the last monster in a Fusion: substitute for 1 material to make the weakest Fusion. Equips may follow; earlier substitutes act normally."
+    },
+    {
+      "key": "goddess_with_the_third_eye",
+      "label": "109 Goddess with the Third Eye",
+      "type": "bool",
+      "default": 1,
+      "description": "If used as the last monster in a Fusion: substitute for 1 material to make the weakest Fusion. Equips may follow; earlier substitutes act normally."
+    },
+    {
+      "key": "princess_of_tsurugi",
+      "label": "266 Princess of Tsurugi",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters the field face-up: Inflict 500 damage to your opponent for each Spell or Trap Card on their field."
+    },
+    {
+      "key": "versago_the_destroyer",
+      "label": "269 Versago the Destroyer",
+      "type": "bool",
+      "default": 1,
+      "description": "Last monster in a Fusion: replace 1 monster material for the weakest Fusion. Equips may follow. Earlier copies act normally."
+    },
+    {
+      "key": "sanga_of_the_thunder",
+      "label": "371 Sanga of the Thunder",
+      "type": "bool",
+      "default": 1,
+      "description": "Once per turn, if already face-up before being attacked on the opponent's turn: the attacking monster's ATK becomes 0 only during damage calculation."
+    },
+    {
+      "key": "kazejin",
+      "label": "372 Kazejin",
+      "type": "bool",
+      "default": 1,
+      "description": "Once per turn, if already face-up before being attacked on the opponent's turn: the attacking monster's ATK becomes 0 only during damage calculation."
+    },
+    {
+      "key": "suijin",
+      "label": "373 Suijin",
+      "type": "bool",
+      "default": 1,
+      "description": "Once per turn, if already face-up before being attacked on the opponent's turn: the attacking monster's ATK becomes 0 only during damage calculation."
+    },
+    {
+      "key": "harpies_pet_dragon",
+      "label": "386 Harpie's Pet Dragon",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 300 ATK/DEF for each face-up card on the field with \"Harpie Lady\" in its name. Silent bonus, also shown in the hand."
+    },
+    {
+      "key": "zone_eater",
+      "label": "393 Zone Eater",
+      "type": "bool",
+      "default": 1,
+      "description": "A monster attacked by this card is destroyed during the End Phase of the fifth turn after the attack."
+    },
+    {
+      "key": "steel_scorpion",
+      "label": "394 Steel Scorpion",
+      "type": "bool",
+      "default": 1,
+      "description": "A non-Machine monster that attacks this card is destroyed during the End Phase of its controller's second turn after the attack."
+    },
+    {
+      "key": "mystic_lamp",
+      "label": "387 Mystic Lamp",
+      "type": "bool",
+      "default": 1,
+      "description": "This card can attack an empty opposing Monster Zone to attack directly."
+    },
+    {
+      "key": "leghul",
+      "label": "397 Leghul",
+      "type": "bool",
+      "default": 1,
+      "description": "This card can attack an empty opposing Monster Zone to attack directly."
+    },
+    {
+      "key": "ooguchi",
+      "label": "398 Ooguchi",
+      "type": "bool",
+      "default": 1,
+      "description": "This card can attack an empty opposing Monster Zone to attack directly."
+    },
+    {
+      "key": "jinzo_7",
+      "label": "422 Jinzo #7",
+      "type": "bool",
+      "default": 1,
+      "description": "This card can attack an empty opposing Monster Zone to attack directly."
+    },
+    {
+      "key": "swordsman_from_a_foreign_land",
+      "label": "399 Swordsman from a Foreign Land",
+      "type": "bool",
+      "default": 1,
+      "description": "A monster attacked by this card is destroyed during the fifth subsequent End Phase after damage calculation."
+    },
+    {
+      "key": "machine_king",
+      "label": "407 Machine King",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 100 ATK for each face-up Machine monster on either field, including this card."
+    },
+    {
+      "key": "magician_of_faith",
+      "label": "428 Magician of Faith",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Add 1 random Spell Card from your Graveyard to your hand."
+    },
+    {
+      "key": "immortal_of_thunder",
+      "label": "462 The Immortal of Thunder",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Gain 3000 LP. If this card is sent from the field to your Graveyard: Lose 5000 LP."
+    },
+    {
+      "key": "armed_ninja",
+      "label": "469 Armed Ninja",
+      "type": "bool",
+      "default": 1,
+      "description": "On face-up entry: Reveal 1 random Set Spell/Trap your opponent controls. Destroy Spells; Set Traps again."
+    },
+    {
+      "key": "insect_soldiers_of_the_sky",
+      "label": "478 Insect Soldiers of the Sky",
+      "type": "bool",
+      "default": 1,
+      "description": "If this card attacks a WIND monster, it gains 1000 ATK during that battle only."
+    },
+    {
+      "key": "rainbow_flower",
+      "label": "488 Rainbow Flower",
+      "type": "bool",
+      "default": 1,
+      "description": "This card can attack an empty opposing Monster Zone to attack directly."
+    },
+    {
+      "key": "needle_ball",
+      "label": "490 Needle Ball",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters the field face-up: You lose 2000 LP and your opponent loses 1000 LP."
+    },
+    {
+      "key": "hoshiningen",
+      "label": "492 Hoshiningen",
+      "type": "bool",
+      "default": 1,
+      "description": "While this card is face-up on the field: All face-up LIGHT monsters gain 500 ATK, and all face-up DARK monsters lose 400 ATK."
+    },
+    {
+      "key": "maha_vailo",
+      "label": "493 Maha Vailo",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 500 ATK for each Equip Card equipped to this card, in addition to its equip bonuses."
+    },
+    {
+      "key": "dragon_seeker",
+      "label": "500 Dragon Seeker",
+      "type": "bool",
+      "default": 1,
+      "description": "When Normal Summoned or flipped face-up (including by battle): Destroy 1 random face-up Dragon monster on your opponent's field."
+    },
+    {
+      "key": "man_eater_bug",
+      "label": "501 Man-Eater Bug",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Destroy 1 random monster on your opponent's field."
+    },
+    {
+      "key": "muka_muka",
+      "label": "516 Muka Muka",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 300 ATK/DEF for each card in your hand."
+    },
+    {
+      "key": "star_boy",
+      "label": "524 Star Boy",
+      "type": "bool",
+      "default": 1,
+      "description": "While face-up on the field: All face-up WATER monsters gain 500 ATK, and all face-up FIRE monsters lose 400 ATK."
+    },
+    {
+      "key": "milus_radiant",
+      "label": "527 Milus Radiant",
+      "type": "bool",
+      "default": 1,
+      "description": "While face-up on the field: All face-up EARTH monsters gain 500 ATK, and all face-up WIND monsters lose 400 ATK."
+    },
+    {
+      "key": "hane_hane",
+      "label": "541 Hane-Hane",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Return 1 random monster on your opponent's field to its owner's hand. If that hand is full, send it to the Graveyard instead."
+    },
+    {
+      "key": "dark_elf",
+      "label": "551 Dark Elf",
+      "type": "bool",
+      "default": 1,
+      "description": "Each time this card attacks, you lose 1000 Life Points."
+    },
+    {
+      "key": "lava_battleguard",
+      "label": "554 Lava Battleguard",
+      "type": "bool",
+      "default": 1,
+      "description": "Gains 500 ATK for each \"Swamp Battleguard\" you control."
+    },
+    {
+      "key": "needle_worm",
+      "label": "562 Needle Worm",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Send the top 5 cards of your opponent's Deck to the Graveyard."
+    },
+    {
+      "key": "witch_of_the_black_forest",
+      "label": "574 Witch of the Black Forest",
+      "type": "bool",
+      "default": 1,
+      "description": "If this card is destroyed: Add 1 random monster with 1500 or less DEF from your Deck to your hand."
+    },
+    {
+      "key": "weather_report",
+      "label": "583 Weather Report",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Remove opposing Swords of Revealing Light. If removed, your monsters may attack twice this turn (or your next turn if not yours)."
+    },
+    {
+      "key": "dark_hole_swords",
+      "label": "336 Dark Hole: remove Swords",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "feather_duster_equipment",
+      "label": "672 Harpie's Feather Duster: remove Swords and equips",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "greenkappa",
+      "label": "586 Greenkappa",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters the field face-up: randomly select 2 Set Spell/Trap Cards on either side of the field; destroy them. Requires 2 valid targets."
+    },
+    {
+      "key": "morphing_jar",
+      "label": "591 Morphing Jar",
+      "type": "bool",
+      "default": 1,
+      "description": "Both players discard only their physical hands, then draw up to 5 cards from their remaining Decks. This effect does not directly cause a Deck-out loss."
+    },
+    {
+      "key": "little_chimera",
+      "label": "598 Little Chimera",
+      "type": "bool",
+      "default": 1,
+      "description": "While this card is face-up: all FIRE monsters on the field gain 500 ATK, and all WATER monsters lose 400 ATK."
+    },
+    {
+      "key": "penguin_soldier",
+      "label": "602 Penguin Soldier",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Randomly select up to 2 monsters on the field and return them to their owners' hands. Prioritize your opponent's monsters, then your own. A full hand sends the monster to the Graveyard."
+    },
+    {
+      "key": "bladefly",
+      "label": "609 Bladefly",
+      "type": "bool",
+      "default": 1,
+      "description": "While this card is face-up: all WIND monsters on the field gain 500 ATK, and all EARTH monsters lose 400 ATK."
+    },
+    {
+      "key": "electric_lizard",
+      "label": "610 Electric Lizard",
+      "type": "bool",
+      "default": 1,
+      "description": "After a non-Zombie monster attacks this card, that monster cannot attack during its next turn."
+    },
+    {
+      "key": "hourglass_of_courage",
+      "label": "616 Hourglass of Courage",
+      "type": "bool",
+      "default": 1,
+      "description": "When this card enters face-up or is flipped face-up: halve its original ATK and DEF until the End Phase of your next turn, then double its original ATK and DEF."
+    },
+    {
+      "key": "witchs_apprentice",
+      "label": "628 Witch's Apprentice",
+      "type": "bool",
+      "default": 1,
+      "description": "While this card is face-up: all DARK monsters on the field gain 500 ATK, and all LIGHT monsters lose 400 ATK."
+    },
+    {
+      "key": "queens_double",
+      "label": "635 Queen's Double",
+      "type": "bool",
+      "default": 1,
+      "description": "This monster can attack an empty opposing Monster Zone to attack your opponent directly."
+    },
+    {
+      "key": "invader_of_the_throne",
+      "label": "641 Invader of the Throne",
+      "type": "bool",
+      "default": 1,
+      "description": "FLIP: Randomly select 1 opposing monster; exchange control of it and this card. Both must still be on the field."
+    },
+    {
+      "key": "mystical_sheep_1",
+      "label": "642 Mystical Sheep #1",
+      "type": "bool",
+      "default": 1,
+      "description": "As the last monster in a Fusion: substitute for 1 Fusion Material to make the weakest valid Fusion. Equips may follow; earlier substitutes act normally."
+    }
+  ],
+  "cards": [
+    {
+      "replace": 12,
+      "frame": "Orange",
+      "description": "This card gains 500 ATK for each \"Lava Battleguard\" you control."
+    },
+    {
+      "replace": 23,
+      "frame": "Orange",
+      "description": "During the End Phase of your turn, return this face-up card on the field to its owner's hand."
+    },
+    {
+      "replace": 40,
+      "frame": "Orange",
+      "description": "Change all face-up Dragon-Type monsters on the field to Attack Position."
+    },
+    {
+      "replace": 83,
+      "frame": "Orange",
+      "description": "Face-up: face-up Zombie-Type monsters gain 200 ATK/DEF. The effect repeats at the start of each of your next 4 turns."
+    },
+    {
+      "replace": 48,
+      "frame": "Orange",
+      "description": "If this card is destroyed: add 1 random monster with 1500 or less ATK from your Deck to your hand."
+    },
+    {
+      "replace": 58,
+      "frame": "Orange",
+      "description": "If an opponent's monster would inflict battle damage: discard this card from your hand; you take no battle damage from that battle."
+    },
+    {
+      "replace": 84,
+      "frame": "Orange",
+      "description": "When this card enters the field face-up: destroy 1 random face-down Spell or Trap Card on your opponent's field."
+    },
+    {
+      "replace": 99,
+      "frame": "Orange",
+      "description": "While Castle of Dark Illusions is face-up, gains 100 ATK/DEF, plus 100 more ATK/DEF on each of your next 4 turns. If the Castle leaves the field, the bonus is removed."
+    },
+    {
+      "replace": 102,
+      "frame": "Orange",
+      "description": "FLIP: Randomly select 1 Trap Card in your Graveyard; add that card to your hand."
+    },
+    {
+      "replace": 114,
+      "frame": "Orange",
+      "description": "When this card inflicts battle damage to your opponent, they discard 1 random card from their hand."
+    },
+    {
+      "replace": 166,
+      "frame": "Orange",
+      "description": "When another monster is Normal Summoned or flipped face-up, gain 500 LP."
+    },
+    {
+      "replace": 224,
+      "frame": "Orange",
+      "description": "Face-up: Reveal 1 random face-down card in your opponent's Spell & Trap Zone. If it is a Trap Card, destroy it."
+    },
+    {
+      "replace": 235,
+      "frame": "Orange",
+      "description": "This card gains 100 ATK for each face-up Plant-Type monster on the field."
+    },
+    {
+      "replace": 256,
+      "frame": "Orange",
+      "description": "After damage calculation, when this card battles a monster: destroy that monster, and also destroy this card."
+    },
+    {
+      "replace": 258,
+      "frame": "Orange",
+      "description": "As the last monster in a Fusion, substitutes for 1 required monster to make the weakest Fusion. Equips may follow."
+    },
+    {
+      "replace": 109,
+      "frame": "Orange",
+      "description": "As the last monster in a Fusion, substitutes for 1 required monster to make the weakest Fusion. Equips may follow."
+    },
+    {
+      "replace": 266,
+      "frame": "Orange",
+      "description": "When this card enters the field face-up: inflict 500 damage to your opponent for each Spell or Trap Card on their field."
+    },
+    {
+      "replace": 269,
+      "frame": "Orange",
+      "description": "As the last monster in a Fusion, substitutes for 1 required monster to make the weakest Fusion. Equips may follow."
+    },
+    {
+      "replace": 368,
+      "frame": "Orange",
+      "description": "Gains 100 ATK for each monster in your Graveyard, even while face-down."
+    },
+    {
+      "replace": 371,
+      "frame": "Orange",
+      "description": "Once per turn, if this card is attacked while face-up: the attacking monster's ATK becomes 0 during damage calculation."
+    },
+    {
+      "replace": 372,
+      "frame": "Orange",
+      "description": "Once per turn, if this card is attacked while face-up: the attacking monster's ATK becomes 0 during damage calculation."
+    },
+    {
+      "replace": 373,
+      "frame": "Orange",
+      "description": "Once per turn, if this card is attacked while face-up: the attacking monster's ATK becomes 0 during damage calculation."
+    },
+    {
+      "replace": 386,
+      "frame": "Orange",
+      "description": "Gains 300 ATK/DEF for each face-up card on the field with \"Harpie Lady\" in its name."
+    },
+    {
+      "replace": 393,
+      "frame": "Orange",
+      "description": "A monster attacked by this card is destroyed during the End Phase of the fifth turn after the attack."
+    },
+    {
+      "replace": 394,
+      "frame": "Orange",
+      "description": "If a non-Machine monster attacks this card, it is destroyed during the End Phase of its controller's second turn after the attack."
+    },
+    {
+      "replace": 387,
+      "frame": "Orange",
+      "description": "This card can attack your opponent directly by attacking an empty Monster Zone on their field."
+    },
+    {
+      "replace": 397,
+      "frame": "Orange",
+      "description": "This card can attack your opponent directly by attacking an empty Monster Zone on their field."
+    },
+    {
+      "replace": 398,
+      "frame": "Orange",
+      "description": "This card can attack your opponent directly by attacking an empty Monster Zone on their field."
+    },
+    {
+      "replace": 422,
+      "frame": "Orange",
+      "description": "This card can attack your opponent directly by attacking an empty Monster Zone on their field."
+    },
+    {
+      "replace": 399,
+      "frame": "Orange",
+      "description": "A monster attacked by this card is destroyed during the fifth End Phase after damage calculation."
+    },
+    {
+      "replace": 407,
+      "frame": "Orange",
+      "description": "Gains 100 ATK for each face-up Machine-Type monster on either field, including this card."
+    },
+    {
+      "replace": 428,
+      "frame": "Orange",
+      "description": "FLIP: Add 1 random Spell Card from your Graveyard to your hand."
+    },
+    {
+      "replace": 462,
+      "frame": "Orange",
+      "description": "FLIP: Gain 3000 LP. If this card is sent from the field to your Graveyard: lose 5000 LP."
+    },
+    {
+      "replace": 469,
+      "frame": "Orange",
+      "description": "Face-up: reveal 1 random face-down Spell or Trap Card your opponent controls. If it is a Spell Card, destroy it."
+    },
+    {
+      "replace": 478,
+      "frame": "Orange",
+      "description": "If this card attacks a WIND monster, it gains 1000 ATK during that battle only."
+    },
+    {
+      "replace": 488,
+      "frame": "Orange",
+      "description": "This card can attack your opponent directly by attacking an empty Monster Zone on their field."
+    },
+    {
+      "replace": 490,
+      "frame": "Orange",
+      "description": "When this card enters the field face-up: you lose 2000 LP and your opponent loses 1000 LP."
+    },
+    {
+      "replace": 492,
+      "frame": "Orange",
+      "description": "Face-up: all face-up LIGHT monsters gain 500 ATK, and all face-up DARK monsters lose 400 ATK."
+    },
+    {
+      "replace": 493,
+      "frame": "Orange",
+      "description": "Gains 500 ATK for each Equip Card equipped to this card."
+    },
+    {
+      "replace": 500,
+      "frame": "Orange",
+      "description": "When Summoned or flipped, including by battle: destroy 1 random face-up Dragon-Type monster on your opponent's field."
+    },
+    {
+      "replace": 501,
+      "frame": "Orange",
+      "description": "FLIP: Destroy 1 random monster on your opponent's field."
+    },
+    {
+      "replace": 516,
+      "frame": "Orange",
+      "description": "Gains 300 ATK/DEF for each card in your hand."
+    },
+    {
+      "replace": 524,
+      "frame": "Orange",
+      "description": "Face-up: all face-up WATER monsters gain 500 ATK, and all face-up FIRE monsters lose 400 ATK."
+    },
+    {
+      "replace": 527,
+      "frame": "Orange",
+      "description": "Face-up: all face-up EARTH monsters gain 500 ATK, and all face-up WIND monsters lose 400 ATK."
+    },
+    {
+      "replace": 541,
+      "frame": "Orange",
+      "description": "FLIP: Return 1 random monster on your opponent's field to its owner's hand. If that hand is full, send it to the Graveyard."
+    },
+    {
+      "replace": 551,
+      "frame": "Orange",
+      "description": "Each time this card attacks, you lose 1000 LP."
+    },
+    {
+      "replace": 554,
+      "frame": "Orange",
+      "description": "Gains 500 ATK for each \"Swamp Battleguard\" you control."
+    },
+    {
+      "replace": 562,
+      "frame": "Orange",
+      "description": "FLIP: Send the top 5 cards of your opponent's Deck to the Graveyard."
+    },
+    {
+      "replace": 574,
+      "frame": "Orange",
+      "description": "If this card is destroyed: add 1 random monster with 1500 or less DEF from your Deck to your hand."
+    },
+    {
+      "replace": 583,
+      "frame": "Orange",
+      "description": "FLIP: Remove your opponent's Swords of Revealing Light. If removed, your monsters can attack twice this turn, or next turn if this is not yours."
+    },
+    {
+      "replace": 336,
+      "description": "Destroy all monsters on the field, remove all Swords of Revealing Light effects and remove the active Field Spell."
+    },
+    {
+      "replace": 672,
+      "description": "Destroy all of your opponent's Spell and Trap Cards, including equip effects and active Spells on the field."
+    },
+    {
+      "replace": 586,
+      "frame": "Orange",
+      "description": "Face-up: randomly select 2 face-down Spell or Trap Cards on either side of the field; destroy them. Requires 2 valid targets."
+    },
+    {
+      "replace": 591,
+      "frame": "Orange",
+      "description": "FLIP: Both players discard their entire hands, then draw up to 5 cards each. If a Deck has fewer cards, draw the rest; no one loses the duel from this effect."
+    },
+    {
+      "replace": 598,
+      "frame": "Orange",
+      "description": "Face-up: all FIRE monsters on the field gain 500 ATK, and all WATER monsters on the field lose 400 ATK."
+    },
+    {
+      "replace": 602,
+      "frame": "Orange",
+      "description": "FLIP: Randomly select up to 2 monsters on the field and return them to their owners' hands. If a hand is full, send it to the Graveyard."
+    },
+    {
+      "replace": 609,
+      "frame": "Orange",
+      "description": "Face-up: all WIND monsters on the field gain 500 ATK, and all EARTH monsters on the field lose 400 ATK."
+    },
+    {
+      "replace": 610,
+      "frame": "Orange",
+      "description": "After a non-Zombie-Type monster attacks this card, that monster cannot attack during its next turn."
+    },
+    {
+      "replace": 616,
+      "frame": "Orange",
+      "description": "Face-up: its ATK/DEF become half of the original values until the End Phase of your next turn; then they become double the original values."
+    },
+    {
+      "replace": 628,
+      "frame": "Orange",
+      "description": "Face-up: all DARK monsters on the field gain 500 ATK, and all LIGHT monsters on the field lose 400 ATK."
+    },
+    {
+      "replace": 635,
+      "frame": "Orange",
+      "description": "This monster can attack your opponent directly by attacking an empty Monster Zone on their field."
+    },
+    {
+      "replace": 641,
+      "frame": "Orange",
+      "description": "FLIP: Randomly select 1 of your opponent's monsters; exchange control of it and this card. Both must still be on the field."
+    },
+    {
+      "replace": 642,
+      "frame": "Orange",
+      "description": "As the last monster in a Fusion: substitutes for 1 Fusion Material to make the weakest valid Fusion. Equips may follow."
+    }
+  ]
+}

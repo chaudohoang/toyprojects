@@ -1,0 +1,9 @@
+{
+    "id": "duelist-avatars",
+    "name": "Duelist Avatars HUD",
+    "version": "1.2",
+    "author": "TP7Projects",
+    "description": "Displays HD anime character avatars beside the Life Point boxes during duels.",
+    "library": "duelist-avatars",
+    "enabled": true
+}

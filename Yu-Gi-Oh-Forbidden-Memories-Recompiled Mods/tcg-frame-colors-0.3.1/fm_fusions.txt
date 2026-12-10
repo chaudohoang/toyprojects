@@ -1,0 +1,234 @@
+# Cards drawn with the purple fusion frame when "Which cards" is "Every fusion result of this game".
+# Generated from every monster the disc's fusion table can make.
+# Delete a line to give a card back its normal frame, or add numbers; '#' starts a comment.
+# Restart the game (or re-apply the mod) after editing.
+2	# Mystical Elf
+9	# Shadow Specter
+10	# Blackland Fire Dragon
+11	# Sword Arm of Dragon
+15	# Flame Swordsman
+22	# Summoned Skull
+23	# The Wicked Worm Beast
+30	# Zombie Warrior
+31	# Koumori Dragon
+33	# Judge Man
+36	# The Snake Hair
+37	# Gaia the Dragon Champion
+39	# Curse of Dragon
+41	# Celtic Guardian
+63	# Harpie Lady Sisters
+64	# Tiger Axe
+69	# Thousand Dragon
+73	# Kairyu-shin
+82	# Red-eyes B. Dragon
+92	# Rabid Horseman
+96	# Armored Zombie
+97	# Dragon Zombie
+98	# Clown Zombie
+99	# Pumpking the King of Ghosts
+100	# Battle Warrior
+117	# Spirit of the Books
+133	# Charubin the Fire Knight
+138	# Dragon Statue
+149	# Lord of the Lamp
+154	# Fire Reaper
+157	# Firegrass
+162	# Tainted Wisdom
+168	# Darkfire Dragon
+171	# Big Eye
+193	# Turtle Tiger
+215	# Flame Ghost
+217	# B. Skull Dragon
+228	# Wood Remains
+230	# Rare Fish
+244	# Dissolverock
+251	# Enchanting Mermaid
+272	# Mavelus
+294	# Dragoness the Wicked Knight
+357	# Yamadron
+375	# Dungeon Worm
+376	# Monster Tamer
+377	# Ryu-kishin Powered
+386	# Harpie's Pet Dragon
+390	# Launcher Spider
+392	# Metalzoa
+401	# Ushi Oni
+404	# Tatsunootoshigo
+409	# Metal Dragon
+412	# Giga-tech Wolf
+413	# Cyber Soldier
+423	# Dice Armadillo
+425	# Thunder Dragon
+426	# Stone D.
+430	# Water Magician
+431	# Ice Water
+433	# Ancient Elf
+434	# Beautiful Beast Trainer
+438	# Metal Fish
+440	# 7 Colored Fish
+443	# Sea King Dragon
+448	# Spike Seadra
+449	# 30,000-Year White Turtle
+450	# Kappa Avenger
+456	# Minomushi Warrior
+457	# Stone Ghost
+458	# Kaminari Attack
+459	# Tripwire Beast
+460	# Bolt Escargot
+462	# The Immortal of Thunder
+465	# Punished Eagle
+467	# Crimson Sunbird
+470	# Magical Ghost
+471	# Soul Hunter
+473	# Vermillion Sparrow
+479	# Cockroach Knight
+483	# Garvas
+485	# Korogashi
+487	# Flower Wolf
+495	# Musician King
+502	# D. Human
+508	# Cyber Saurus
+511	# Bean Soldier
+518	# Boulder Tortoise
+519	# Fire Kraken
+520	# Turtle Bird
+529	# Flame Cerebrus
+531	# Mystical Sand
+533	# Kwagar Hercules
+539	# Corroding Shark
+542	# Misairuzame
+545	# Skelgon
+546	# Wow Warrior
+551	# Dark Elf
+564	# Great Mammoth of Goldfine
+567	# Darkworld Thorns
+570	# Trakadon
+571	# B. Dragon Jungle King
+582	# Dark Witch
+587	# Mon Larvas
+593	# Giant Turtle Who Feeds on Flames
+594	# Rose Spectre of Dunn
+595	# Fiend Refrection #1
+610	# Electric Lizard
+613	# Twin-headed Thunder Dragon
+617	# Marine Beast
+620	# Snakeyashi
+626	# Amazon of the Seas
+627	# Nekogal #2
+633	# Winged Egg of New Life
+638	# Queen of Autumn Leaves
+639	# Amphibious Bugroth
+641	# Invader of the Throne
+642	# Mystical Sheep #1
+643	# Disk Magician
+647	# Hyosube
+650	# Whiptail Crow
+713	# Meteor B. Dragon
+
+# More Cards (the "more_cards" mod; the older "newcards" one, id my-mod, works too): the new cards its fusions make, by identity.
+# Lines like these are ignored when that mod is not installed.
+more_cards:card-12:1	# Thousand-Eyes Restrict
+more_cards:card-19:1	# Lord of D.
+more_cards:card-20:1	# Red-Eyes Black Metal Dragon
+more_cards:card-28:1	# Chimera the Flying Mythical
+more_cards:card-39:1	# Alligator's Sword
+more_cards:card-48:1	# Neo the Magic Swordsman
+more_cards:card-50:1	# Sorcerer of the Doomed
+more_cards:card-53:1	# Deepsea Warrior
+more_cards:card-72:1	# The Last Warrior from A. Planet
+more_cards:card-74:1	# Garnecia Elefantis
+more_cards:card-76:1	# Beast of Talwar
+more_cards:card-77:1	# Cyber-Tech Alligator
+more_cards:card-86:1	# Humanoid Worm Drake
+more_cards:card-93:1	# UFO Turtle
+more_cards:card-106:1	# Mystic Tomato
+more_cards:card-108:1	# Flying Fish
+more_cards:card-110:1	# Alligator's Sword Dragon
+more_cards:card-113:1	# The Legendary Fisherman
+more_cards:card-116:1	# Flame Champion
+more_cards:card-117:1	# Twin-Headed Fire Dragon
+more_cards:card-119:1	# Mr. Volcano
+more_cards:card-122:1	# Cyber Falcon
+more_cards:card-159:1	# Spherous Lady
+more_cards:card-199:1	# Gilford the Lightning
+more_cards:card-201:1	# Cyber Harpie Lady
+more_cards:card-204:1	# Dark Sage
+more_cards:card-206:1	# Dragon Master Knight
+more_cards:card-209:1	# XYZ-Dragon Cannon
+more_cards:card-216:1	# Perfect Machine King
+more_cards:card-233:1	# XY-Dragon Cannon
+more_cards:card-234:1	# XZ-Tank Cannon
+more_cards:card-235:1	# YZ-Tank Dragon
+more_cards:card-236:1	# Exodia Necross
+more_cards:card-238:1	# Lava Golem
+more_cards:card-245:1	# Dark Paladin
+more_cards:card-251:1	# Berserk Dragon
+more_cards:card-252:1	# Command Angel
+more_cards:card-270:1	# Molten Behemoth
+more_cards:card-272:1	# Fairy King Truesdale
+more_cards:card-290:1	# St. Joan
+more_cards:card-295:1	# Super Robolady
+more_cards:card-296:1	# Super Roboyarou
+more_cards:card-300:1	# Arcana Knight Joker
+# More Cards 1.4
+more_cards:card-5:1	# Manga Ryu-Ran
+more_cards:card-6:1	# Toon Mermaid
+more_cards:card-7:1	# Toon Summoned Skull
+more_cards:card-45:1	# Blue-Eyes Toon Dragon
+more_cards:card-88:1	# Buster Blader
+more_cards:card-198:1	# Toon Dark Magician Girl
+more_cards:card-330:1	# Jigabyte
+more_cards:card-331:1	# Gagagigo
+more_cards:card-332:1	# Giga Gagagigo
+more_cards:card-333:1	# Gogiga Gagagigo
+more_cards:card-340:1	# Island Turtle
+more_cards:card-343:1	# Bio-Mage
+more_cards:card-364:1	# Neo Bug
+more_cards:card-365:1	# Sea Serpent Warrior of Darkness
+more_cards:card-367:1	# Blazing Inpachi
+more_cards:card-371:1	# Metal Armored Bug
+more_cards:card-377:1	# Charcoal Inpachi
+more_cards:card-378:1	# Neo Aqua Madoor
+more_cards:card-381:1	# Woodborg Inpachi
+more_cards:card-388:1	# Insect Knight
+more_cards:card-390:1	# Sanwitch
+more_cards:card-391:1	# Master of Oz
+more_cards:card-392:1	# King Dragun
+more_cards:card-396:1	# Swift Gaia the Fierce Knight
+more_cards:card-406:1	# Possessed Dark Soul
+more_cards:card-422:1	# Egyptian God Slime
+more_cards:card-439:1	# Kuribabylon
+more_cards:card-442:1	# Obnoxious Celtic Guard
+more_cards:card-444:1	# Gearfried the Swordmaster
+more_cards:card-447:1	# Blue Flame Swordsman
+more_cards:card-461:1	# Lord of the Red
+more_cards:card-463:1	# Doom Virus Dragon
+more_cards:card-464:1	# Dark Magician Girl the D. Knight
+more_cards:card-465:1	# Tyrant Burst Dragon
+more_cards:card-466:1	# Amulet Dragon
+more_cards:card-467:1	# Mirror Force Dragon
+more_cards:card-468:1	# Blue-Eyes Tyrant Dragon
+more_cards:card-469:1	# Horned Saurus
+more_cards:card-477:1	# Timaeus the Knight of Destiny
+more_cards:card-478:1	# Rocket Hermos Cannon
+more_cards:card-479:1	# Goddess Bow
+more_cards:card-480:1	# Time Magic Hammer
+more_cards:card-481:1	# Red-Eyes Black Dragon Sword
+more_cards:card-489:1	# Guardian Angel Joan
+more_cards:card-509:1	# Doomcaliber Knight
+more_cards:card-518:1	# Insect Princess
+more_cards:card-526:1	# The Duke of Demise
+more_cards:card-527:1	# Winged Sage Falcos
+more_cards:card-534:1	# Rare Metal Dragon
+more_cards:card-535:1	# Vampire Dragon
+more_cards:card-538:1	# Sorcerer of Dark Magic
+more_cards:card-539:1	# Blue-Eyes Shining Dragon
+more_cards:card-542:1	# Theinen the Great Sphinx
+more_cards:card-544:1	# Toon Masked Sorcerer
+more_cards:card-545:1	# Toon Goblin Attack Force
+more_cards:card-546:1	# Toon Cannon Soldier
+more_cards:card-547:1	# Toon Gemini Elf
+more_cards:card-551:1	# Ryu Senshi
+more_cards:card-554:1	# Ryu Kokki
+more_cards:card-555:1	# Red-Eyes Darkness Dragon
+more_cards:card-557:1	# Ice Queen

@@ -1,0 +1,423 @@
+# Effect monsters: drawn with the orange frame ("Effect monsters orange").
+# The yellow monsters of this game that are Effect Monsters in the real card game
+# (Flip, Toon, Spirit and Union included), matched by password and name against
+# the card game's database. Delete a line to give a card back its normal frame, or
+# add numbers; '#' starts a comment.
+12	# Swamp Battleguard
+16	# Time Wizard
+21	# Exodia the Forbidden (TCG: Exodia the Forbidden One)
+23	# The Wicked Worm Beast
+40	# Dragon Piper
+48	# Sangan
+56	# Larvae Moth
+57	# Great Moth
+58	# Kuriboh
+63	# Harpie Lady Sisters
+67	# Perfectly Ultimate Great Moth
+72	# Cocoon of Evolution
+83	# Castle of Dark Illusions
+84	# Reaper of the Cards
+89	# Catapult Turtle
+95	# Crass Clown
+99	# Pumpking the King of Ghosts
+102	# Mask of Darkness
+109	# Goddess with the Third Eye
+114	# White Magical Hat
+120	# Dream Clown
+162	# Tainted Wisdom
+166	# Mysterious Puppeteer
+171	# Big Eye
+199	# Penguin Knight
+220	# Masked Sorcerer
+224	# Trap Master
+235	# Wodan the Resident of the Forest
+256	# Dimensional Warrior (TCG: D.D. Warrior)
+258	# Beastking of the Swamps
+262	# The Little Swordsman of Aile
+266	# Princess of Tsurugi
+269	# Versago the Destroyer
+288	# Dark Artist
+367	# Jirai Gumo
+368	# Shadow Ghoul
+369	# Wall Shadow
+371	# Sanga of the Thunder
+372	# Kazejin
+373	# Suijin
+374	# Gate Guardian
+386	# Harpie's Pet Dragon
+387	# Mystic Lamp
+392	# Metalzoa
+393	# Zone Eater
+394	# Steel Scorpion
+397	# Leghul
+398	# Ooguchi
+399	# Swordsman from a Foreign Land (TCG: Swordsman from a Distant Land)
+402	# Monster Eye
+407	# Machine King
+410	# Mechanical Spider (TCG: Karakuri Spider)
+417	# Blast Juggler
+420	# Cyber-Stein
+422	# Jinzo #7
+425	# Thunder Dragon
+428	# Magician of Faith
+429	# Goddess of Whim
+462	# The Immortal of Thunder
+463	# Electric Snake
+469	# Armed Ninja
+475	# Sinister Serpent
+478	# Insect Soldiers of the Sky
+479	# Cockroach Knight
+484	# Ameba
+488	# Rainbow Flower
+490	# Needle Ball
+492	# Hoshiningen
+493	# Maha Vailo
+497	# Yado Karu
+500	# Dragon Seeker
+501	# Man-eater Bug
+506	# Gale Dogra
+512	# Cannon Soldier
+516	# Muka Muka
+523	# The Bistro Butcher
+524	# Star Boy
+527	# Milus Radiant
+534	# Minar
+540	# Skelengel
+541	# Hane-Hane
+547	# Griggle
+551	# Dark Elf
+553	# Mushroom Man #2
+554	# Lava Battleguard
+562	# Needle Worm
+574	# Witch of the Black Forest
+580	# Patrol Robo
+583	# Weather Report
+586	# Greenkappa
+591	# Morphing Jar
+598	# Little Chimera
+602	# Penguin Soldier
+609	# Bladefly
+610	# Electric Lizard
+611	# Hiro's Shadow Scout
+616	# Hourglass of Courage
+628	# Witch's Apprentice
+635	# Queen's Double
+641	# Invader of the Throne
+642	# Mystical Sheep #1
+
+# More Cards (the "more_cards" mod; the older "newcards" one, id my-mod, works too): its new cards, by identity.
+# Lines like these are ignored when that mod is not installed.
+more_cards:card-8:1	# Dark-Eyes Illusionist
+more_cards:card-10:1	# Jigen Bakudan
+more_cards:card-14:1	# Blast Sphere
+more_cards:card-19:1	# Lord of D.
+more_cards:card-20:1	# Red-Eyes Black Metal Dragon
+more_cards:card-21:1	# Barrel Dragon
+more_cards:card-22:1	# Hannibal Necromancer
+more_cards:card-23:1	# Panther Warrior
+more_cards:card-27:1	# Berfomet
+more_cards:card-29:1	# Gear Golem the Moving Fortress
+more_cards:card-30:1	# Jinzo
+more_cards:card-32:1	# Cyber Raider
+more_cards:card-33:1	# The Fiend Megacyber
+more_cards:card-34:1	# Reflect Bounder
+more_cards:card-36:1	# Big Shield Gardna
+more_cards:card-38:1	# Dark Magician Girl
+more_cards:card-40:1	# Insect Queen
+more_cards:card-41:1	# Parasite Paracide
+more_cards:card-42:1	# Skull-Mark Ladybug
+more_cards:card-43:1	# Little-Winguard
+more_cards:card-44:1	# Pinch Hopper
+more_cards:card-46:1	# The Unhappy Maiden
+more_cards:card-47:1	# Wall of Illusion
+more_cards:card-51:1	# Sword Hunter
+more_cards:card-52:1	# Drill Bug
+more_cards:card-53:1	# Deepsea Warrior
+more_cards:card-54:1	# Bite Shoes
+more_cards:card-57:1	# Satellite Cannon
+more_cards:card-75:1	# Total Defense Shogun
+more_cards:card-76:1	# Beast of Talwar
+more_cards:card-79:1	# The Stern Mystic
+more_cards:card-83:1	# Gearfried the Iron Knight
+more_cards:card-87:1	# Revival Jam
+more_cards:card-88:1	# Buster Blader
+more_cards:card-89:1	# Cyber Jar
+more_cards:card-90:1	# Banisher of the Light
+more_cards:card-91:1	# Giant Rat
+more_cards:card-92:1	# Senju of the Thousand Hands
+more_cards:card-93:1	# UFO Turtle
+more_cards:card-94:1	# Flash Assailant
+more_cards:card-95:1	# Karate Man
+more_cards:card-96:1	# Dark Zebra
+more_cards:card-97:1	# Giant Germ
+more_cards:card-98:1	# Nimble Momonga
+more_cards:card-99:1	# Spear Cretin
+more_cards:card-100:1	# Shining Angel
+more_cards:card-101:1	# Boar Soldier
+more_cards:card-102:1	# Mother Grizzly
+more_cards:card-103:1	# Flying Kamakiri #1
+more_cards:card-104:1	# Ceremonial Bell
+more_cards:card-105:1	# Sonic Bird
+more_cards:card-106:1	# Mystic Tomato
+more_cards:card-107:1	# Kotodama
+more_cards:card-111:1	# Rocket Warrior
+more_cards:card-113:1	# The Legendary Fisherman
+more_cards:card-114:1	# Morphing Jar #2
+more_cards:card-121:1	# Kiseitai
+more_cards:card-124:1	# Flying Kamakiri #2
+more_cards:card-135:1	# Sonic Jammer
+more_cards:card-153:1	# Melchid the Four-Face Beast
+more_cards:card-154:1	# Nuvia the Wicked
+more_cards:card-155:1	# Masked Beast Des Gardius
+more_cards:card-156:1	# Valkyrion the Magna Warrior
+more_cards:card-180:1	# Archfiend of Gilfer
+more_cards:card-184:1	# Dark Necrofear
+more_cards:card-187:1	# Zombyra the Dark
+more_cards:card-189:1	# Ancient Lamp
+more_cards:card-190:1	# Amazoness Chain Master
+more_cards:card-191:1	# Thunder Nyan Nyan
+more_cards:card-192:1	# Injection Fairy Lily
+more_cards:card-193:1	# Makyura the Destructor
+more_cards:card-194:1	# Viser Des
+more_cards:card-195:1	# Amazoness Swords Woman
+more_cards:card-197:1	# Des Volstgalph
+more_cards:card-199:1	# Gilford the Lightning
+more_cards:card-200:1	# Mystical Beast of Serket
+more_cards:card-201:1	# Cyber Harpie Lady
+more_cards:card-202:1	# Exarion Universe
+more_cards:card-203:1	# Legendary Fiend
+more_cards:card-204:1	# Dark Sage
+more_cards:card-207:1	# Ruklamba the Spirit King
+more_cards:card-208:1	# Keldo
+more_cards:card-212:1	# Des Feral Imp
+more_cards:card-214:1	# Nightmare Penguin
+more_cards:card-216:1	# Perfect Machine King
+more_cards:card-217:1	# Kaiser Sea Horse
+more_cards:card-219:1	# Aeris
+more_cards:card-220:1	# Giant Rex
+more_cards:card-221:1	# Penguin Torpedo
+more_cards:card-222:1	# Asura Priest
+more_cards:card-226:1	# King's Knight
+more_cards:card-228:1	# Blade Knight
+more_cards:card-229:1	# Gernia
+more_cards:card-230:1	# Y-Dragon Head
+more_cards:card-231:1	# Dark Magician Knight
+more_cards:card-232:1	# Z-Metal Tank
+more_cards:card-236:1	# Exodia Necross
+more_cards:card-237:1	# Helpoemer
+more_cards:card-238:1	# Lava Golem
+more_cards:card-239:1	# Newdoria
+more_cards:card-240:1	# Dark Jeroid
+more_cards:card-241:1	# Byser Shock
+more_cards:card-242:1	# Puppet Master
+more_cards:card-243:1	# Amazoness Fighter
+more_cards:card-244:1	# Vampire Lord
+more_cards:card-246:1	# Different Dimension Dragon
+more_cards:card-247:1	# Yamata Dragon
+more_cards:card-250:1	# Mirage Knight
+more_cards:card-251:1	# Berserk Dragon
+more_cards:card-252:1	# Command Angel
+more_cards:card-254:1	# Chiron the Mage
+more_cards:card-255:1	# Twin-Headed Behemoth
+more_cards:card-257:1	# Patrician of Darkness
+more_cards:card-258:1	# Luminous Soldier
+more_cards:card-259:1	# Command Knight
+more_cards:card-261:1	# King Tiger Wanghu
+more_cards:card-262:1	# Birdface
+more_cards:card-263:1	# Kryuel
+more_cards:card-264:1	# Airknight Parshath
+more_cards:card-265:1	# Arsenal Bug
+more_cards:card-266:1	# Serpentine Princess
+more_cards:card-268:1	# Cipher Soldier
+more_cards:card-269:1	# Maiden of the Aqua
+more_cards:card-271:1	# Woodland Sprite
+more_cards:card-272:1	# Fairy King Truesdale
+more_cards:card-273:1	# Jowls of Dark Demise
+more_cards:card-274:1	# Souleater
+more_cards:card-275:1	# Slate Warrior
+more_cards:card-276:1	# Shapesnatch
+more_cards:card-278:1	# Electromagnetic Bagworm
+more_cards:card-279:1	# Timeater
+more_cards:card-280:1	# Mucus Yolk
+more_cards:card-281:1	# Servant of Catabolism
+more_cards:card-282:1	# Rigorous Reaver
+more_cards:card-283:1	# Moisture Creature
+more_cards:card-284:1	# Copycat
+more_cards:card-291:1	# The Forgiving Maiden
+more_cards:card-292:1	# Darklord Marie
+more_cards:card-297:1	# Slifer the Sky Dragon
+more_cards:card-298:1	# Obelisk the Tormentor
+more_cards:card-299:1	# The Winged Dragon of Ra
+# More Cards 1.4
+more_cards:card-5:1	# Manga Ryu-Ran
+more_cards:card-6:1	# Toon Mermaid
+more_cards:card-7:1	# Toon Summoned Skull
+more_cards:card-17:1	# Legion the Fiend Jester
+more_cards:card-18:1	# Invitation to a Dark Sleep
+more_cards:card-26:1	# Stone Statue of the Aztecs
+more_cards:card-45:1	# Blue-Eyes Toon Dragon
+more_cards:card-78:1	# Talons of Shurilane
+more_cards:card-133:1	# Soul Scissors
+more_cards:card-136:1	# Southern Ocean Diabolos
+more_cards:card-157:1	# Soulicer Crystal
+more_cards:card-162:1	# Light Law Medium
+more_cards:card-198:1	# Toon Dark Magician Girl
+more_cards:card-211:1	# Orgoth the Relentless
+more_cards:card-301:1	# Ocean Dragon Lord - Neo-Daedalus
+more_cards:card-302:1	# Infernal Flame Emperor
+more_cards:card-303:1	# Vampire Genesis
+more_cards:card-304:1	# Exxod, Master of The Guard
+more_cards:card-305:1	# Simorgh, Bird of Divinity
+more_cards:card-306:1	# Super Conductor Tyranno
+more_cards:card-307:1	# Flying Elephant
+more_cards:card-309:1	# Goblin Attack Force
+more_cards:card-310:1	# Mad Sword Beast
+more_cards:card-312:1	# Thunder Ball
+more_cards:card-314:1	# Mudora
+more_cards:card-315:1	# Zolga
+more_cards:card-316:1	# Kelbek
+more_cards:card-317:1	# Agido
+more_cards:card-318:1	# Goblin Zombie
+more_cards:card-319:1	# Drillago
+more_cards:card-320:1	# Jowgen the Spiritualist
+more_cards:card-321:1	# Hayabusa Knight
+more_cards:card-322:1	# The Unfriendly Amazon
+more_cards:card-323:1	# Holding Arms
+more_cards:card-324:1	# Holding Legs
+more_cards:card-325:1	# Kaiser Glider
+more_cards:card-326:1	# Dark Ruler Ha Des
+more_cards:card-330:1	# Jigabyte
+more_cards:card-389:1	# Des Kangaroo
+more_cards:card-393:1	# 4-Starred Ladybug of Doom
+more_cards:card-394:1	# Ipiria
+more_cards:card-395:1	# Yowie
+more_cards:card-396:1	# Swift Gaia the Fierce Knight
+more_cards:card-397:1	# Fire Sorcerer
+more_cards:card-398:1	# Hysteric Fairy
+more_cards:card-399:1	# Strike Ninja
+more_cards:card-400:1	# Shadow Tamer
+more_cards:card-401:1	# Fire Princess
+more_cards:card-402:1	# Gradius' Option
+more_cards:card-403:1	# Spear Dragon
+more_cards:card-404:1	# Cave Dragon
+more_cards:card-405:1	# Spirit Ryu
+more_cards:card-406:1	# Possessed Dark Soul
+more_cards:card-407:1	# Dreamsprite
+more_cards:card-408:1	# The Rock Spirit
+more_cards:card-409:1	# Yata-Garasu
+more_cards:card-410:1	# Otohime
+more_cards:card-411:1	# Great Long Nose
+more_cards:card-412:1	# Inaba White Rabbit
+more_cards:card-413:1	# Maharaghi
+more_cards:card-414:1	# Susa Soldier
+more_cards:card-415:1	# Hino-Kagu-Tsuchi
+more_cards:card-416:1	# Lekunga
+more_cards:card-417:1	# Lord Poison
+more_cards:card-418:1	# Juragedo
+more_cards:card-419:1	# Electromagnetic Turtle
+more_cards:card-420:1	# Granadora
+more_cards:card-421:1	# Bowganian
+more_cards:card-427:1	# Marauding Captain
+more_cards:card-428:1	# Watapon
+more_cards:card-429:1	# Pitch-Dark Dragon
+more_cards:card-430:1	# Fiber Jar
+more_cards:card-431:1	# Neko Mane King
+more_cards:card-432:1	# Guardian Grarl
+more_cards:card-433:1	# Guardian Eatos
+more_cards:card-434:1	# Guardian Kay'est
+more_cards:card-435:1	# Kuribah
+more_cards:card-436:1	# Kuribee
+more_cards:card-437:1	# Kuribeh
+more_cards:card-438:1	# Kuriboo
+more_cards:card-439:1	# Kuribabylon
+more_cards:card-440:1	# Gilasaurus
+more_cards:card-441:1	# Kaitoptera
+more_cards:card-442:1	# Obnoxious Celtic Guard
+more_cards:card-443:1	# Tyrant Dragon
+more_cards:card-444:1	# Gearfried the Swordmaster
+more_cards:card-445:1	# Breaker the Magical Warrior
+more_cards:card-446:1	# Spell Canceller
+more_cards:card-447:1	# Blue Flame Swordsman
+more_cards:card-448:1	# Guardian Elma
+more_cards:card-449:1	# Kuribandit
+more_cards:card-450:1	# Guardian Dreadscythe
+more_cards:card-451:1	# Swarm of Locusts
+more_cards:card-452:1	# Pixie Knight
+more_cards:card-454:1	# Dancing Fairy
+more_cards:card-455:1	# Aqua Spirit
+more_cards:card-456:1	# Fairy Guardian
+more_cards:card-457:1	# Dark Dust Spirit
+more_cards:card-458:1	# Diabound Kernel
+more_cards:card-462:1	# Divine Serpent Geh
+more_cards:card-470:1	# Legendary Knight Timaeus
+more_cards:card-471:1	# Legendary Knight Critias
+more_cards:card-472:1	# Legendary Knight Hermos
+more_cards:card-485:1	# Berserk Gorilla
+more_cards:card-486:1	# Wandering Mummy
+more_cards:card-487:1	# Cure Mermaid
+more_cards:card-488:1	# Gyaku-Gire Panda
+more_cards:card-489:1	# Guardian Angel Joan
+more_cards:card-490:1	# Balloon Lizard
+more_cards:card-491:1	# Black Tyranno
+more_cards:card-492:1	# Valkyrie Zweite
+more_cards:card-493:1	# Valkyrie Erste
+more_cards:card-494:1	# Valkyrie Brunhilde
+more_cards:card-495:1	# Maximum Six
+more_cards:card-496:1	# Glife the Phantom Bird
+more_cards:card-497:1	# Prinzessin
+more_cards:card-498:1	# Pumpkin Carriage
+more_cards:card-499:1	# Kiryu
+more_cards:card-500:1	# Skilled Dark Magician
+more_cards:card-501:1	# Valkyrie Dritte
+more_cards:card-502:1	# Fortune Chariot
+more_cards:card-503:1	# Chaos Emperor Dragon - EotE
+more_cards:card-504:1	# Iron Hans
+more_cards:card-505:1	# Iron Knight
+more_cards:card-506:1	# Royal Straight Slasher
+more_cards:card-507:1	# Hexe Trude
+more_cards:card-508:1	# Old Vindictive Magician
+more_cards:card-509:1	# Doomcaliber Knight
+more_cards:card-510:1	# Silent Swordsman
+more_cards:card-511:1	# Silent Magician
+more_cards:card-512:1	# Gandora the D. of Destruction
+more_cards:card-513:1	# Fushioh Richie
+more_cards:card-514:1	# Great Dezard
+more_cards:card-515:1	# Invader of Darkness
+more_cards:card-516:1	# Mystical Knight of Jackal
+more_cards:card-517:1	# Terrorking Archfiend
+more_cards:card-518:1	# Insect Princess
+more_cards:card-519:1	# Chaosrider Gustaph
+more_cards:card-520:1	# Darkbishop Archfiend
+more_cards:card-521:1	# The Tricky
+more_cards:card-522:1	# Green Gadget
+more_cards:card-523:1	# Red Gadget
+more_cards:card-524:1	# Yellow Gadget
+more_cards:card-525:1	# Blockman
+more_cards:card-527:1	# Winged Sage Falcos
+more_cards:card-528:1	# Giant Axe Mummy
+more_cards:card-529:1	# Swarm of Scarabs
+more_cards:card-530:1	# Cobraman Sakuzy
+more_cards:card-531:1	# Fenrir
+more_cards:card-532:1	# Maju Garzett
+more_cards:card-533:1	# Familiar Knight
+more_cards:card-534:1	# Rare Metal Dragon
+more_cards:card-535:1	# Vampire Dragon
+more_cards:card-536:1	# Peten the Dark Clown
+more_cards:card-537:1	# Magician's Valkyria
+more_cards:card-538:1	# Sorcerer of Dark Magic
+more_cards:card-539:1	# Blue-Eyes Shining Dragon
+more_cards:card-540:1	# Andro Sphinx
+more_cards:card-541:1	# Sphinx Teleia
+more_cards:card-542:1	# Theinen the Great Sphinx
+more_cards:card-544:1	# Toon Masked Sorcerer
+more_cards:card-545:1	# Toon Goblin Attack Force
+more_cards:card-546:1	# Toon Cannon Soldier
+more_cards:card-547:1	# Toon Gemini Elf
+more_cards:card-549:1	# Lady Panther
+more_cards:card-550:1	# Spirit of Flames
+more_cards:card-552:1	# Skilled White Magician
+more_cards:card-553:1	# Ultimate Obedient Fiend
+more_cards:card-554:1	# Ryu Kokki
+more_cards:card-555:1	# Red-Eyes Darkness Dragon
+more_cards:card-556:1	# Ice Master
+more_cards:card-557:1	# Ice Queen

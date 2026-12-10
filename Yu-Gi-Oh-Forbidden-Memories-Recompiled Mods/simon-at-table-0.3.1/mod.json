@@ -1,0 +1,9 @@
+{
+  "id": "simon-at-table",
+  "name": "Opponents at the Table",
+  "version": "0.5.4",
+  "author": "jonasfelix92",
+  "description": "All 39 opponents at the duel table, with original sprites, blinking and LP-based expressions. Smooth transitions during attacks and turn changes.",
+  "library": "simon-at-table",
+  "enabled": true
+}

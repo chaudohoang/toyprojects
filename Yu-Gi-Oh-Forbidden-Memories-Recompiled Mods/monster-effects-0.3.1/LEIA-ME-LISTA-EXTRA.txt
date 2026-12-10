@@ -1,0 +1,32 @@
+EXTRA CARDS IN THE E TAB
+
+IDs added: 016, 723, 724, 725, 726, 727, 728, 729, 733 and 734.
+016 corresponds to the decimal number 16.
+
+This change adds these cards to the Chest's E filter, alongside the cards that
+already appeared there. The effects are still executed by the other mod.
+The drawing of the E markers beside the names has not been changed.
+
+Installation:
+1. Close the game.
+2. Extract the monster-effects folder from this ZIP into the game's mods folder.
+3. Replace the previous version's files and open the game again.
+4. Keep the mod that implements these cards' effects enabled.
+5. In the Chest, select the E icon in the ORDER bar. The cards must be
+   available in your collection to appear.
+
+PC and Android objects updated. The adaptation compiled one small function
+and redirected only the filter's two lookups to it, preserving the code of
+all other functions. The source card_list_effect_filter.c and its header
+follow the same logic for future full rebuilds with the SDK.
+
+Validation performed:
+- 65,796 logic checks in a 64-bit test executable: new IDs, bounds and
+  preservation of the 61 existing effects, both enabled and disabled.
+- PC i386 and Android ARM64 objects: ELF headers, symbols and relocations
+  checked; only the filter's two lookups were redirected in each object.
+  The original code and data sections were preserved.
+- ZIP integrity and comparison against all original files.
+
+There was no in-game loading, interface or duel test, on PC or Android.
+The logic check does not replace that test.

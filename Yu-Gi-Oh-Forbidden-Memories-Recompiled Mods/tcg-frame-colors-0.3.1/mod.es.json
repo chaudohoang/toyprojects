@@ -1,0 +1,897 @@
+{
+    "id": "tcg-frame-colors",
+    "name": "TCG Frame Colors",
+    "version": "6.0",
+    "author": "ZET",
+    "description": "Marcos de las cartas en los colores del juego de cartas real: monstruos de fusión morados, monstruos de ritual azules, monstruos de efecto naranjas, magias de ritual verdes, cada uno con su opción. Marcos HD limpios opcionales (azul, morado, naranja, verde) para el pack HD de Forbidden Memories (ejecuta make_hd_frames.py una vez).",
+    "min_api": 4,
+    "game": "slus_01411",
+    "after": [
+        "forbidden-memories-hd"
+    ],
+    "library": "tcg-frame-colors",
+    "enabled": true,
+    "settings": [
+        {
+            "key": "fusion_purple",
+            "label": "Monstruos de fusión morados",
+            "type": "bool",
+            "default": 1
+        },
+        {
+            "key": "list",
+            "label": "Qué monstruos de fusión",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Monstruos de fusión del juego de cartas",
+                "Todo resultado de fusión de este juego"
+            ],
+            "description": "Las listas son tcg_fusions.txt y fm_fusions.txt en la carpeta del mod; edítalas para añadir o quitar cartas."
+        },
+        {
+            "key": "mod_fusions_purple",
+            "label": "Resultados de fusión de los mods morados",
+            "type": "choice",
+            "default": 0,
+            "description": "Los monstruos que crean las fusiones de un mod (More Fusions, More Cards) llevan el marco morado en lugar del color que les dan las otras opciones: elige qué colores pasan a morado. Se mantiene la elección propia de una carta de More Cards.",
+            "choices": [
+                "Desactivado",
+                "Las amarillas",
+                "Las amarillas y naranjas",
+                "Las amarillas y azules",
+                "Las azules y naranjas",
+                "Todas"
+            ]
+        },
+        {
+            "key": "ritual_blue",
+            "label": "Monstruos de ritual azules",
+            "type": "bool",
+            "default": 1,
+            "description": "Los monstruos que invocan las cartas de ritual del juego (rituals.txt)."
+        },
+        {
+            "key": "colour_yamadron",
+            "label": "Marco de Yamadron",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Azul (ritual)",
+                "Morado (fusión)"
+            ],
+            "description": "Un monstruo de ritual del juego que también es resultado de fusión del juego. Esta elección tiene prioridad sobre las demás opciones de color."
+        },
+        {
+            "key": "colour_blue_eyes_ultimate",
+            "label": "Marco de Blue-Eyes Ultimate Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Azul (ritual)",
+                "Morado (fusión)"
+            ],
+            "description": "Un monstruo de ritual del juego que en el juego de cartas real es Monstruo de Fusión. Esta elección tiene prioridad sobre las demás opciones de color."
+        },
+        {
+            "key": "colour_gate_guardian",
+            "label": "Marco de Gate Guardian",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Azul (ritual)",
+                "Naranja (efecto)"
+            ],
+            "description": "Un monstruo de ritual del juego que en el juego de cartas real es Monstruo de Efecto. Esta elección tiene prioridad sobre las demás opciones de color."
+        },
+        {
+            "key": "effect_orange",
+            "label": "Monstruos de efecto naranjas",
+            "type": "bool",
+            "default": 1,
+            "description": "Los monstruos amarillos que en el juego de cartas real son Monstruos de Efecto (effects.txt) llevan el marco naranja."
+        },
+        {
+            "key": "effect_over_fusion",
+            "label": "Naranja de efecto sobre el morado de fusión",
+            "type": "bool",
+            "default": 0,
+            "description": "Un monstruo de efecto que también está en la lista de fusiones sale naranja en vez de morado. Solo importa con \"Todo resultado de fusión de este juego\"."
+        },
+        {
+            "key": "hd_blue",
+            "label": "Azul HD",
+            "type": "bool",
+            "default": 1,
+            "description": "Marco azul con las imágenes HD creadas por make_hd_frames.py (el marco de monstruo HD recoloreado). Apagado, o sin esas imágenes: el marco del juego pintado de azul por paleta. Se aplica en la siguiente pantalla o duelo."
+        },
+        {
+            "key": "hd_purple",
+            "label": "Morado HD",
+            "type": "bool",
+            "default": 1,
+            "description": "Usa el marco de monstruo HD recoloreado en morado, igual que los otros colores (necesita make_hd_frames.py). Apagado: el morado del propio pack."
+        },
+        {
+            "key": "hd_orange",
+            "label": "Naranja HD",
+            "type": "bool",
+            "default": 1,
+            "description": "Usa el marco de monstruo HD recoloreado en naranja, igual que los otros colores (necesita make_hd_frames.py). Apagado: el naranja del propio pack."
+        },
+        {
+            "key": "hd_green",
+            "label": "Verde HD limpio",
+            "type": "bool",
+            "default": 1,
+            "description": "Mágicas y equipos en la mano y en el campo: el marco de monstruo HD recoloreado en verde, como los demás colores (necesita make_hd_frames.py). La carta grande se queda con el verde del pack HD, hecho para el diseño de las mágicas. Apagado: el verde del propio pack."
+        },
+        {
+            "key": "back_seam",
+            "label": "Reverso suavizado",
+            "type": "bool",
+            "default": 1,
+            "description": "Usa el reverso HD suavizado hecho por make_hd_frames.py, en todas las cartas."
+        },
+        {
+            "key": "ritual_spell_green",
+            "label": "Cartas de ritual verdes",
+            "type": "bool",
+            "default": 0,
+            "description": "Las propias cartas de ritual (Black Luster Ritual...), azules en este juego, llevan el marco verde de las mágicas, como en el juego de cartas real."
+        },
+        {
+            "key": "large",
+            "label": "Carta grande",
+            "type": "bool",
+            "default": 1,
+            "description": "La carta grande: vista de la mano, Library, Build Deck, Password, resultados."
+        },
+        {
+            "key": "small",
+            "label": "Cartas de la mano y del campo",
+            "type": "bool",
+            "default": 1
+        },
+        {
+            "key": "field",
+            "label": "Cartas 3D del campo",
+            "type": "bool",
+            "default": 1
+        },
+        {
+            "key": "library",
+            "label": "Cuadrícula de la Library",
+            "type": "bool",
+            "default": 1,
+            "description": "Las cartas pequeñas de la cuadrícula de la Library. Se aplica la próxima vez que se abra la Library."
+        },
+        {
+            "key": "gods",
+            "label": "Dioses Egipcios: colores propios",
+            "type": "bool",
+            "default": 1,
+            "description": "Compatibilidad con More Cards: Slifer rojo, Obelisk azul oscuro y Ra dorado, en la carta grande, en la mano, en el campo y en la cuadrícula de la Biblioteca."
+        },
+        {
+            "key": "card_mod_frames",
+            "label": "Marcos elegidos por mods de cartas",
+            "type": "bool",
+            "default": 0,
+            "description": "Un mod de cartas puede elegir el marco de algunos de sus monstruos (More Cards 1.4: Slifer, los monstruos de ritual, y naranja para los monstruos a los que da efectos). Activado: esas cartas mantienen ese marco. Desactivado: este mod las colorea."
+        },
+        {
+            "key": "card_mod_purple",
+            "label": "Morado de los mods de cartas: color de este mod",
+            "type": "bool",
+            "default": 0,
+            "description": "Con \"Marcos elegidos por mods de cartas\" activado: los monstruos que un mod de cartas dibuja morados (fusión) llevan el color de este mod; el resto mantiene el marco del mod de cartas."
+        },
+        {
+            "key": "mc_card_19",
+            "label": "More Cards: Lord of D.",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_20",
+            "label": "More Cards: Red-Eyes Black Metal Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_53",
+            "label": "More Cards: Deepsea Warrior",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_76",
+            "label": "More Cards: Beast of Talwar",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_93",
+            "label": "More Cards: UFO Turtle",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_106",
+            "label": "More Cards: Mystic Tomato",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_113",
+            "label": "More Cards: The Legendary Fisherman",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_199",
+            "label": "More Cards: Gilford the Lightning",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_201",
+            "label": "More Cards: Cyber Harpie Lady",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_204",
+            "label": "More Cards: Dark Sage",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_216",
+            "label": "More Cards: Perfect Machine King",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_236",
+            "label": "More Cards: Exodia Necross",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_238",
+            "label": "More Cards: Lava Golem",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_251",
+            "label": "More Cards: Berserk Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_252",
+            "label": "More Cards: Command Angel",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_272",
+            "label": "More Cards: Fairy King Truesdale",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_5",
+            "label": "More Cards: Manga Ryu-Ran",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_6",
+            "label": "More Cards: Toon Mermaid",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_7",
+            "label": "More Cards: Toon Summoned Skull",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_45",
+            "label": "More Cards: Blue-Eyes Toon Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_88",
+            "label": "More Cards: Buster Blader",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_156",
+            "label": "More Cards: Valkyrion the Magna Warrior",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Azul (ritual)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards: un monstruo que invoca un ritual de More Cards y que es Monstruo de Efecto en el juego de cartas. Una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_198",
+            "label": "More Cards: Toon Dark Magician Girl",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_300",
+            "label": "More Cards: Arcana Knight Joker",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Azul (ritual)",
+                "Morado (fusión)"
+            ],
+            "description": "Compatibilidad con More Cards: un monstruo que invoca un ritual de More Cards y que es Monstruo de Fusión en el juego de cartas. Una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_330",
+            "label": "More Cards: Jigabyte",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_396",
+            "label": "More Cards: Swift Gaia the Fierce Knight",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_406",
+            "label": "More Cards: Possessed Dark Soul",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_439",
+            "label": "More Cards: Kuribabylon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_442",
+            "label": "More Cards: Obnoxious Celtic Guard",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_444",
+            "label": "More Cards: Gearfried the Swordmaster",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_447",
+            "label": "More Cards: Blue Flame Swordsman",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_489",
+            "label": "More Cards: Guardian Angel Joan",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_509",
+            "label": "More Cards: Doomcaliber Knight",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_518",
+            "label": "More Cards: Insect Princess",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_527",
+            "label": "More Cards: Winged Sage Falcos",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_534",
+            "label": "More Cards: Rare Metal Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_535",
+            "label": "More Cards: Vampire Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_538",
+            "label": "More Cards: Sorcerer of Dark Magic",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_539",
+            "label": "More Cards: Blue-Eyes Shining Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_542",
+            "label": "More Cards: Theinen the Great Sphinx",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_544",
+            "label": "More Cards: Toon Masked Sorcerer",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_545",
+            "label": "More Cards: Toon Goblin Attack Force",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_546",
+            "label": "More Cards: Toon Cannon Soldier",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_547",
+            "label": "More Cards: Toon Gemini Elf",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_554",
+            "label": "More Cards: Ryu Kokki",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_555",
+            "label": "More Cards: Red-Eyes Darkness Dragon",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "mc_card_557",
+            "label": "More Cards: Ice Queen",
+            "type": "choice",
+            "default": 0,
+            "choices": [
+                "Como en las otras opciones",
+                "Morado (fusión)",
+                "Naranja (efecto)"
+            ],
+            "description": "Compatibilidad con More Cards (el mod newcards): un Monstruo de Efecto en el juego de cartas que More Cards convierte en resultado de fusión. Importa con \"Todos los resultados de fusión de este juego\"; una elección aquí tiene prioridad sobre las otras opciones de color."
+        },
+        {
+            "key": "full_bleed",
+            "label": "Marco anime en colores TCG",
+            "type": "bool",
+            "default": 0,
+            "description": "El marco estilo anime (de d02d02 y Hræzlyr, del pack Forbidden Memories HD) en los colores de este mod: fusiones moradas, rituales azules, monstruos de efecto naranjas y los Dioses Egipcios. Necesita Recompiled 0.3.1 o más nuevo. Con este mod activado, usa esta opción en lugar de \"Anime card frame\" del pack HD."
+        }
+    ],
+    "conflicts": [
+        "fusion-frames"
+    ],
+    "card_layout": {
+        "spell": {
+            "icon": {
+                "x": 62,
+                "y": 163
+            },
+            "art": {
+                "x": 3,
+                "y": 3,
+                "width": 134,
+                "height": 139
+            }
+        },
+        "frame_styles": {
+            "gold": {
+                "image": "anime/anime_frame_monster.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "gold"
+            },
+            "green": {
+                "image": "anime/anime_frame_magic.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "green"
+            },
+            "pink": {
+                "image": "anime/anime_frame_trap.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "pink"
+            },
+            "orange": {
+                "image": "anime/anime_frame_orange.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "orange"
+            },
+            "purple": {
+                "image": "anime/tcg_purple.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "purple"
+            },
+            "blue": {
+                "image": "anime/tcg_blue.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "blue"
+            },
+            "ritual-blue": {
+                "image": "anime/tcg_ritual_blue.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "blue"
+            },
+            "tcg-slifer": {
+                "image": "anime/tcg_slifer.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "orange"
+            },
+            "tcg-obelisk": {
+                "image": "anime/tcg_obelisk.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "blue"
+            },
+            "tcg-ra": {
+                "image": "anime/tcg_ra.png",
+                "width": 140,
+                "height": 197,
+                "hand_color": "gold"
+            }
+        },
+        "frame_for": [
+            {
+                "class": "ritual_spell",
+                "style": "green"
+            },
+            {
+                "class": "effect_monster",
+                "style": "orange"
+            },
+            {
+                "class": "spell",
+                "style": "green"
+            },
+            {
+                "class": "equip",
+                "style": "green"
+            },
+            {
+                "class": "trap",
+                "style": "pink"
+            },
+            {
+                "class": "monster",
+                "style": "gold"
+            }
+        ],
+        "default_style": "gold",
+        "attribute": {
+            "x": 114,
+            "y": 149
+        },
+        "atk": {
+            "x": 38,
+            "y": 179
+        },
+        "def": {
+            "x": 102,
+            "y": 179
+        },
+        "stars": {
+            "x": 59,
+            "y": 153
+        },
+        "art": {
+            "x": 3,
+            "y": 3,
+            "width": 134,
+            "height": 139
+        },
+        "digits": {
+            "image": "anime/anime_digits.png",
+            "width": 10,
+            "height": 12,
+            "step": 10
+        }
+    },
+    "textures": "textures"
+}

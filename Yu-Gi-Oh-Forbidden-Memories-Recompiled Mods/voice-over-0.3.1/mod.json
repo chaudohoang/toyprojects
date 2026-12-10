@@ -1,0 +1,57 @@
+{
+  "id": "voice-over",
+  "name": "Voice-over (Long tieng)",
+  "version": "1.9.1",
+  "author": "MONKEYKING34479",
+  "description": "Long tieng: phat file voice/text-<id>.wav khi hop thoai mo ra, voice/card-<id>.wav khi trieu hoi quai. Bat 'Show voice ids' de xem so id. Liên kết với các mod khác: thiếu voice-over thì game không chạy. Âm thanh gói trong một file voice/voice.pak (đã xáo trộn).",
+  "min_api": 12,
+  "game": "slus_01411",
+  "library": "voice-over",
+  "enabled": true,
+  "restart": false,
+  "settings": [
+    {
+      "key": "voice_cards",
+      "label": "Voice on summon",
+      "type": "bool",
+      "default": 1,
+      "description": "Phat voice/card-<id>.wav khi quai duoc trieu hoi."
+    },
+    {
+      "key": "debug_pages",
+      "label": "Log page turns (debug)",
+      "type": "bool",
+      "default": 0,
+      "description": "Ghi voice/pages.log: hop thoai mo, doi trang, lua chon (de bao loi giong khong khop)."
+    },
+    {
+      "key": "show_ids",
+      "label": "Show voice ids (learn mode)",
+      "type": "bool",
+      "default": 0,
+      "description": "Hien so id tren man hinh khi hop thoai mo, va ghi vao voice/seen.txt."
+    },
+    {
+      "key": "voice_loud",
+      "label": "Voice louder (even out the loudness of every line)",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "voice_extra",
+      "label": "Voice extra loud (over the game music)",
+      "type": "bool",
+      "default": 0
+    },
+    {
+      "key": "duck_music",
+      "label": "Lower the music and game sounds while a voice speaks",
+      "type": "bool",
+      "default": 1
+    }
+  ],
+  "after": [
+    "more_cards",
+    "yfm-tower"
+  ]
+}
