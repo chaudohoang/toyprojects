@@ -104,6 +104,14 @@ def _selftest() -> int:
             return f"có thư viện gTTS; chưa gọi được Google ({type(e).__name__}) — cần Internet"
         return f"chị Google, {len(pcm)} mẫu"
 
+    def word_freq():
+        from longtieng import textproc
+
+        n = textproc.word_freq("có")
+        if not n:
+            raise RuntimeError("thiếu longtieng/vi_freq.txt")
+        return f"{len(textproc._FREQ)} chữ ('có' = {n})"
+
     def full_run(video):
         # Chạy đủ quy trình chế độ File trên một phim: quét -> .srt -> thuyết minh -> video mới
         from longtieng import config
@@ -122,7 +130,7 @@ def _selftest() -> int:
     lines.append(f"Dữ liệu: {DATA_DIR}" + (" (bản portable)" if PORTABLE_DIR else ""))
     tests = [("OCR Tesseract", ocr), ("OCR VietOCR", vietocr), ("Giọng Windows", voice), ("Giọng VieNeu", vieneu),
              ("Giọng Google", google), ("ffmpeg", ffmpeg),
-             ("Màn hình", screen), ("Thư viện", libs)]
+             ("Màn hình", screen), ("Thư viện", libs), ("Tần suất chữ", word_freq)]
     args = [a for a in sys.argv[1:] if a != "--selftest"]
     if args:  # ThuyetMinhPhim.exe --selftest <phim>: thử cả quét + thuyết minh
         tests.append(("Quét + thuyết minh", lambda: full_run(args[0])))

@@ -9,5 +9,5 @@ dist/
 models/
 
 # File nghe thử giọng (tạo bằng script, không cần lưu)
-nghe-thu-giong/
+nghe-thu-giong*/
 selftest.txt

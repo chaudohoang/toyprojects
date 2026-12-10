@@ -13,7 +13,8 @@ import numpy as np
 from .ocr import create_ocr
 from .preprocess import mask_fill_ratio, masks_differ, prepare_for_ocr, text_mask
 from .srt import Cue
-from .textproc import clean_text, fix_common_ocr, is_vietnamese_syllable, merge_ocr, similarity, vote
+from .textproc import (clean_text, fix_common_ocr, is_vietnamese_syllable, merge_ocr, ocr_disagree,
+                       prefer_common_words, similarity, vote)
 from .video import grab_frame, iter_frames, probe, zone_rows
 
 
@@ -273,9 +274,15 @@ def _segments_to_cues(segments: list[_Segment], cfg: dict, zone: str, debug: lis
             try:
                 v = clean_text(seg.viet.result(), blacklist, min_chars)
             except Exception:  # noqa: BLE001
-                v = ""
+                v = None  # VietOCR hỏng -> không dùng để lọc
+            if v is not None and cfg.get("scan_cross_check", True) and ocr_disagree(text, v, zone):
+                if debug is not None:
+                    debug.append((seg.start, "bỏ: VietOCR không khớp", text, v))
+                continue
             if v:
                 text = fix_common_ocr(merge_ocr(text, v, filled))
+                if cfg.get("scan_word_freq", True):
+                    text = prefer_common_words(text, v)
         # Gộp với câu trước nếu cùng nội dung (phụ đề chớp / cảnh chuyển làm mặt nạ đổi nhẹ)
         if cues and seg.start - cues[-1].end <= cfg.get("merge_gap", 0.5) \
                 and similarity(text, cues[-1].text) >= cfg.get("merge_similarity", 0.85):

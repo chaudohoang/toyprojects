@@ -98,6 +98,39 @@ trong `longtieng/__init__.py`. Script đóng gói app bằng PyInstaller (`insta
    (Vài luật sửa theo ngữ cảnh được thêm sau khi đã thấy lỗi của bộ 50 câu, nên cột này hơi lạc quan.)
    Quét cả tập 35 phút: ~5,5 phút có VietOCR (~3 phút nếu chỉ Tesseract), 546 câu.
    Lỗi còn lại chủ yếu là chữ cả hai cùng sai (vả→và) → vẫn nên lướt file .srt trước khi xuất.
+
+   Thêm ở bản 1.5.1, đo trên 10 phút phim Tàng Phong tập 1 (phông chữ cao, hẹp, nét đậm; 1920×804):
+   - **Lọc chéo** (`textproc.ocr_disagree`, tắt bằng `scan_cross_check`): chữ Hán in sẵn trong phim, cành cây, nền
+     trời bị Tesseract đọc thành mẩu chữ ngắn giống nhau nhiều lần ("mo. in", "NA, í Ù") nên lọt bộ lọc đồng thuận;
+     VietOCR đọc cùng chỗ đó ra chuỗi vô nghĩa ("Contransitionalists", "0310000000199"). Bỏ câu khi hai bên giống
+     nhau < 0,15 và câu ở vùng trên, hoặc câu Tesseract yếu (dưới 3 chữ thật, không chữ nào có dấu). VietOCR cũng
+     có lúc hỏng ở câu thật ("Mình à," → "Transmitting"), nên không bỏ chỉ vì VietOCR lệch.
+   - **C hoa**: với phông này Tesseract đọc "C" hoa thành D/G/O ở mọi cách xử lý ảnh (Cục→Dục, Cậu→Dậu, Còn→Gòn),
+     VietOCR đọc đúng → lấy chữ VietOCR khi phần sau chữ đầu giống hệt.
+   - **Hai bộ đọc cùng ra một chữ**: chữ mà các lần đọc Tesseract không thống nhất (có/cú, phòng/phùng, gọi/goi) và
+     một lần trùng VietOCR → lấy chữ đó, nhưng chỉ khi khác chữ cái hoặc VietOCR thêm dấu; không nhận khi chỉ khác
+     đ/d, bỏ dấu hay đổi loại dấu (lần đo đầu làm hỏng 6 chữ đúng kiểu đi→di, nặng→năng, chứ→chữ).
+   Kết quả: 6 câu rác bị bỏ, 29 chữ được sửa, 0 chữ đúng bị sửa hỏng, không mất câu thật nào.
+
+   Thêm ở bản 1.5.2 — **chọn chữ theo tần suất** (`textproc.prefer_common_words`, tắt bằng `scan_word_freq`): chữ
+   nào hai bộ đọc khác nhau thì lấy chữ VietOCR nếu nó gặp nhiều hơn hẳn (≥ 8 lần) trong phụ đề phim tiếng Việt
+   (`longtieng/vi_freq.txt`, 8.080 âm tiết, 75 KB, lấy từ OpenSubtitles qua
+   [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC-BY-SA 4.0). Sửa được lỗi cố định của Tesseract
+   với phông hẹp: có→cú, nó→nú, nói→núi, Ở→Ứ, đi→di, rồi→rổi, nhỏ→nhủ. Không lấy khi VietOCR chỉ bỏ/đổi dấu của chữ
+   thông dụng (ạ→a, Thầy→Thấy) hay thêm chữ cái (cá nhân→cái nhân); bỏ mẩu rác sau dấu kết câu ("đất, i", "này. cm").
+   Đo so với đáp án chép tay (Tàng Phong):
+
+   | | 10 phút tập 1 (209 câu, dùng để chỉnh luật) | 10 phút tập 7 (194 câu) |
+   |---|---|---|
+   | Chỉ Tesseract | 11,3% chữ sai | |
+   | Chỉ VietOCR | 14,9% (có lúc bịa cả câu từ nền ảnh) | |
+   | Gộp (1.5.1) | 8,3%, 64 câu sai | |
+   | Gộp + tần suất (1.5.2) | **5,5%, 40 câu sai**, 0 chữ bị sửa hỏng | đổi 31 câu: ~26 đúng ra, 0 chữ hỏng |
+
+   Đã thử và bỏ: cho VietOCR đọc ảnh gốc thay vì mặt nạ đen trắng (16,9%, tệ hơn); chèn chữ VietOCR có mà Tesseract
+   thiếu (VietOCR bịa chữ đầu câu từ nền: "Thuận đặc biệt suôn sẻ"); PaddleOCR PP-OCRv5 bản Latin (bộ chữ thiếu
+   gần hết chữ có dấu tiếng Việt); Windows OCR (không có gói tiếng Việt). Lỗi còn lại: chữ cả hai đều có nghĩa
+   (trong/trọng — cần ngữ cảnh) và câu cả hai bộ cùng đọc hỏng.
    Vùng trên: logo kênh đứng yên suốt phim (vd *Motchillv.so*) được tự tìm và xoá trước khi OCR; có ngoặc vuông thì
    chỉ lấy phần trong ngoặc; biển hiệu lặp lại (*[Công an]* mỗi cảnh xe cảnh sát) chỉ đọc 1 lần mỗi 60 giây.
    Tập 1 ở trên có thêm 42 câu phụ đề phụ, không lẫn rác. Khi đọc, ngoặc vuông được bỏ.
@@ -189,7 +222,7 @@ Phím tắt hoạt động ở mọi cửa sổ. Đổi phím trong `config.json
   `google_concurrency` (3): số câu gửi Google cùng lúc khi xuất file.
 - `edge_deadline` (2.0): số giây chờ Edge / Google trước khi chuyển sang giọng Windows. `edge_fallback: false` để bỏ qua câu thay vì đổi giọng.
 - `scan_zones`: vùng quét file, tỉ lệ chiều cao từ trên xuống, mặc định `{"bottom": [0.6666, 1.0], "top": [0.0, 0.4]}`. Xoá `"top"` nếu không cần phụ đề phụ.
-- `scan_vietocr` (true): dùng thêm VietOCR khi quét file. `vietocr_threads` (0 = tự chọn): số luồng CPU cho VietOCR.
+- `scan_vietocr` (true): dùng thêm VietOCR khi quét file. `scan_cross_check` (true): bỏ câu VietOCR đọc lệch hẳn Tesseract (cần VietOCR). `scan_word_freq` (true): chữ hai bộ đọc khác nhau thì lấy chữ phổ biến hơn hẳn (cần VietOCR). `vietocr_threads` (0 = tự chọn): số luồng CPU cho VietOCR.
 - `scan_ignore_static` (true): bỏ chữ đứng yên suốt phim (logo). `side_repeat_seconds` (60): biển hiệu lặp lại trong khoảng này chỉ đọc 1 lần.
 - `line_height_ratio` (0.6): đặt `0` nếu phụ đề có dòng chữ nhỏ hơn hẳn dòng kia mà bị mất.
 

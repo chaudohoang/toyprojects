@@ -15,6 +15,75 @@
     opens the nguonc player; copying the m3u8 from DevTools there is the remaining manual route.
   - Deployed to D: and all 8 PCs (MD5 checked).
 
+- **thuyet-minh-phim 1.5.2: pick the more common word when Tesseract and VietOCR disagree** (`textproc.prefer_common_words`,
+  `word_freq`, new `longtieng/vi_freq.txt`, config `scan_word_freq`, selftest line "Tần suất chữ"). The user found the
+  1.5.1 .srt of Tàng Phong ep. 1 still full of errors.
+  - Ground truth: hand-transcribed every disputed cue of 10 min of ep. 1 (209 cues, frames in scratchpad `tp\crops`,
+    answers in `tp\gt.py`, scorer `tp\score.py`). Word error: Tesseract alone 11.3%, VietOCR alone 14.9% (it invents
+    whole lines from background, drops punctuation), merged 1.5.1 8.3%. The older film measured in the README had
+    Tesseract at 4.6%: the extra errors are this font. Tesseract misreads o-with-accent as u (có→cú, nó→nú, nói→núi,
+    đó→đú) and Ở→Ứ in every frame/variant, so voting can't help; VietOCR gets them right.
+  - Rule: VietOCR's word wins if it is a Vietnamese syllable and ≥ 8× as frequent in a subtitle frequency list
+    (OpenSubtitles 2018 via hermitdave/FrequencyWords, CC-BY-SA 4.0, trimmed to 8,080 syllables, 75 KB). Guards, each
+    from a real break: no mark-only swap of a common word or a 1-letter word (ạ→a, Thầy→Thấy); no added/removed letter
+    in a common word (cá nhân→cái nhân, found on ep. 7). Also drops 1–2 char junk after sentence-end punctuation.
+  - Result: ep. 1 8.3% → 5.5% (64 → 40 wrong cues), 0 broken. Held-out 10 min of ep. 7 (minute 15–25): 31/194 cues
+    changed, ~26 became correct, 4 stayed wrong, 0 broken after the cá/cái guard.
+  - Tried and dropped: VietOCR on the original image instead of the b/w mask (16.9%, worse); inserting words VietOCR
+    has and Tesseract lacks (VietOCR invents leading words from background: "Thuận đặc biệt suôn sẻ"); PaddleOCR
+    PP-OCRv5 latin (its dictionary lacks almost every Vietnamese accented letter); Windows OCR (no Vietnamese pack).
+    Large VLM OCR (Vintern/SenOCR-Vi ~1B) not tried: no NVIDIA GPU on these PCs. Left unfixed: both-valid pairs
+    (trong/trọng, needs bigrams) and lines both engines garble.
+  - Built, deployed to D: (selftest 9/9 incl. the new frequency line) and to all 8 other PCs (0 failed files, exe MD5
+    OK, `vi_freq.txt` present on each). Remote selftest not run. Not committed.
+
+- **thuyet-minh-phim 1.5.1: cross-check Tesseract against VietOCR when scanning a file** (`textproc.ocr_disagree`,
+  `merge_ocr`, `subscan._segments_to_cues`, config `scan_cross_check`). Tàng Phong ep. 1 (1920×804, tall condensed bold
+  font) gave junk cues ("mo. in", "NA, í Ù") and systematic misreads (Dục/Dậu/Gòn/cú for Cục/Cậu/Còn/có).
+  - The junk came from burned-in Chinese captions (location titles, bottom-left) and from scenery in the top zone.
+    Tesseract reads them the same way on every frame, so they pass `scan_min_agreement`. VietOCR on the same mask returns
+    nonsense ("Contransitionalists", "0310000000199"), so similarity < 0.15 flags them. VietOCR also fails on some real
+    lines ("Mình à," → "Transmitting", "hai là phải thả dây" → "Ý"), so the bottom zone drops a cue only when the
+    Tesseract text is also weak (< 3 real words and no accented word). The top zone drops on similarity alone.
+  - C→D is Tesseract and this font, not our preprocessing: all six `(height, thicken)` variants read "Dục", with or
+    without thickening. VietOCR reads every case correctly, so a capital D/G/O → C swap is taken when the rest of the
+    word is identical.
+  - Rule "VietOCR matches one Tesseract read at that position" first broke 6 correct words (đi→di ×2, Đưa→Dưa,
+    nặng→năng, ẩu→ấu, chứ→chữ). Now it only applies when the base letters differ (o/u, ơ/ư) or VietOCR *adds* a mark,
+    never for đ/d-only, removed or swapped marks.
+  - Measured on 10 min (219 cues) against the old .srt: 6 junk cues dropped, 29 words fixed, 0 correct words broken,
+    no real cue lost. Harness: scratchpad `compare.py` (clip + old .srt diff). Built, deployed to D:, selftest 8/8.
+  - Then deployed to all 8 other PCs (`\\<pc>\D\PortableApps\ThuyetMinhPhim`, `/XD data`). Every PC already had a
+    copy with its own `data\` and VieNeu model. The rebuild re-stamps all 4296 files, so robocopy re-copied ~4266 per PC;
+    8 PCs in parallel took over 10 min. Exe MD5 matches on all 8. Selftest was not run on the other PCs (no remote
+    exec). `toyprojects\CLAUDE.md` deploy row updated to list all PCs. Not committed.
+
+## 2026-12-09
+
+- **phim-tool:** Đồng Tiền Có Tội eps 3 and 13 fail with HTTP 404. They are broken on kkphim itself (682/870 and
+  736/872 segments missing, from segment ~120–170 on; mirrors s2–s6 also 404). kkphim has only that one Lồng tiếng
+  copy, and ophim doesn't have the film. nguonc has a separate copy, but only as `embed11.streamc.xyz` embeds behind a
+  Cloudflare block (403 for urllib and the built-in browser; the user's Chrome plays it). Not worked around. Also,
+  that film's queue row was added while an old phim-tool was running, so its folder is `F:\E\phim`. No code change.
+- **thuyet-minh-phim:** second set of voice samples (`nghe-thu-giong-2`, a TVB business-drama dialogue). Edge dropped
+  8 lines to the Windows fallback; the fallback is cached under the Windows key, not the Edge key, so a plain rerun
+  gives real Edge audio. `.gitignore` now covers `nghe-thu-giong*/`.
+
+## 2026-12-08
+
+- **phim-tool: new `sites\tvhay_wp.py` for tvhay.cam, a WordPress site (theme "get-movie-seon", plugin
+  "crawl-phim-seon") unrelated to the old tvhay.buzz code.** Film links are `/<slug>-<id>/` with no `/phim/` or `/xem/`,
+  so the module matches on host tvhay/tvphim **plus** that path shape, and sits before `tvhay` in `SITES` (same host).
+  - Each version is an `.episodes-grid data-server=N` (tabs `.server-tab`, text upper-cased badly: "THUYếT MINH"), so the
+    version name comes from the episode URL suffix `tap-<n>-vietsub|thuyet-minh|long-tieng[-<4hex>]`.
+  - The episode page holds the m3u8 in `data-all-servers` (`m3u8_url`) and `#video-player-m3u8 data-src`, obfuscated:
+    base64url then XOR with `var seonObf = {"k":"…"}` printed in the same page (decoder `window.seonObfDecode` in the
+    theme's `main.js`). The key may rotate, so it is read from each page, never hard-coded.
+  - The slug minus `-<id>` is the kkphim slug (`dong-tien-co-toi-166660` → phimapi `dong-tien-co-toi`), so
+    `kkphim.best_video` still adds fallbacks. Same policy as old tvhay: every listed version downloads Lồng tiếng first.
+  - Tested on `dong-tien-co-toi-166660` (30 eps, Lồng tiếng only) and `mong-hoa-luc-514032` (3 versions × 40).
+    Deployed to D: and i3-9100f, vpcca15fg, victus16 (MD5 checked); the other 5 PCs were off. Not committed.
+
 ## 2026-12-07
 
 - **phim-tool: motchill moved to WordPress (theme "ophim"), so `sites\motchill.py` reads both layouts now.** Queue rows

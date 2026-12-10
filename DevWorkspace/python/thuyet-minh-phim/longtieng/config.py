@@ -71,6 +71,8 @@ DEFAULTS: dict = {
     "scan_min_agreement": 0.77,    # bỏ câu mà các lần OCR không thống nhất (đo trên phim thật: rác ≤ 0,74; thoại ≥ 0,80)
     "scan_tesseract_model": "best",
     "scan_min_chars": 1,
+    "scan_cross_check": True,     # bỏ câu VietOCR đọc lệch hẳn Tesseract (chữ Hán in sẵn, cảnh nền); cần VietOCR
+    "scan_word_freq": True,       # chữ hai bộ đọc khác nhau -> lấy chữ phổ biến hơn hẳn trong phụ đề phim (vi_freq.txt)
     "merge_gap": 0.5,
     "merge_similarity": 0.85,
     "min_cue_seconds": 0.3,

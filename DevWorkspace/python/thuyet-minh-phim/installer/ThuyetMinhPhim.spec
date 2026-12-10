@@ -6,7 +6,8 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 ROOT = Path(SPECPATH).parent
 # Tesseract KHÔNG đưa vào đây (PyInstaller sẽ chép trùng DLL của nó ra _internal); build.ps1 chép sau vào dist/ThuyetMinhPhim/tesseract
-datas = [(str(ROOT / "tessdata"), "tessdata")]
+datas = [(str(ROOT / "tessdata"), "tessdata"),
+         (str(ROOT / "longtieng" / "vi_freq.txt"), "longtieng")]  # tần suất chữ cho textproc.prefer_common_words
 binaries = []
 hiddenimports = collect_submodules("winrt") + collect_submodules("longtieng")
 hiddenimports += ["_cffi_backend", "_miniaudio"]  # miniaudio nạp phần C qua cffi, PyInstaller không tự thấy
