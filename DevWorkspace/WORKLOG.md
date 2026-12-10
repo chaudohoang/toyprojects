@@ -1,5 +1,20 @@
 # Work log
 
+## 2026-12-10
+
+- **phim-tool: link phim.nguonc.com** (new `sites/nguonc.py`). The user pasted a nguonc link after kkphim lost
+  most segments of Đồng Tiền Có Tội ep. 3 and 13 (682/870 and 736/872 return 404 on s1-s5.phim1280.tv; kkphim has only
+  the Lồng tiếng copy, ophim has no copy).
+  - nguonc's API (`/api/film/<slug>`) only lists embed players (`embed1x.streamc.xyz/embed.php?hash=`), never m3u8, for
+    every film checked. streamc.xyz sits behind Cloudflare bot blocking: 403 "Sorry, you have been blocked" for the
+    tool and for the in-app browser, and inside nguonc's own page the player just spins. We do not get around it.
+  - So the module lists episodes from the nguonc API (versions merged per episode, ranked like kkphim) and takes the
+    video from kkphim under the same slug (matches for the films tried). Only when kkphim has nothing does it return
+    the embed link (loai "embed"): it can be opened in a browser, not downloaded.
+  - Đồng Tiền Có Tội ep. 3/13 stay undownloadable: the only copy kkphim has is the broken one. The user's own Chrome
+    opens the nguonc player; copying the m3u8 from DevTools there is the remaining manual route.
+  - Deployed to D: and all 8 PCs (MD5 checked).
+
 ## 2026-12-07
 
 - **phim-tool: motchill moved to WordPress (theme "ophim"), so `sites\motchill.py` reads both layouts now.** Queue rows
