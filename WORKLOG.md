@@ -6,6 +6,31 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
+## 2026-12-22
+
+- **Kit Helper 1.10.29: POCB4.3 (PUC Orchestration) kits go into the TrueTest install folder.** New kit
+  `D:\Log\Kit\X4023-KS151C test kit V3.1.0(TT1.9.226.182_Orchestration261221)\Dooone\Orchestraion_DLL_Release_261221`:
+  Crop.dll, Crop_params.json, LGD_PO_Compensation.dll, Omit_SJH.dll, PUC_Orchestration.dll,
+  PUC_Orchesatration_CSharp_Wrapper.dll (sic), jsoncpp / opencv / tbb dlls, `MPX_Points\`, `Panel_Shapes\X4023|X4024\`.
+  TrueTest 1.9 here already has all of them directly in `C:\Program Files\Radiant Vision Systems\TrueTest 1.9`
+  (6 differ = older), so Chau's "into the TrueTest folder" = the install root, with subfolders.
+  - New `CopyTarget` "POCB4.3", `SubFolders = { "" }` (`InstallRoot`), IncludeSubdirs; `For()` leaves it alone;
+    `MigrateWindow` excludes it (migrating it would copy one whole install over the other).
+  - `Kit.Suggest`: PUC_Orches* / Omit_SJH* / MPX_Points\ / Panel_Shapes\ → POCB4.3, checked BEFORE the
+    Crop_params.json → POCB4.2 rule; before this the DLL folder was detected as POCB4.2 and would have gone into
+    `POCB4.2\`. `OwnersOf`: PUC_Orches*, Omit_SJH* → POCB4.3 (ahead of the `PUC.*\.dll` → PUC rule); Crop.* and
+    LGD_PO_Compensation* also belong to POCB4.3.
+  - New guard: a folder under `Program Files\Radiant Vision Systems` is never a kit (TrueTest 1.9's own folder now
+    matches POCB4.3; the before/after sweep showed TrueTest 1.8 had been a "package" of 1260 files).
+  - Before/after sweep (previous exe vs new, every folder under D:\Log\Kit + the installs, Suggest + package
+    destinations): changes only in the 4 Orchestration kits (V3.0.0/V3.1.0 × Dooone/Gooil: POCB4.2\… → install
+    root) and the installs (no longer kits); 0 other lines. Real app (1.10.29): Dooone → package, DLL part →
+    install folder, loose .seqxc/bmp/txt → TrueTest data folder (41 files); DLL folder alone → "Detected:
+    POCB4.3", only its button, 36 files, "[install folder]" in the header. Both cancelled, no backups.
+  - Version trap: other sessions had shipped 1.10.26–1.10.28 (floating-orb changes) since 1.10.25; my
+    `Replace('1.10.25','1.10.26')` silently did nothing and the first build went out as 1.10.28. Read the csproj
+    version before bumping. Also: `obj\` is no longer tracked (19ec152b) - commit source + bin only.
+
 ## 2026-12-07
 
 - **YtFeedTool added** (was `D:\yt-launcher\YtFeedTool`, now `toyprojects\YtFeedTool`). Deployed to `D:\PortableApps\YtFeedTool` with

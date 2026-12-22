@@ -106,7 +106,7 @@ namespace KitHelper
         // LGDVHCustomApp): a kit for those mirrors the installed folder.
         public CopyTarget For(string source)
         {
-            if (SubFolders.Length != 1 || !IncludeSubdirs || ToDatabase || Route != null) return this;
+            if (SubFolders.Length != 1 || !IncludeSubdirs || ToDatabase || Route != null || InstallRoot) return this;
             string f = source.TrimEnd('\\');
             string parent = Path.GetFileName(Path.GetDirectoryName(f) ?? "");
             if (!parent.Equals(Path.GetFileName(SubFolders[0]), StringComparison.OrdinalIgnoreCase)) return this;
@@ -116,6 +116,10 @@ namespace KitHelper
                 SubFolders = new[] { SubFolders[0] + "\\" + Path.GetFileName(f) },
             };
         }
+
+        // Copies into the install folder itself (POCB4.3), not a subfolder of it. Never offered by Kits
+        // from old TrueTest: that would copy one whole install over the other.
+        public bool InstallRoot => SubFolders.Length == 1 && SubFolders[0] == "";
 
         public static readonly CopyTarget[] All =
         {
@@ -134,6 +138,9 @@ namespace KitHelper
             // POCB4.2 kits carry X<model>\ (crop params, panel shapes) and mainTemplate\ beside
             // the dlls, mirroring TrueTest's own POCB4.2 folder, so subfolders are copied.
             new CopyTarget { Name = "POCB4.2", SubFolders = new[] { "POCB4.2" }, IncludeSubdirs = true },
+            // POCB4.3 (PUC Orchestration): its dlls, Crop_params.json, MPX_Points\ and Panel_Shapes\ live
+            // directly in the TrueTest install folder (TrueTest 1.9 here has them there), not in a subfolder.
+            new CopyTarget { Name = "POCB4.3", Label = "POCB4.3 (TrueTest install folder)", SubFolders = new[] { "" }, IncludeSubdirs = true },
             // POCBMobile reads its input templates (inputTemplate<model><step>.txt) from
             // POCBMobile\inputTemplate; the filled offline-test inputs (inputTest<model><step>.txt)
             // sit beside them in POCBMobile\inputTest. Kits ship templates in a folder like
@@ -670,9 +677,11 @@ namespace KitHelper
             bool M(string pattern) => Regex.IsMatch(n, pattern, RegexOptions.IgnoreCase);
             if (M("^LGD_OMIT_INI") || M(@"^ScratchDustDetect.*\.exe$")) return new[] { "ScratchDustDetect_NY" };
             if (M("^VNTT_Interp")) return new[] { "LGDVHCustomApp" };
-            if (M("^LGD_PO_Compensation") || M("^LGD_COMP_INI")) return new[] { "POCB4.1Net", "Database model" };
+            if (M("^PUC_Orches") || M("^Omit_SJH")) return new[] { "POCB4.3" };
+            if (M("^LGD_PO_Compensation") || M("^LGD_COMP_INI")) return new[] { "POCB4.1Net", "Database model", "POCB4.3" };
             if (M(@"^input(Template|Test).*\.txt$")) return new[] { "POCBMobile" };
-            if (M(@"^Crop(\.|_params\.json$)") || M(@"^main_.*\.txt$")) return new[] { "POCB4.2" };
+            if (M(@"^Crop(\.|_params\.json$)")) return new[] { "POCB4.2", "POCB4.3" };
+            if (M(@"^main_.*\.txt$")) return new[] { "POCB4.2" };
             if (M(@"PUC.*\.(exe|dll|txt)$")) return new[] { "PUC" };
             return null;
         }
@@ -694,6 +703,11 @@ namespace KitHelper
             var names = Directory.GetFiles(folder).Select(Path.GetFileName).ToList();
             CopyTarget T(string name) => CopyTarget.All.First(t => t.Name == name);
             bool Has(string pattern) => names.Any(n => Regex.IsMatch(n, pattern, RegexOptions.IgnoreCase));
+
+            // An installed TrueTest (or a folder in it) is where kits go, never a kit: TrueTest 1.9's own
+            // folder holds PUC_Orchestration.dll and would look like a POCB4.3 kit.
+            string rvs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Radiant Vision Systems");
+            if (folder.TrimEnd('\\').StartsWith(rvs + "\\", StringComparison.OrdinalIgnoreCase)) return null;
 
             foreach (var t in CopyTarget.All)
                 if (Has("^Copy all to " + Regex.Escape(t.Name) + " folder")) { why = "old copy script found"; return t; }
@@ -718,6 +732,10 @@ namespace KitHelper
                 || new[] { "OMIT", "PUC", "InputIMG" }.Any(d => Directory.Exists(Path.Combine(folder, d)));
             bool Sub(string name) => !packageRoot && Directory.Exists(Path.Combine(folder, name));
 
+            // POCB4.3 before POCB4.2 (both ship Crop_params.json), and before POCB4.1Net
+            // (LGD_PO_Compensation.dll) and PUC (PUC_*.dll), which it also ships.
+            if (Has("^PUC_Orches") || Has("^Omit_SJH") || Sub("MPX_Points") || Sub("Panel_Shapes"))
+            { why = "PUC_Orchestration / Omit_SJH / MPX_Points"; return T("POCB4.3"); }
             if (Has(@"^Crop_params\.json$") || Sub("mainTemplate"))
             { why = "Crop_params.json / mainTemplate folder"; return T("POCB4.2"); }
             string own = Path.GetFileName(folder.TrimEnd('\\'));

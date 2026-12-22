@@ -754,7 +754,7 @@ namespace KitHelper
             // OMIT\ / PUC\ opened alone: its model folder(s) are what this button copies.
             var sources = target == modelTarget && modelSources != null && string.Equals(source, appliedSource, StringComparison.OrdinalIgnoreCase)
                 ? modelSources : new[] { source };
-            string dests = string.Join(", ", target.For(sources[0]).SubFolders);
+            string dests = string.Join(", ", target.For(sources[0]).SubFolders.Select(s => s == "" ? "install folder" : s));   // "" = POCB4.3
             string title = "Copy all → " + target.Name;
             string where = $"{string.Join("\n", sources)}\n→ {install}  [{dests}]"
                          + (ruleOut ? $"\nDetected as {detectedTarget.Name}: files of other kit types are left out." : "");
