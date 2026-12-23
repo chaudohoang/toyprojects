@@ -6,7 +6,23 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
-<<<<<<< HEAD
+## 2026-12-23
+
+- **VideoBrowser: ✕ in the playlist filter box.** A `Label` docked right *inside* the TextBox
+  (`_filter.Controls`), right margin reserved with `EM_SETMARGINS` so text doesn't run under it.
+  Shown only while there is text; click = clear, reselect the playing video, focus the list.
+  Acts on `MouseUp` inside its bounds, not `Click`: WinForms only raises `Click` when
+  `WindowFromPoint` is the control, so a message-driven test on a minimized window can't fire it.
+- **VideoBrowser: crash when started minimized** (pre-existing, also in the deployed copy):
+  `Load` set `SplitterDistance` from the saved playlist width while the split was a few px wide →
+  "SplitterDistance must be between Panel1MinSize and Width - Panel2MinSize". Now
+  `ApplyPlaylistWidth()` waits for `_split.SizeChanged` until there is room, and on close the
+  width is saved only if it was ever applied (else a never-restored run would save junk).
+  Found because a test launch used `-WindowStyle Minimized`.
+  - Testing trap: a test window that pops up in front gets minimized/closed by Chau mid-test.
+    Launch minimized and drive it with window messages (`WM_SETTEXT`, `WM_LBUTTONDOWN/UP`) instead.
+    A hidden WinForms child (`Visible = false`) has no HWND until first shown.
+
 ## 2026-12-22
 
 - **Kit Helper 1.10.29: POCB4.3 (PUC Orchestration) kits go into the TrueTest install folder.** New kit
@@ -31,24 +47,7 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
   - Version trap: other sessions had shipped 1.10.26–1.10.28 (floating-orb changes) since 1.10.25; my
     `Replace('1.10.25','1.10.26')` silently did nothing and the first build went out as 1.10.28. Read the csproj
     version before bumping. Also: `obj\` is no longer tracked (19ec152b) - commit source + bin only.
-=======
-## 2026-12-23
 
-- **VideoBrowser: ✕ in the playlist filter box.** A `Label` docked right *inside* the TextBox
-  (`_filter.Controls`), right margin reserved with `EM_SETMARGINS` so text doesn't run under it.
-  Shown only while there is text; click = clear, reselect the playing video, focus the list.
-  Acts on `MouseUp` inside its bounds, not `Click`: WinForms only raises `Click` when
-  `WindowFromPoint` is the control, so a message-driven test on a minimized window can't fire it.
-- **VideoBrowser: crash when started minimized** (pre-existing, also in the deployed copy):
-  `Load` set `SplitterDistance` from the saved playlist width while the split was a few px wide →
-  "SplitterDistance must be between Panel1MinSize and Width - Panel2MinSize". Now
-  `ApplyPlaylistWidth()` waits for `_split.SizeChanged` until there is room, and on close the
-  width is saved only if it was ever applied (else a never-restored run would save junk).
-  Found because a test launch used `-WindowStyle Minimized`.
-  - Testing trap: a test window that pops up in front gets minimized/closed by Chau mid-test.
-    Launch minimized and drive it with window messages (`WM_SETTEXT`, `WM_LBUTTONDOWN/UP`) instead.
-    A hidden WinForms child (`Visible = false`) has no HWND until first shown.
->>>>>>> b67cf892 (VideoBrowser: clear (X) button in the filter box; fix crash when started minimized)
 
 ## 2026-12-07
 
