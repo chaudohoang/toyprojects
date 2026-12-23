@@ -241,13 +241,33 @@ namespace VideoBrowser
             Load += (s, e) =>
             {
                 if (_settings.Maximized) WindowState = FormWindowState.Maximized;
-                _split.SplitterDistance = Math.Max(200, _split.Width - _settings.PlaylistWidth - _split.SplitterWidth);
+                // Started minimized (e.g. a shortcut set to "Run: Minimized"): the split is only a few px wide
+                // and SplitterDistance throws. Apply the saved playlist width once the window has real size.
+                if (!ApplyPlaylistWidth())
+                {
+                    EventHandler retry = null;
+                    retry = (s2, e2) => { if (ApplyPlaylistWidth()) _split.SizeChanged -= retry; };
+                    _split.SizeChanged += retry;
+                }
                 var folder = startFolder ?? _settings.LastFolder;
                 if (startFolder != null && File.Exists(startFolder))
                     _ = LoadFolder(Path.GetDirectoryName(startFolder), startFolder);
                 else if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
                     _ = LoadFolder(folder);
             };
+        }
+
+        bool _splitApplied;
+
+        /// <summary>Sets the playlist width from settings; false (nothing done) while the split is too small.</summary>
+        bool ApplyPlaylistWidth()
+        {
+            if (_splitApplied) return true;
+            int max = _split.Width - _split.Panel2MinSize - _split.SplitterWidth;
+            if (WindowState == FormWindowState.Minimized || max < 200) return false;
+            _split.SplitterDistance = Math.Min(max, Math.Max(200, _split.Width - _settings.PlaylistWidth - _split.SplitterWidth));
+            _splitApplied = true;
+            return true;
         }
 
         // =====================================================================
@@ -341,8 +361,29 @@ namespace VideoBrowser
             _filter.BackColor = BgInput;
             _filter.ForeColor = Fg;
             _filter.BorderStyle = BorderStyle.FixedSingle;
-            _filter.TextChanged += (s, e) => ApplyFilter();
             SetCue(_filter, "Filter… (Ctrl+F)");
+
+            // ✕ inside the right edge of the box: shown only while there is text, click = clear the filter
+            var clear = new Label
+            {
+                Text = "✕",
+                Dock = DockStyle.Right,
+                Width = 20,
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = FgDim,
+                BackColor = BgInput,
+                Cursor = Cursors.Hand,
+                Visible = false,
+            };
+            new ToolTip().SetToolTip(clear, "Clear filter (Esc)");
+            clear.MouseEnter += (s, e) => clear.ForeColor = Fg;
+            clear.MouseLeave += (s, e) => clear.ForeColor = FgDim;
+            clear.MouseUp += (s, e) => { if (e.Button == MouseButtons.Left && clear.ClientRectangle.Contains(e.Location)) ClearFilter(); };
+            _filter.Controls.Add(clear);
+            // keep typed text from running under the ✕
+            _filter.HandleCreated += (s, e) =>
+                SendMessage(_filter.Handle, 0xD3 /*EM_SETMARGINS*/, (IntPtr)2 /*EC_RIGHTMARGIN*/, (IntPtr)(clear.Width << 16));
+            _filter.TextChanged += (s, e) => { clear.Visible = _filter.TextLength > 0; ApplyFilter(); };
             top.Controls.Add(_filter);
             top.Controls.Add(_folderLabel);
 
@@ -512,6 +553,14 @@ namespace VideoBrowser
             FitColumns();
             _list.Invalidate();
             UpdateCount();
+        }
+
+        // ✕ button: show the whole list again, with the playing video selected and in view
+        void ClearFilter()
+        {
+            _filter.Clear();
+            if (_playing != null) SelectIndex(_view.IndexOf(_playing));
+            _list.Focus();
         }
 
         void UpdateCount()
@@ -929,7 +978,7 @@ namespace VideoBrowser
             if (_fullscreen) ToggleFullscreen();
             _settings.Maximized = WindowState == FormWindowState.Maximized;
             _settings.WindowBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-            _settings.PlaylistWidth = _split.Panel2.Width;
+            if (_splitApplied) _settings.PlaylistWidth = _split.Panel2.Width; // never restored = keep the saved width
             _settings.Save();
             _timer.Stop();
             _preview.Dispose();
@@ -981,6 +1030,9 @@ namespace VideoBrowser
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
+        [DllImport("user32.dll")]
+        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
     }
 
     sealed class DarkColors : ProfessionalColorTable
