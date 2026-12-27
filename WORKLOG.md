@@ -8,6 +8,19 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ## 2026-12-27
 
+- **VideoBrowser: Sort menu** (top-level, between Edit and Options): by name / date modified /
+  date added (`CreationTime` = when it landed on this disk; a copy keeps `LastWriteTime`, so both
+  are offered) / size, plus Ascending / Descending. Picking a new key starts in its natural
+  direction (names A→Z, dates and sizes newest/biggest first); ties fall back to name A→Z.
+  Saved as `SortBy=` / `SortDesc=`. Re-sorting from the menu doesn't rescan; it keeps the
+  selection in view. While sorted by a date, the right column shows that date instead of the
+  size; the row tooltip always shows size + both dates. `Scan` no longer sorts; `SortItems` does,
+  once, after all folders are merged.
+  - Tested by reading the virtual ListView rows out of the minimized app (cross-process
+    `LVM_GETITEMTEXTW` with `VirtualAllocEx`; scratch `sorttest.ps1`) for 7 key/direction combos
+    over two folders with distinct sizes and dates: all correct, folders interleaved. Not tested:
+    clicking the menu itself (`SetSort`), which needs a visible window.
+
 - **VideoBrowser: several folders in one playlist.** `Settings.LastFolder` → `Settings.Folders`
   (saved `Folders=a|b|c`; `|` can't occur in a Windows path; an old `LastFolder=` line is migrated).
   File menu: Open Folder… (Ctrl+O) still *replaces* the list, new Add Folder… (Ctrl+Shift+O),

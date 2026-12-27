@@ -20,7 +20,11 @@ namespace VideoBrowser
         public string Path;
         public string Display;
         public long Size;
+        public DateTime Modified;
+        public DateTime Created; // when the file landed on this disk (a copy keeps Modified, not Created)
     }
+
+    enum SortKey { Name, Modified, Created, Size }
 
     sealed class MainForm : Form
     {
@@ -345,6 +349,31 @@ namespace VideoBrowser
             opts.DropDownItems.Add(_miConfirm);
             opts.DropDownItems.Add(_miAutoNext);
 
+            // Sort: one key (checked) + direction (checked); checks refreshed each time the menu opens
+            var sort = new ToolStripMenuItem("&Sort");
+            var keys = new[]
+            {
+                new ToolStripMenuItem("By &name", null, (s, e) => SetSort(SortKey.Name, null)) { Tag = SortKey.Name },
+                new ToolStripMenuItem("By date &modified", null, (s, e) => SetSort(SortKey.Modified, null)) { Tag = SortKey.Modified, ToolTipText = "Last time the file was changed (kept when a file is copied)" },
+                new ToolStripMenuItem("By date &added", null, (s, e) => SetSort(SortKey.Created, null)) { Tag = SortKey.Created, ToolTipText = "When the file was created on this disk (download / copy time)" },
+                new ToolStripMenuItem("By si&ze", null, (s, e) => SetSort(SortKey.Size, null)) { Tag = SortKey.Size },
+            };
+            var asc = new ToolStripMenuItem("A&scending", null, (s, e) => SetSort(null, false));
+            var desc = new ToolStripMenuItem("&Descending", null, (s, e) => SetSort(null, true));
+            sort.DropDownItems.AddRange(keys);
+            sort.DropDownItems.Add(new ToolStripSeparator());
+            sort.DropDownItems.Add(asc);
+            sort.DropDownItems.Add(desc);
+            sort.DropDownOpening += (s, e) =>
+            {
+                foreach (var k in keys) k.Checked = (SortKey)k.Tag == _settings.SortBy;
+                bool byName = _settings.SortBy == SortKey.Name, bySize = _settings.SortBy == SortKey.Size;
+                asc.Text = byName ? "A&scending (A → Z)" : bySize ? "A&scending (smallest first)" : "A&scending (oldest first)";
+                desc.Text = byName ? "&Descending (Z → A)" : bySize ? "&Descending (biggest first)" : "&Descending (newest first)";
+                asc.Checked = !_settings.SortDesc;
+                desc.Checked = _settings.SortDesc;
+            };
+
             var help = new ToolStripMenuItem("&Help");
             help.DropDownItems.Add(new ToolStripMenuItem("Keyboard shortcuts", null, (s, e) => MessageBox.Show(this,
                 "Enter / double-click\tPlay selected\r\n" +
@@ -360,10 +389,11 @@ namespace VideoBrowser
                 "Shift+Del\tDelete selected permanently\r\n" +
                 "Ctrl+F\t\tFilter the playlist\r\n" +
                 "Ctrl+O\t\tOpen folder\r\n" +
+                "Ctrl+Shift+O\tAdd folder\r\n" +
                 "F5\t\tRefresh",
                 "Keyboard shortcuts", MessageBoxButtons.OK, MessageBoxIcon.Information)));
 
-            _menu.Items.AddRange(new ToolStripItem[] { file, play, edit, opts, help });
+            _menu.Items.AddRange(new ToolStripItem[] { file, play, edit, sort, opts, help });
             foreach (ToolStripMenuItem top in _menu.Items) ColorMenu(top);
         }
 
@@ -481,7 +511,8 @@ namespace VideoBrowser
             if (_list.Columns.Count < 3) return;
             int digits = Math.Max(3, _view.Count.ToString().Length);
             _list.Columns[0].Width = TextRenderer.MeasureText(new string('0', digits + 2), _list.Font).Width + 6;
-            _list.Columns[2].Width = 72;
+            bool byDate = _settings.SortBy == SortKey.Modified || _settings.SortBy == SortKey.Created;
+            _list.Columns[2].Width = byDate ? TextRenderer.MeasureText("0000-00-00", _list.Font).Width + 12 : 72;
             _list.Columns[1].Width = Math.Max(80, _list.ClientSize.Width - _list.Columns[0].Width - _list.Columns[2].Width - 2);
         }
 
@@ -557,6 +588,8 @@ namespace VideoBrowser
             new ToolTip().SetToolTip(_folderLabel, list.Count == 0 ? "" : string.Join("\r\n", list));
             _countLabel.Text = "Scanning…";
             bool recursive = _settings.Recursive;
+            var sortBy = _settings.SortBy;
+            bool sortDesc = _settings.SortDesc;
 
             var items = await Task.Run(() =>
             {
@@ -567,7 +600,7 @@ namespace VideoBrowser
                     if (Directory.Exists(f))
                         foreach (var it in Scan(f, recursive))
                             if (seen.Add(it.Path)) all.Add(it);
-                if (list.Count > 1) all.Sort((x, y) => StrCmpLogicalW(x.Display, y.Display)); // all folders mixed together
+                SortItems(all, sortBy, sortDesc); // all folders mixed together
                 return all;
             });
             if (token != _scanToken) return; // a newer scan started
@@ -599,10 +632,16 @@ namespace VideoBrowser
                     foreach (var f in Directory.EnumerateFiles(dir))
                     {
                         if (!VideoExt.Contains(Path.GetExtension(f))) continue;
-                        long size = 0;
-                        try { size = new FileInfo(f).Length; } catch { }
-                        var rel = f.Substring(root.Length).TrimStart('\\', '/');
-                        result.Add(new VideoItem { Path = f, Display = rel, Size = size });
+                        var item = new VideoItem { Path = f, Display = f.Substring(root.Length).TrimStart('\\', '/') };
+                        try
+                        {
+                            var fi = new FileInfo(f);
+                            item.Size = fi.Length;
+                            item.Modified = fi.LastWriteTime;
+                            item.Created = fi.CreationTime;
+                        }
+                        catch { }
+                        result.Add(item);
                     }
                     if (recursive)
                         foreach (var d in Directory.EnumerateDirectories(dir))
@@ -613,8 +652,42 @@ namespace VideoBrowser
                 }
                 catch { /* access denied etc. — skip this folder */ }
             }
-            result.Sort((a, b) => StrCmpLogicalW(a.Display, b.Display));
-            return result;
+            return result; // sorted by the caller (SortItems)
+        }
+
+        static void SortItems(List<VideoItem> items, SortKey by, bool desc)
+        {
+            // ties (same date / size) fall back to the name, always A→Z, so the order is stable and readable
+            Comparison<VideoItem> name = (a, b) => StrCmpLogicalW(a.Display, b.Display);
+            Comparison<VideoItem> key;
+            switch (by)
+            {
+                case SortKey.Modified: key = (a, b) => a.Modified.CompareTo(b.Modified); break;
+                case SortKey.Created: key = (a, b) => a.Created.CompareTo(b.Created); break;
+                case SortKey.Size: key = (a, b) => a.Size.CompareTo(b.Size); break;
+                default: key = name; break;
+            }
+            items.Sort((a, b) =>
+            {
+                int c = desc ? key(b, a) : key(a, b);
+                return c != 0 || by == SortKey.Name ? c : name(a, b);
+            });
+        }
+
+        /// <summary>Sort menu: re-sort what is loaded (no rescan), keeping the selection in view.</summary>
+        void SetSort(SortKey? by, bool? desc)
+        {
+            if (by.HasValue)
+            {
+                // a new key starts in the natural direction: names A→Z, dates and sizes newest/biggest first
+                if (by.Value != _settings.SortBy && !desc.HasValue) _settings.SortDesc = by.Value != SortKey.Name;
+                _settings.SortBy = by.Value;
+            }
+            if (desc.HasValue) _settings.SortDesc = desc.Value;
+            var keep = SelectedItems().FirstOrDefault() ?? _playing;
+            SortItems(_all, _settings.SortBy, _settings.SortDesc);
+            ApplyFilter();
+            if (keep != null) SelectIndex(_view.IndexOf(keep));
         }
 
         void ApplyFilter()
@@ -664,12 +737,16 @@ namespace VideoBrowser
             int digits = Math.Max(3, _view.Count.ToString().Length);
             var it = new ListViewItem("[" + (e.ItemIndex + 1).ToString().PadLeft(digits, '0') + "]")
             {
-                ToolTipText = v.Path,
+                ToolTipText = v.Path + "\r\n" + FmtSize(v.Size) +
+                              "   •   modified " + FmtDate(v.Modified) + "   •   added " + FmtDate(v.Created),
                 ForeColor = FgDim,
                 UseItemStyleForSubItems = false,
             };
             var name = it.SubItems.Add(v.Display);
-            var size = it.SubItems.Add(FmtSize(v.Size));
+            // right column = the value being sorted on, when it's a date; else the size
+            var size = it.SubItems.Add(_settings.SortBy == SortKey.Modified ? FmtDate(v.Modified)
+                                     : _settings.SortBy == SortKey.Created ? FmtDate(v.Created)
+                                     : FmtSize(v.Size));
             size.ForeColor = FgDim;
             if (v == _playing)
             {
@@ -1082,6 +1159,8 @@ namespace VideoBrowser
             var t = TimeSpan.FromMilliseconds(ms);
             return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00}";
         }
+
+        static string FmtDate(DateTime d) => d == default ? "?" : d.ToString("yyyy-MM-dd");
 
         static string FmtSize(long b)
         {
