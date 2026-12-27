@@ -6,6 +6,24 @@ anything that would be expensive to rediscover. Code detail belongs in git; this
 
 ---
 
+## 2026-12-27
+
+- **VideoBrowser: several folders in one playlist.** `Settings.LastFolder` → `Settings.Folders`
+  (saved `Folders=a|b|c`; `|` can't occur in a Windows path; an old `LastFolder=` line is migrated).
+  File menu: Open Folder… (Ctrl+O) still *replaces* the list, new Add Folder… (Ctrl+Shift+O),
+  Remove Folder ▸ (built on opening, + "Remove all"). Dropping folders/files now *adds* (was:
+  replace). Files of all folders are merged, sorted together by name, deduped by full path (so
+  overlapping folders / the same folder spelled twice list a file once). A missing folder
+  (unplugged drive) is skipped but kept in the list. Opening the exe with a file keeps the saved
+  set if a folder there covers it, else switches to that file's folder only. "Show folder in
+  Explorer" opens the selected video's folder.
+  - Tested minimized via a scratch script that rewrites `settings.txt`, reads the title and the
+    count/folder labels with `WM_GETTEXT`: 4 + 3 files → "7 videos", dupes → 4, missing `Q:\` →
+    skipped and still saved, migration OK. **Not tested:** the Add/Remove menus and dropping
+    (need a visible window), and the mixed sort order by eye.
+  - Trap: writing C# through a Python heredoc halves backslashes (`'\\'` → `'\'`): build fails with
+    CS1012. Use a quoted heredoc or the Edit tool for code with backslash literals.
+
 ## 2026-12-23
 
 - **VideoBrowser: ✕ in the playlist filter box.** A `Label` docked right *inside* the TextBox

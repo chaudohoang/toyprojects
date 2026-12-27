@@ -44,7 +44,7 @@ namespace VideoBrowser
         readonly List<VideoItem> _all = new List<VideoItem>();
         List<VideoItem> _view = new List<VideoItem>();
         VideoItem _playing;
-        string _folder;
+        readonly List<string> _folders = new List<string>();
         int _scanToken;
         bool _inDialog, _endPending;
         bool _muted;
@@ -135,7 +135,7 @@ namespace VideoBrowser
             _overlay.ForeColor = FgDim;
             _overlay.BackColor = Color.Black;
             _overlay.Font = new Font("Segoe UI", 12f);
-            _overlay.Text = "File → Open Folder… (Ctrl+O), or drop a folder here.\r\n\r\n" +
+            _overlay.Text = "File → Open Folder… (Ctrl+O)  •  Add Folder… (Ctrl+Shift+O)  •  or drop folders here to add them.\r\n\r\n" +
                             "Double-click / Enter: play   •   Space: pause   •   ←/→: seek   •   Del: Recycle Bin   •   F: fullscreen";
             _overlay.DoubleClick += (s, e) => ToggleFullscreen();
 
@@ -249,11 +249,17 @@ namespace VideoBrowser
                     retry = (s2, e2) => { if (ApplyPlaylistWidth()) _split.SizeChanged -= retry; };
                     _split.SizeChanged += retry;
                 }
-                var folder = startFolder ?? _settings.LastFolder;
+                var saved = _settings.Folders.ToList();
                 if (startFolder != null && File.Exists(startFolder))
-                    _ = LoadFolder(Path.GetDirectoryName(startFolder), startFolder);
-                else if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
-                    _ = LoadFolder(folder);
+                {
+                    // opened with a file: keep the saved folder set if it already covers that file
+                    var dir = Path.GetDirectoryName(startFolder);
+                    _ = LoadFolders(saved.Any(f => Covers(f, dir)) ? saved : new List<string> { dir }, startFolder);
+                }
+                else if (startFolder != null && Directory.Exists(startFolder))
+                    _ = LoadFolders(new[] { startFolder });
+                else if (saved.Count > 0)
+                    _ = LoadFolders(saved);
             };
         }
 
@@ -281,9 +287,31 @@ namespace VideoBrowser
             _menu.Renderer = new ToolStripProfessionalRenderer(new DarkColors());
 
             var file = new ToolStripMenuItem("&File");
-            file.DropDownItems.Add(new ToolStripMenuItem("&Open Folder…", null, (s, e) => BrowseFolder()) { ShortcutKeys = Keys.Control | Keys.O });
+            file.DropDownItems.Add(new ToolStripMenuItem("&Open Folder…", null, (s, e) => BrowseFolder(false)) { ShortcutKeys = Keys.Control | Keys.O, ToolTipText = "Replace the folder list with one folder" });
+            file.DropDownItems.Add(new ToolStripMenuItem("&Add Folder…", null, (s, e) => BrowseFolder(true)) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O, ToolTipText = "Add a folder: its videos are listed together with the others" });
+            var remove = new ToolStripMenuItem("Re&move Folder");
+            remove.DropDownItems.Add("(none)"); // placeholder so the arrow shows; rebuilt on opening
+            remove.DropDownOpening += (s, e) =>
+            {
+                remove.DropDownItems.Clear();
+                foreach (var f in _folders.ToList())
+                    remove.DropDownItems.Add(new ToolStripMenuItem(f, null, (s2, e2) => RemoveFolder(f)) { ForeColor = Fg });
+                if (_folders.Count > 1)
+                {
+                    remove.DropDownItems.Add(new ToolStripSeparator());
+                    remove.DropDownItems.Add(new ToolStripMenuItem("Remove all", null, (s2, e2) => _ = LoadFolders(new string[0])) { ForeColor = Fg });
+                }
+                if (_folders.Count == 0) remove.DropDownItems.Add(new ToolStripMenuItem("(no folders)") { Enabled = false });
+            };
+            file.DropDownItems.Add(remove);
             file.DropDownItems.Add(new ToolStripMenuItem("&Refresh", null, (s, e) => Refresh_()) { ShortcutKeys = Keys.F5 });
-            file.DropDownItems.Add(new ToolStripMenuItem("Show folder in &Explorer", null, (s, e) => { if (_folder != null) Process.Start("explorer.exe", Quote(_folder)); }));
+            file.DropDownItems.Add(new ToolStripMenuItem("Show folder in &Explorer", null, (s, e) =>
+            {
+                // the selected video's folder (there may be several folders), else the first one
+                var sel = SelectedItems().FirstOrDefault();
+                var dir = sel != null ? Path.GetDirectoryName(sel.Path) : _folders.FirstOrDefault();
+                if (dir != null) Process.Start("explorer.exe", Quote(dir));
+            }));
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (s, e) => Close()));
 
@@ -461,37 +489,87 @@ namespace VideoBrowser
         // Folder scanning
         // =====================================================================
 
-        void BrowseFolder()
+        void BrowseFolder(bool add)
         {
-            using (var dlg = new FolderBrowserDialog { Description = "Choose a folder with videos", SelectedPath = _folder ?? _settings.LastFolder ?? "" })
+            using (var dlg = new FolderBrowserDialog
+            {
+                Description = add ? "Add a folder: its videos are listed together with the others" : "Choose a folder with videos",
+                SelectedPath = _folders.LastOrDefault() ?? "",
+            })
                 if (dlg.ShowDialog(this) == DialogResult.OK)
-                    _ = LoadFolder(dlg.SelectedPath);
+                    _ = add ? AddFolders(new[] { dlg.SelectedPath }) : LoadFolders(new[] { dlg.SelectedPath });
         }
 
         void Refresh_()
         {
-            if (_folder != null) _ = LoadFolder(_folder, _playing?.Path);
+            if (_folders.Count > 0) _ = LoadFolders(_folders.ToList(), _playing?.Path);
         }
 
+        // Dropping adds to the list (folders as they are, a file by its folder) and selects a dropped file.
         void OnDropped(string[] paths)
         {
             if (paths == null || paths.Length == 0) return;
-            var p = paths[0];
-            if (Directory.Exists(p)) _ = LoadFolder(p);
-            else if (File.Exists(p)) _ = LoadFolder(Path.GetDirectoryName(p), p);
+            var dirs = new List<string>();
+            string selectFile = null;
+            foreach (var p in paths)
+            {
+                if (Directory.Exists(p)) dirs.Add(p);
+                else if (File.Exists(p)) { dirs.Add(Path.GetDirectoryName(p)); selectFile = selectFile ?? p; }
+            }
+            if (dirs.Count > 0) _ = AddFolders(dirs, selectFile);
         }
 
-        async Task LoadFolder(string folder, string selectPath = null)
+        Task AddFolders(IEnumerable<string> dirs, string selectPath = null)
+        {
+            var list = _folders.ToList();
+            foreach (var d in dirs)
+                if (!list.Any(f => Covers(f, d))) list.Add(d); // already covered (same folder) = nothing to add
+            return LoadFolders(list, selectPath ?? _playing?.Path);
+        }
+
+        void RemoveFolder(string folder)
+        {
+            _ = LoadFolders(_folders.Where(f => !PathEq(f, folder)).ToList(), _playing?.Path);
+        }
+
+        /// <summary>True when <paramref name="folder"/> is the same folder as <paramref name="dir"/>
+        /// (or, with subfolders on, a parent of it).</summary>
+        bool Covers(string folder, string dir)
+        {
+            string a = folder.TrimEnd('\\', '/') + "\\", b = dir.TrimEnd('\\', '/') + "\\";
+            return PathEq(a, b) || (_settings.Recursive && b.StartsWith(a, StringComparison.OrdinalIgnoreCase));
+        }
+
+        string FoldersTitle() =>
+            _folders.Count == 0 ? "(no folder)" : _folders.Count == 1 ? _folders[0] : _folders.Count + " folders";
+
+        async Task LoadFolders(IEnumerable<string> folders, string selectPath = null)
         {
             int token = ++_scanToken;
-            _folder = folder;
-            _settings.LastFolder = folder;
-            _folderLabel.Text = folder;
-            new ToolTip().SetToolTip(_folderLabel, folder);
+            var list = new List<string>();
+            foreach (var f in folders)
+                if (!string.IsNullOrWhiteSpace(f) && !list.Any(x => PathEq(x.TrimEnd('\\'), f.TrimEnd('\\')))) list.Add(f);
+            _folders.Clear();
+            _folders.AddRange(list);
+            _settings.Folders = list.ToList();
+
+            _folderLabel.Text = list.Count <= 1 ? FoldersTitle() : list.Count + " folders:  " + string.Join("  •  ", list);
+            new ToolTip().SetToolTip(_folderLabel, list.Count == 0 ? "" : string.Join("\r\n", list));
             _countLabel.Text = "Scanning…";
             bool recursive = _settings.Recursive;
 
-            var items = await Task.Run(() => Scan(folder, recursive));
+            var items = await Task.Run(() =>
+            {
+                // missing folders (unplugged drive…) are skipped but stay in the list for next time
+                var all = new List<VideoItem>();
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // overlapping folders: list a file once
+                foreach (var f in list)
+                    if (Directory.Exists(f))
+                        foreach (var it in Scan(f, recursive))
+                            if (seen.Add(it.Path)) all.Add(it);
+                if (list.Count > 1) all.Sort((x, y) => StrCmpLogicalW(x.Display, y.Display)); // all folders mixed together
+                return all;
+            });
             if (token != _scanToken) return; // a newer scan started
 
             _all.Clear();
@@ -505,7 +583,7 @@ namespace VideoBrowser
             int idx = sel == null ? -1 : _view.FindIndex(i => PathEq(i.Path, sel));
             SelectIndex(idx >= 0 ? idx : 0);
             if (!_filter.Focused) _list.Focus();
-            if (_playing == null) Text = "Video Browser — " + folder;
+            if (_playing == null) Text = "Video Browser — " + FoldersTitle();
         }
 
         static List<VideoItem> Scan(string root, bool recursive)
@@ -800,7 +878,7 @@ namespace VideoBrowser
                 _overlay.Visible = true;
                 _seek.Value = 0;
                 _seek.Enabled = false;
-                Text = "Video Browser — " + _folder;
+                Text = "Video Browser — " + FoldersTitle();
             }
 
             int ok = 0;

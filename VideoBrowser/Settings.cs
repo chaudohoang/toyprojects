@@ -9,7 +9,8 @@ namespace VideoBrowser
     /// <summary>Plain key=value settings.txt next to the exe.</summary>
     sealed class Settings
     {
-        public string LastFolder;
+        /// <summary>Folders whose videos are listed together. Saved as Folders=a|b|c ('|' can't be in a Windows path).</summary>
+        public List<string> Folders = new List<string>();
         public bool Recursive;
         public bool ConfirmRecycle = true;
         public bool AutoNext = true;
@@ -32,7 +33,10 @@ namespace VideoBrowser
                     int eq = line.IndexOf('=');
                     if (eq > 0) d[line.Substring(0, eq).Trim()] = line.Substring(eq + 1).Trim();
                 }
-                if (d.TryGetValue("LastFolder", out var v)) s.LastFolder = v;
+                if (d.TryGetValue("Folders", out var v))
+                    s.Folders.AddRange(v.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries));
+                else if (d.TryGetValue("LastFolder", out v) && v.Length > 0)
+                    s.Folders.Add(v); // settings from before multi-folder support
                 if (d.TryGetValue("Recursive", out v)) s.Recursive = v == "1";
                 if (d.TryGetValue("ConfirmRecycle", out v)) s.ConfirmRecycle = v == "1";
                 if (d.TryGetValue("AutoNext", out v)) s.AutoNext = v == "1";
@@ -57,7 +61,7 @@ namespace VideoBrowser
             {
                 File.WriteAllLines(FilePath, new[]
                 {
-                    "LastFolder=" + LastFolder,
+                    "Folders=" + string.Join("|", Folders),
                     "Recursive=" + (Recursive ? "1" : "0"),
                     "ConfirmRecycle=" + (ConfirmRecycle ? "1" : "0"),
                     "AutoNext=" + (AutoNext ? "1" : "0"),
